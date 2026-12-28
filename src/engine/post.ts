@@ -17,7 +17,7 @@ export class Post {
   private pPaint: THREE.ShaderMaterial; private pCopy: THREE.ShaderMaterial; private pBlur: THREE.ShaderMaterial; private pOut: THREE.ShaderMaterial;
   /** stroke size, 0 turns the paint filter off */
   brush = .3; private h = 4;
-  readonly u: Record<'px' | 'foc' | 'ldir' | 'near' | 'far' | 'flash' | 'zoom' | 'lines' | 'radial' | 'imp' | 'tm' | 'fade' | 'tint' | 'bloom' | 'inkFar' | 'burst' | 'bc', THREE.IUniform>;
+  readonly u: Record<'px' | 'foc' | 'ldir' | 'near' | 'far' | 'flash' | 'zoom' | 'lines' | 'radial' | 'imp' | 'tm' | 'fade' | 'tint' | 'bloom' | 'inkFar' | 'burst' | 'bc' | 'old' | 'wipe' | 'plain', THREE.IUniform>; private keep = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
 
   constructor(private gl: THREE.WebGLRenderer, samples: number) {
     this.a = target({ samples }); this.a.depthTexture = new THREE.DepthTexture(4, 4); this.a.depthTexture.type = THREE.UnsignedIntType;
@@ -43,9 +43,9 @@ void main(){
       { t: { value: null }, d: { value: new THREE.Vector2() }, cut: { value: 0 } });
     this.u = {
       px: { value: new THREE.Vector2() }, foc: { value: new THREE.Vector2(.5, .5) }, ldir: { value: new THREE.Vector2(1, 0) }, near: { value: .1 }, far: { value: 200 },
-      flash: { value: 0 }, zoom: { value: 0 }, lines: { value: 0 }, radial: { value: 0 }, imp: { value: 0 }, tm: { value: 0 }, fade: { value: 0 }, tint: { value: new THREE.Vector3(1, 1, 1) }, bloom: { value: 1 }, inkFar: { value: 60 }, burst: { value: -1 }, bc: { value: new THREE.Vector2(.5, .5) },
+      flash: { value: 0 }, zoom: { value: 0 }, lines: { value: 0 }, radial: { value: 0 }, imp: { value: 0 }, tm: { value: 0 }, fade: { value: 0 }, tint: { value: new THREE.Vector3(1, 1, 1) }, bloom: { value: 1 }, inkFar: { value: 60 }, burst: { value: -1 }, bc: { value: new THREE.Vector2(.5, .5) }, old: { value: this.keep.texture }, wipe: { value: 1 }, plain: { value: 0 },
     };
-    this.pOut = pass(`uniform sampler2D t,g1,g2,dp,br;uniform vec2 px,foc,ldir;uniform vec3 tint;uniform float near,far,flash,zoom,lines,radial,imp,tm,fade,bloom,inkFar,burst;uniform vec2 bc;
+    this.pOut = pass(`uniform sampler2D t,g1,g2,dp,br,old;uniform float wipe,plain;uniform vec2 px,foc,ldir;uniform vec3 tint;uniform float near,far,flash,zoom,lines,radial,imp,tm,fade,bloom,inkFar,burst;uniform vec2 bc;
 float ce=1.,cr=0.,ch=0.;vec2 U;
 // cracked glass: straight-edged pieces, small near the hit and large at the rim. ce = distance to the crack, cr = piece's distance from the hit, ch = its random number
 vec2 gp(int i){float k=float(i),j=floor(k/12.),h=fract(k*.7549+.13),a=(k-j*12.+.8*h+j*.37)*.523599;return vec2(cos(a),sin(a))*.045*pow(2.7,j)*(.7+.75*fract(k*.5698));}
@@ -91,7 +91,11 @@ void main(){
     c=mix(c,glass,piece);
   }
   c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
-  gl_FragColor=vec4(c*(1.-fade),1.);
+  c*=1.-fade;
+  // one scene gives way to the next: the last picture keeps flying forward while brush strokes open it up from the middle
+  if(wipe<1.){float asp=px.y/px.x;vec2 p=vUv-.5;vec3 o=texture2D(old,.5+p*(1.-.16*wipe*(1.-plain))).rgb;float n=texture2D(br,vec2(vUv.x*asp,vUv.y)*.55).r*.6+texture2D(br,vec2(vUv.x*asp,vUv.y)*1.7+.4).g*.4;
+    float k=wipe*1.75-.32-length(p*vec2(asp,1.))*.75-(n-.5)*1.15;c=mix(o,c,mix(smoothstep(-.035,.035,k),smoothstep(0.,1.,wipe),plain));}
+  gl_FragColor=vec4(c,1.);
 }`, { t: { value: this.b.texture }, g1: { value: this.blur[1].texture }, g2: { value: this.blur[3].texture }, dp: { value: this.a.depthTexture }, br: { value: brushSheet() }, ...this.u });
   }
 
@@ -106,6 +110,12 @@ void main(){
   private soften(src: THREE.WebGLRenderTarget, to: THREE.WebGLRenderTarget, x: number, y: number, cut: number) {
     const u = this.pBlur.uniforms; u.t.value = src.texture; u.d.value.set(x, y); u.cut.value = cut; this.run(this.pBlur, to);
   }
+  /** keeps the picture on screen now, so the next scene can be painted over it with `wipe` 0 to 1 */
+  hold(plain: boolean) { const { x, y } = this.u.px.value; this.keep.setSize(Math.round(1 / x), Math.round(1 / y)); this.u.wipe.value = 1; this.u.old.value = null; this.run(this.pOut, this.keep); this.gl.setRenderTarget(null); this.u.old.value = this.keep.texture; this.u.plain.value = plain ? 1 : 0; this.u.wipe.value = 0; }
+  /** points the renderer at the picture buffer */
+  aim() { this.gl.setRenderTarget(this.a); }
+  /** clears every screen effect, for when one screen hands over to the next */
+  reset(near: number, far: number, ink: number, cam: THREE.PerspectiveCamera) { const u = this.u; for (const k of ['flash', 'zoom', 'lines', 'radial', 'imp', 'fade'] as const) u[k].value = 0; u.burst.value = -1; u.bloom.value = 1; u.inkFar.value = ink; cam.near = near; cam.far = far; cam.updateProjectionMatrix(); }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
     this.u.near.value = cam.near; this.u.far.value = cam.far;
     this.gl.setRenderTarget(this.a); this.gl.render(scene, cam);
@@ -116,5 +126,5 @@ void main(){
     this.soften(this.b, p, 1 / p.width, 0, 1.05); this.soften(p, q, 0, 1 / p.height, 0); this.soften(q, r, 1.2 / r.width, 0, 0); this.soften(r, s, 0, 1.2 / r.height, 0);
     this.run(this.pOut, null);
   }
-  dispose() { this.a.dispose(); this.b.dispose(); this.blur.forEach(r => r.dispose()); [this.pPaint, this.pCopy, this.pBlur, this.pOut].forEach(m => m.dispose()); this.quad.geometry.dispose(); }
+  dispose() { this.a.dispose(); this.b.dispose(); this.keep.dispose(); this.blur.forEach(r => r.dispose()); [this.pPaint, this.pCopy, this.pBlur, this.pOut].forEach(m => m.dispose()); this.quad.geometry.dispose(); }
 }

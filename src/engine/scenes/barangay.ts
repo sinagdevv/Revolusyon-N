@@ -1,0 +1,120 @@
+import * as THREE from 'three';
+import type { Engine, Stage } from '../engine';
+import { loadModel } from '../assets';
+import { brushSheet, rng, tex } from '../paint';
+import { GLOW, WetGround } from '../ground';
+import { fontsReady } from '../sheets';
+import { Spring, Spring3 } from '../spring';
+import { FighterModel } from '@/battle/show/model';
+import { Rest, type Shape } from '@/battle/show/rest';
+import { CAST } from '@/battle/rules/cast';
+import { dress, keyLight, lamp } from './set';
+
+const clamp = THREE.MathUtils.clamp, smooth = (t: number) => t * t * (3 - 2 * t), FIRE = new THREE.Vector3(0, .7, .35);
+const sit = (hips: number, o: Partial<Shape> = {}): Shape => ({ hips, lean: .3, thighL: [.42, -.12, 1], shinL: [.06, -1, -.05], thighR: [-.42, -.12, 1], shinR: [-.06, -1, .02], armL: [.38, -.95, .42], foreL: [-.12, -.42, 1], armR: [-.38, -.95, .42], foreR: [.12, -.3, 1], ...o });
+const stand = (o: Partial<Shape> = {}): Shape => ({ hips: .93, lean: .03, thighL: [.1, -1, .04], shinL: [.02, -1, -.04], thighR: [-.12, -1, .0], shinR: [-.03, -1, -.03], armL: [.26, -1, .02], foreL: [.08, -1, .3], armR: [-.26, -1, .02], foreR: [-.06, -1, .3], ...o });
+/** Where each fighter spends the evening. `turn` is added to facing the fire; `view` is where the camera stands when they are picked, as an angle from straight ahead. */
+interface Seat { x: number; z: number; turn?: number; rest?: Shape; clip?: string; pose: string; view: number; h?: number }
+const SEATS: Record<string, Seat> = {
+  'marites': { x: -3.75, z: .95, clip: 'Hold', pose: 'SpreadRumor', view: .15 },
+  'hoardencia': { x: -2.95, z: -1.0, rest: stand(), turn: .25, pose: 'Victory', view: .1 },
+  'suga-roll': { x: -1.75, z: -1.45, rest: sit(.56, { armR: [-.25, -.9, .5], foreR: [.35, .35, 1], lean: .42 }), pose: 'Victory', view: .1 },
+  'lola-volta': { x: 2.05, z: -3.15, turn: .35, pose: 'Victory', view: -.3 },
+  'boy-bakal': { x: .95, z: -1.75, rest: sit(.56, { lean: .34 }), pose: 'Overtime', view: -.05 },
+  'promptita': { x: -.72, z: -2.35, clip: 'Hold', pose: 'Generate', view: -.62 },
+  'mayor-bulsa': { x: 2.72, z: -.52, rest: sit(.66, { lean: .02, thighL: [.6, -.1, 1], thighR: [-.6, -.1, 1], armL: [.75, -.8, .45], armR: [-.75, -.8, .45] }), pose: 'Victory', view: -.1 },
+  'tomas-tagay': { x: 3.45, z: .7, clip: 'Hold', pose: 'BottomsUp', view: -.15 },
+};
+interface Who { id: string; m: FighterModel; seat: Seat; rest?: Rest; sit: Spring; turn: Spring; lit: Spring; home: number; posing: number; shade: THREE.Mesh; tall: number }
+
+/** Character select: everyone round an ihawan in the barangay at night. */
+export class Barangay implements Stage {
+  readonly scene = new THREE.Scene(); readonly who: Who[] = []; hover: string | null = null; private chosen: string | null = null; private own: { dispose(): void }[] = []; private ground: WetGround;
+  private fireLight = lamp('#ff7a30', 40, 10.5, [0, 1.25, .45]); private spot = new THREE.SpotLight('#fff', 0, 9, .42, .7, 1.2); private flames: THREE.Mesh[] = []; private fu = { tm: { value: 0 }, br: { value: brushSheet() } };
+  private smoke: THREE.InstancedMesh; private embers: THREE.InstancedMesh; private puffs: number[] = []; private sparks: { a: number; x: number; z: number; s: number }[] = []; private o = new THREE.Object3D(); private col = new THREE.Color();
+  private pos = new Spring3(); private look = new Spring3(); private goal = new THREE.Vector3(); private goalLook = new THREE.Vector3(); private fov = new Spring(40); private lean = new THREE.Vector2(); private pointer = new THREE.Vector2(); private intro = 0; private near = new Spring(0); private dead = false; private v = new THREE.Vector3();
+
+  static async load(e: Engine) {
+    const [set, ...ms] = await Promise.all([loadModel('/models/scenes/barangay.glb'), ...CAST.map(f => FighterModel.load(f.id)), fontsReady()] as const) as unknown as [Awaited<ReturnType<typeof loadModel>>, ...FighterModel[]];
+    const b = new Barangay(e, set.scene, ms.slice(0, CAST.length)); await e.warm(b.scene); return b;
+  }
+  private constructor(private e: Engine, set: THREE.Group, models: FighterModel[]) {
+    const s = this.scene; s.background = new THREE.Color('#0d2029'); s.fog = new THREE.FogExp2('#123039', .024); const sky = nightSky(); this.own.push(sky.geometry, sky.material as THREE.Material, (sky.material as THREE.MeshBasicMaterial).map!); s.add(sky, dress(set, this.own, { glow: 1.25 }));
+    this.ground = new WetGround(new THREE.PlaneGeometry(60, 50).rotateX(-Math.PI / 2).translate(0, 0, -8), yard(), .55); s.add(this.ground.mesh);
+    // light: a cold night, one ember at the centre, small warm and blue pools at the edges
+    s.add(new THREE.HemisphereLight('#3f8a9e', '#141a22', .8)); const moon = keyLight('#5fb4cc', 1.7, [9, 14, -9], 13); s.add(moon, this.fireLight, lamp('#ffb45e', 16, 9, [-1.6, 2.1, -4.9]), lamp('#4fa8ff', 9, 6, [-5.1, 1.5, -2.1]), this.spot, this.spot.target);
+    const shadeMap = tex(64, 128, (g, w, h) => { const q = g.createRadialGradient(w / 2, h * .8, 2, w / 2, h * .62, h * .6); q.addColorStop(0, 'rgba(0,0,0,.92)'); q.addColorStop(.45, 'rgba(0,0,0,.6)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); }), shadeMat = new THREE.MeshBasicMaterial({ map: shadeMap, color: '#06090d', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), shadeGeo = new THREE.PlaneGeometry(1.15, 3).rotateX(-Math.PI / 2).translate(0, 0, -1.1); this.own.push(shadeMap, shadeMat, shadeGeo);
+    for (const m of models) {
+      const seat = SEATS[m.id], home = Math.atan2(FIRE.x - seat.x, FIRE.z - seat.z) + (seat.turn ?? 0); m.root.position.set(seat.x, 0, seat.z); m.root.rotation.y = home; m.light(0);
+      const shade = new THREE.Mesh(shadeGeo, shadeMat); shade.position.set(seat.x, .015, seat.z); shade.rotation.y = Math.atan2(FIRE.x - seat.x, FIRE.z - seat.z); shade.renderOrder = 1; s.add(shade, m.root);
+      const rest = seat.rest && new Rest(m, seat.rest); m.play(seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random() }); m.update(.01); m.root.updateMatrixWorld(true); const tall = m.bones.get('Head')!.getWorldPosition(new THREE.Vector3()).y + .3;
+      this.who.push({ id: m.id, m, seat, rest, sit: new Spring(1), turn: new Spring(0), lit: new Spring(0), home, posing: 0, shade, tall });
+    }
+    // the fire: painted tongues that climb through a hard-edged ramp of colours
+    const fm = new THREE.ShaderMaterial({ uniforms: this.fu, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vUv;varying float vS;void main(){vUv=uv;vS=modelMatrix[3].z*3.7+modelMatrix[3].x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform sampler2D br;uniform float tm;varying vec2 vUv;varying float vS;void main(){vec2 u=vUv;float a=texture2D(br,vec2(u.x*.16+vS,u.y*.13-tm*.33)).r,b=texture2D(br,vec2(u.x*.3-vS,u.y*.24-tm*.61)).g;float x=(u.x-.5)+(a-.5)*.55*u.y;float w=.34*(1.-pow(u.y,1.25))*smoothstep(-.12,.1,u.y);float d=1.-abs(x)/max(w,.001);d+=(b-.5)*1.1*u.y;float k=d-u.y*.35;if(k<.05)discard;vec3 c=k>.74?vec3(4.2,2.9,1.3):k>.42?vec3(3.4,1.35,.28):k>.2?vec3(2.3,.55,.1):vec3(1.1,.16,.05);gl_FragColor=vec4(c,k<.2?.75:.95);}` }); this.own.push(fm);
+    for (const [x, z, w, h] of [[0, 0, .95, 1.15], [-.12, .32, .6, .72], [.12, -.3, .62, .78]]) { const g = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0); this.own.push(g); const f = new THREE.Mesh(g, fm); f.position.set(x, .6, .35 + z); f.layers.enable(GLOW); f.renderOrder = 6; this.flames.push(f); s.add(f); }
+    const st = tex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,.42)'); r.addColorStop(.5, 'rgba(255,255,255,.17)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }), sm = new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, fog: false }), em = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 1.7, .4) }), pg = new THREE.PlaneGeometry(1, 1); this.own.push(st, sm, em, pg);
+    for (let i = 0; i < 26; i++) this.puffs.push(i / 26); this.smoke = new THREE.InstancedMesh(pg, sm, 26); this.smoke.frustumCulled = false; this.smoke.renderOrder = 7; const R = rng(8); for (let i = 0; i < 60; i++) this.sparks.push({ a: R(), x: R() - .5, z: R() - .5, s: R() }); this.embers = new THREE.InstancedMesh(pg, em, 60); this.embers.frustumCulled = false; s.add(this.smoke, this.embers);
+    addEventListener('pointermove', this.onMove, { passive: true });
+  }
+  private onMove = (e: PointerEvent) => { this.pointer.set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); };
+  /** call when this becomes the screen. `arrive` comes out of the alley at a run */
+  enter(arrive: boolean) { this.e.post.reset(.1, 160, 34, this.e.cam); this.intro = arrive && !this.e.settings.reducedMotion ? 0 : 1; this.hover = null; this.chosen = null; this.near.set(0); this.wide(this.e.cam); if (this.intro === 0) { this.goal.set(.1, 1.8, 19); this.goalLook.y += .5; } this.pos.set(this.goal); this.look.set(this.goalLook); if (this.intro === 0) this.pos.push(0, 0, -11); for (const w of this.who) { w.m.tint(false); w.sit.set(1); w.turn.set(0); w.posing = 0; w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: 0 }); } }
+  /** Glides to a fighter, who gets up, turns round and shows off; null goes back to the whole ring. */
+  choose(id: string | null) {
+    const old = this.who.find(w => w.id === this.chosen), w = this.who.find(w => w.id === id); if (old && old !== w) { old.m.play(old.seat.clip ?? 'Idle', { loop: true, fade: .4 }); old.posing = 0; old.m.tint(false); }
+    this.chosen = w ? w.id : null; this.hover = null; if (w && w !== old) w.posing = w.m.play(w.seat.pose, { fade: .35 }) + .5;
+  }
+  tint(id: string, on: boolean) { this.who.find(w => w.id === id)?.m.tint(on); }
+  /** the fighter under a point of the window, given as -1..1 */
+  at(x: number, y: number): string | null {
+    let best: string | null = null, bz = 9; for (const w of this.who) { const r = this.box(w); if (r && x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1 && r.z < bz) { bz = r.z; best = w.id; } } return best;
+  }
+  private box(w: Who) { const c = this.e.cam, p = w.m.root.position, a = this.v.set(p.x, .1, p.z).project(c), y0 = a.y, z = a.z; if (z > 1) return null; const top = w.rest && w.seat.rest!.hips < .8 ? 1.35 : w.tall, b = this.v.set(p.x, top, p.z).project(c), h = (b.y - y0) * .24 / c.aspect * 1.25; return { x0: b.x - h, x1: b.x + h, y0, y1: b.y, z }; }
+  /** where to hang a fighter's name, in CSS pixels */
+  label(id: string, W: number, H: number) { const w = this.who.find(w => w.id === id), r = w && this.box(w); return r ? { x: (r.x0 + r.x1 + 2) / 4 * W, y: (1 - r.y1) / 2 * H } : null; }
+  private wide(c: THREE.PerspectiveCamera) { const k = clamp(1.6 / c.aspect, 1, 2.3), z = 7.4 + (k - 1) * 5.2; this.goal.set(0, 1.75 + (k - 1) * .9, z); this.goalLook.set(0, 1.02 + (c.aspect < 1 ? -.2 : -.12), -.6); }
+  update(dt: number, t: number) {
+    const { e, v } = this, cam = e.cam, set = e.settings, still = set.reducedMotion, u = e.post.u, m = still ? 0 : 1; this.intro = Math.min(1, this.intro + dt / 2.6); const sel = this.who.find(w => w.id === this.chosen), nk = this.near.to(sel ? 1 : 0, still ? .01 : 1.1, dt);
+    for (const w of this.who) {
+      const on = w === sel, a = this.intro > .3 && (on || w.id === this.hover); const d = Math.atan2(cam.position.x - w.seat.x, cam.position.z - w.seat.z) - w.home, face = Math.atan2(Math.sin(d), Math.cos(d));
+      w.turn.to(on ? face * .92 : 0, .8, dt); w.m.root.rotation.y = w.home + w.turn.x; const s = clamp(w.sit.to(on ? 0 : 1, .75, dt), 0, 1); w.lit.to(a ? 1 : sel ? -.2 : 0, .3, dt); w.m.light(clamp(w.lit.x, -.25, 1));
+      // whoever was sitting steps clear of the seat
+      const f = w.rest && w.seat.rest!.hips < .8 ? (1 - s) * .42 : 0; w.m.root.position.set(w.seat.x + Math.sin(w.m.root.rotation.y) * f, 0, w.seat.z + Math.cos(w.m.root.rotation.y) * f);
+      if (w.posing > 0 && (w.posing -= dt) <= 0) w.m.play('Idle', { loop: true, fade: .3 }); w.m.update(dt); w.rest?.apply(smooth(s), t + w.home * 3);
+      const away = sel && !on ? blocks(cam.position, sel.m.root.position, w.m.root.position) : false; w.m.root.visible = w.shade.visible = !(away && nk > .35);
+    }
+    const lit = sel ?? this.who.find(w => w.id === this.hover); if (lit) { const p = lit.m.root.position; this.spot.color.set(CAST.find(f => f.id === lit.id)!.color).lerp(this.col.set('#fff'), .45); v.set(p.x, 4.2, p.z).lerp(cam.position, .35); this.spot.position.lerp(v, Math.min(1, dt * 12)); this.spot.target.position.lerp(this.v.set(p.x, .9, p.z), Math.min(1, dt * 12)); } this.spot.intensity += ((lit && this.intro > .3 ? 15 : 0) - this.spot.intensity) * Math.min(1, dt * 7);
+    // fire, embers, smoke
+    if (!still) this.fu.tm.value = t % 600; const fl = still ? 1 : .9 + .1 * Math.sin(t * 11) * Math.sin(t * 7.3) + .06 * Math.sin(t * 23); this.fireLight.intensity = 46 * fl * (1 - nk * .35); this.fireLight.position.x = Math.sin(t * 9) * .04 * m; const yaw = Math.atan2(cam.position.x, cam.position.z - .35); for (const f of this.flames) { f.rotation.y = yaw; f.scale.set(1 - nk * .25, 1 - nk * .5, 1); }
+    const { o, col } = this, N = Math.ceil(this.sparks.length * set.particles); this.embers.count = still ? 0 : N; this.sparks.forEach((p, i) => { p.a = (p.a + dt * (.16 + p.s * .2)) % 1; o.position.set(p.x * .4 + Math.sin(p.a * 9 + i) * .22 * p.a + p.a * p.a * .7, .75 + p.a * 3.4, .35 + p.z * .8); o.quaternion.copy(cam.quaternion); o.rotateZ(i + t); o.scale.set(.028, .012, 1).multiplyScalar((1 - p.a) * (.7 + p.s)); o.updateMatrix(); this.embers.setMatrixAt(i, o.matrix); }); this.embers.instanceMatrix.needsUpdate = true;
+    this.smoke.count = set.particles > .05 ? Math.ceil(26 * set.particles) : 0; this.puffs.forEach((a, i) => { a = this.puffs[i] = (a + dt * .075 * (still ? .3 : 1)) % 1; o.position.set(a * a * 1.7 + Math.sin(a * 6 + i) * .22, 1.35 + a * 5.6, .2 - a * .9); o.quaternion.copy(cam.quaternion); o.rotateZ(i * 1.7); o.scale.setScalar((.55 + a * 2.7) * Math.min(1, a * 7, (1 - a) * 3)); o.updateMatrix(); this.smoke.setMatrixAt(i, o.matrix); const h = Math.exp(-a * 3) * (1 - nk * .7); this.smoke.setColorAt(i, col.setRGB(.025 + 1.5 * h, .06 + .42 * h, .07 + .08 * h)); }); this.smoke.instanceMatrix.needsUpdate = true; if (this.smoke.instanceColor) this.smoke.instanceColor.needsUpdate = true;
+    // camera
+    this.lean.lerp(still ? v.set(0, 0, 0) as unknown as THREE.Vector2 : this.pointer, Math.min(1, dt * 2.4)); this.wide(cam); let fov = clamp(40 * (1 + (1.6 / cam.aspect - 1) * .28), 38, 58);
+    if (sel) {
+      const p = sel.seat, big = sel.tall > 2 ? sel.tall / 1.95 : 1, a = p.view, wide = cam.aspect > 1.05, half = Math.tan(19 / 57.3), D = (wide ? 3.5 : 5.0) * big, dx = Math.sin(a), dz = Math.cos(a), side = wide ? half * D * cam.aspect * .4 : 0, drop = wide ? .1 : half * D * .5; fov = 38;
+      this.goal.set(p.x + dx * D + dz * side, .98 * big - drop + .12, p.z + dz * D - dx * side); this.goalLook.set(p.x + dz * side, .92 * big - drop, p.z - dx * side);
+    }
+    this.goal.x += (Math.sin(t * .21) * .16 + this.lean.x * (sel ? .1 : .45)) * m; this.goal.y -= this.lean.y * (sel ? .05 : .16) * m; const T = still ? .01 : this.intro < 1 && !sel ? 2.4 : 1.15; this.pos.to(this.goal, T, dt); this.look.to(this.goalLook, T, dt); cam.position.copy(this.pos.at); cam.position.y = Math.max(.25, cam.position.y); cam.fov = this.fov.to(fov, T, dt); cam.lookAt(this.look.at); cam.updateProjectionMatrix();
+    u.zoom.value = set.screenFx && !still ? clamp(-this.pos.speed.z * .004 - .012, 0, .05) : 0; this.ground.on = set.quality !== 'low'; this.ground.reflect(e.gl, this.scene, cam);
+  }
+  dispose() { if (this.dead) return; this.dead = true; removeEventListener('pointermove', this.onMove); this.who.forEach(w => w.m.dispose()); this.ground.dispose(); this.smoke.dispose(); this.embers.dispose(); this.own.forEach(o => o.dispose()); }
+}
+/** is c standing between a and b, or right in front of a? */
+function blocks(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), t = ((c.x - a.x) * dx + (c.z - a.z) * dz) / (L * L); if (t < -.15 || t > .86) return false; return Math.abs((c.x - a.x) * dz - (c.z - a.z) * dx) / L < .75; }
+export function nightSky(a = '#07141c', b = '#123540', c = '#2a6068') {
+  const R = rng(51), w = 2048, h = 1024, cols = [a, '#0c222c', b, '#1a4852', c];
+  const t = tex(w, h, g => {
+    const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, a); q.addColorStop(.6, b); q.addColorStop(1, c); g.fillStyle = q; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1100; i++) { let x = R() * w, y = R() * h; const k = Math.min(4, Math.max(0, Math.floor(y / h * 4 + R() * 2 - .7))); g.strokeStyle = cols[k]; g.globalAlpha = .55; g.lineWidth = i < 400 ? 12 + R() * 28 : 2 + R() * 6; g.beginPath(); g.moveTo(x, y); for (let s = 0; s < 24; s++) { const f = Math.sin(x * .004 + y * .006) * .7 + .15; x += Math.cos(f) * 13; y += Math.sin(f) * 7; g.lineTo(x, y); } g.stroke(); }
+    g.globalAlpha = 1; for (let i = 0; i < 150; i++) { g.fillStyle = `rgba(220,240,235,${.25 + R() * .6})`; const s = 1.5 + R() * 2.5; g.fillRect(R() * w, R() * h * .7, s, s); }
+  });
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(95, 95, 90, 40, 1, true, Math.PI * .4, Math.PI * 1.2), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.set(0, 34, 0); m.renderOrder = -1; return m;
+}
+/** packed earth and broken concrete */
+function yard() {
+  const R = rng(12), w = 2048, h = Math.round(w * 50 / 60); return tex(w, h, g => {
+    g.fillStyle = '#5a5048'; g.fillRect(0, 0, w, h); for (let i = 0; i < 420; i++) { g.fillStyle = R() < .5 ? `rgba(24,26,32,${R() * .3})` : `rgba(156,132,100,${R() * .2})`; g.save(); g.translate(R() * w, R() * h); g.rotate(R() * 3); g.fillRect(0, 0, 20 + R() * 170, 10 + R() * 70); g.restore(); }
+    g.strokeStyle = 'rgba(18,18,22,.55)'; for (let i = 0; i < 46; i++) { let x = R() * w, y = R() * h; g.lineWidth = 1 + R() * 2.5; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += (R() - .5) * 70; y += (R() - .5) * 70; g.lineTo(x, y); } g.stroke(); }
+  });
+}

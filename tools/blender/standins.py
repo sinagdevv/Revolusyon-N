@@ -4,7 +4,7 @@ Works on rest-pose mesh data in Blender axes: x to the fighter's left, -y forwar
 import bpy, bmesh, math, os
 import numpy as np
 from mathutils import Vector, Matrix
-BASE = {'TomasTagay': 'BoyBakal', 'Hoardencia': 'Marites', 'MayorBulsa': 'BoyBakal'}
+BASE = {'Hoardencia': 'Marites', 'MayorBulsa': 'BoyBakal'}
 mx = 'mixamorig:'
 def ob(n): return next(o for o in bpy.data.objects if o.type == 'MESH' and o.name.split('_', 1)[1] == n)
 def drop(*names):
@@ -97,7 +97,7 @@ class Model:
             for j in range(m): s.bm.faces.new((V[i][j], V[(i + 1) % n][j], V[(i + 1) % n][(j + 1) % m], V[i][(j + 1) % m]))
         s._done([v for r_ in V for v in r_], col, M, True)
     def end(s):
-        arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); bmesh.ops.recalc_face_normals(s.bm, faces=s.bm.faces[:]); s.bm.normal_update(); me = bpy.data.meshes.new(s.name); s.bm.to_mesh(me); s.bm.free(); o = bpy.data.objects.new('XX_' + s.name, me); bpy.context.scene.collection.objects.link(o); o.parent = arm
+        arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); s.bm.normal_update(); bmesh.ops.recalc_face_normals(s.bm, faces=s.bm.faces[:]); s.bm.normal_update(); me = bpy.data.meshes.new(s.name); s.bm.to_mesh(me); s.bm.free(); o = bpy.data.objects.new('XX_' + s.name, me); bpy.context.scene.collection.objects.link(o); o.parent = arm
         o.vertex_groups.new(name=mx + s.bone).add(range(len(me.vertices)), 1, 'REPLACE'); o.modifiers.new('Armature', 'ARMATURE').object = arm; me.materials.append(bpy.data.materials.get('XX_Paint') or bpy.data.materials.new('XX_Paint')); return o
     def paint(s):
         a = np.ones((64, 64, 4), np.float32) * .5
@@ -119,28 +119,6 @@ def scalp(name, head, colour, line, d=.012):
     c = head.copy(); c.data = head.data.copy(); c.name = 'XX_' + name; bpy.context.scene.collection.objects.link(c)
     if c.data.shape_keys: c.shape_key_clear()
     cut(c, lambda p: not line(p)); swell(c, d); return c
-
-def tomas(art):
-    T = f'{art}/BoyBakal/Textures/T_'; g, d = grip(); drop('Helmet', 'Bandana', 'Hair', 'Rope', 'Rosary', 'Prop_Pipe', 'Prop_Cigarette', 'Prop_CigPack', 'Prop_Bottle', *[o.name.split('_', 1)[1] for o in list(bpy.data.objects) if '_Ink_' in o.name and 'Head' not in o.name and 'Body' not in o.name])
-    for n in ('Vest', 'Tank'): dye(ob(n), 'Jersey', '#8e2338', T + 'Cloth.png', .12)
-    dye(ob('Pants'), 'Jeans', '#42607f', T + 'Cloth.png', .8)
-    for n in ('Gloves', 'Cuffs'): dye(ob(n), 'Hands', '#a5673f', T + 'Gear.png', .08)
-    for n in ('Boots', 'Soles'): dye(ob(n), 'Shoes', '#d9cfb8', T + 'Gear.png', .35)
-    swell(ob('Body'), .012); [swell(ob(n), .016) for n in ('Vest', 'Tank', 'Gloves', 'Cuffs')]; swell(ob('Pants'), .01)
-    m = Model(); nose, ez, ey = face_things(ob('Head')); hy = nose.y; crown(m, ob('Head'), '#6b4029')
-    m.begin('Moustache', 'Head')
-    for s in (-1, 1):
-        for i in range(5): t = i / 4; m.ball((s * (.006 + .036 * t), hy + .012 + .016 * t * t, nose.z - .016 - .024 * t * t), (.012, .009, .0105 - .003 * t), '#17120f', n=8)
-    m.end()
-    towel = borrow('Marites', ['Towel'], art)[0]; towel.name = 'XX_Towel'; k = 1.12; c = Vector((-.12, 0, 1.33)); warp(towel, lambda p: Vector(((p.x + .10) * k - .130, p.y * 1.42 + .004, (p.z - 1.30) * 1.02 + 1.380))); dye(towel, 'Towel', '#cfe0d0', f'{art}/Marites/Textures/T_Cloth.png', .3)
-    # the green plastic chair, held by its back where the pipe was
-    m.begin('Prop_Pipe', 'RightHand'); X = d.normalized(); Y = Vector((0, 0, 1)).cross(X).normalized(); Z = X.cross(Y); m.at = Matrix((( *[a for a in (Y.x, Z.x, X.x)], g.x), (Y.y, Z.y, X.y, g.y), (Y.z, Z.z, X.z, g.z), (0, 0, 0, 1))); C = '#2fa08a'; D = '#268472'
-    m.box((0, 0, -.01), (.40, .035, .06), C)
-    for i in range(5): m.box((-.14 + i * .07, .004, .17), (.036, .018, .34), C)
-    for s in (-1, 1): m.box((s * .2, .0, .18), (.045, .04, .42), D); m.box((s * .225, .17, .23), (.04, .34, .035), C); m.box((s * .225, .33, .40), (.045, .045, .38), D); m.box((s * .205, .02, .58), (.045, .045, .44), D); m.box((s * .205, .36, .62), (.045, .045, .40), D)
-    m.box((0, .18, .40), (.43, .40, .04), C); m.end()
-    g2 = Vector(next(o for o in bpy.data.objects if o.type == 'ARMATURE').data.bones[mx + 'LeftHand'].tail_local); m.begin('Prop_Bottle', 'LeftHand'); A = '#5a2a10'; up = Vector((0, -1, .25)).normalized(); p = g2 + Vector((0, -.02, -.02)); m.cyl(p - up * .09, p + up * .05, .031, .031, A); m.cyl(p + up * .05, p + up * .09, .031, .012, A); m.cyl(p + up * .09, p + up * .15, .012, .011, A); m.cyl(p - up * .06, p + up * .02, .0325, .0325, '#d8b04a'); m.end(); m.paint()
-    outline(['Vest', 'Pants', 'Gloves', 'Boots', 'Towel', 'Prop_Pipe', 'Prop_Bottle']); drop('Ink_Body'); outline(['Body'])
 
 def mayor(art):
     T = f'{art}/BoyBakal/Textures/T_'; g, d = grip(); drop('Helmet', 'Bandana', 'Hair', 'Rope', 'Rosary', 'Prop_Pipe', 'Prop_Cigarette', 'Prop_CigPack', 'Prop_Bottle', *[o.name.split('_', 1)[1] for o in list(bpy.data.objects) if '_Ink_' in o.name and 'Head' not in o.name])
@@ -199,4 +177,4 @@ def hoardencia(art):
     for i in range(9): t = i * 2.4; m.ball(c + Vector((math.cos(t) * .06, math.sin(t) * .06, .172)), .007, '#3a1c10', n=6)
     m.end(); m.begin('Pin', 'Head'); xs = max(p.x for p in a if p.z > top - .1); m.box((xs * .92, ca.y - .055, top - .045), (.008, .034, .006), '#c8281e', rot=(.3, 0, .2)); m.end(); m.paint()
     outline(['Dress', 'Sleeves', 'Body', 'Legs', 'Soles', 'Prop_Washboard'])
-MAKE = {'TomasTagay': tomas, 'Hoardencia': hoardencia, 'MayorBulsa': mayor}
+MAKE = {'Hoardencia': hoardencia, 'MayorBulsa': mayor}

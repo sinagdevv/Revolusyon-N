@@ -51,7 +51,7 @@ export class Crossing implements Stage {
 
     // the far part runs down the middle of the right-hand road, between its two lanes
     this.path = new THREE.CatmullRomCurve3([[0, 20.5, 31], [1, 15, 17], [6.5, 8, 2], [12.75, 4.8, -9.25], [18.75, 3, -19.64], [26.25, 2.3, -32.63], [34.75, 2, -47.35], [39.25, 1.8, -55.15]].map(p => new THREE.Vector3(...p)));
-    addEventListener('pointermove', this.onMove, { passive: true }); e.cam.near = .3; e.cam.far = 320; e.post.u.inkFar.value = 110; this.intro = e.settings.reducedMotion ? 1 : 0; this.drawAd(0);
+    addEventListener('pointermove', this.onMove, { passive: true }); e.post.reset(.3, 320, 110, e.cam); this.intro = e.settings.reducedMotion ? 1 : 0; this.drawAd(0);
   }
   private onMove = (e: PointerEvent) => { this.pointer.set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); };
   private drawAd(i: number) {
@@ -69,6 +69,8 @@ export class Crossing implements Stage {
   get optionsView() { return this.opt; }
   /** glide to the OPTIONS sign, or back to the menu view; may be reversed halfway */
   focusOptions(on: boolean) { this.optOn = on; this.hover = on ? 'options' : null; if (this.e.settings.reducedMotion) { this.opt = on ? 1 : 0; this.optV = 0; } }
+  /** false while the next scene is still loading: the dive then glides on down the street instead of fading out */
+  nextReady = true;
   get diving() { return this.diveT >= 0; }
   /** The shutter shatters, then the camera drops out of the blast and follows the jeepneys down the side street. */
   dive(done: () => void) { if (this.diving) return; this.diveT = 0; this.diveEnd = done; this.from.copy(this.e.cam.position); this.fromLook.copy(this.look); this.hover = 'start'; if (this.e.settings.reducedMotion) this.diveT = 5.2; }
@@ -95,23 +97,22 @@ export class Crossing implements Stage {
         cam.position.lerp(this.optPos, k); this.look.lerp(this.optLook, k);
       }
     } else {
-      this.diveT += dt; const T = this.diveT, wait = .5, p = clamp((this.diveT - wait) / 4.6, 0, 1), k = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; this.shutter.visible = T < .05; this.shards.at(still ? -1 : T - .05); this.neonLight.color.set('#fff4e4'); this.neonLight.intensity = 90 + 900 * Math.exp(-T * 4);
+      this.diveT += dt; if (!this.nextReady && this.diveT > 4.3) this.diveT -= dt * (1 - .5 * Math.exp((4.3 - this.diveT) * 9)); const T = this.diveT, wait = .5, p = clamp((this.diveT - wait) / 4.6, 0, 1), k = p < .4 ? p * p / .64 : (p - .2) / .8; this.shutter.visible = T < .05; this.shards.at(still ? -1 : T - .05); this.neonLight.color.set('#fff4e4'); this.neonLight.intensity = 90 + 900 * Math.exp(-T * 4);
       const q = this.path.getPointAt(k), n = this.path.getPointAt(Math.min(1, k + .14)), b = smooth(clamp(p / .22, 0, 1)); cam.position.lerpVectors(this.from, q, b); n.y = n.y * .55 + (1 - k) * 1.2; if (k > .86) n.addScaledVector(this.path.getTangentAt(1), (k - .86) * 60); this.look.lerpVectors(this.fromLook, n, smooth(clamp((p - .04) / .3, 0, 1)));
       // the kick: a short shove towards the door and a shake that dies away
       if (!still) { const kick = Math.exp(-T * 5), sh = set.screenFx ? kick : kick * .3; cam.position.x += Math.sin(T * 71) * .5 * sh; cam.position.y += Math.sin(T * 93 + 1) * .4 * sh; cam.position.z -= Math.sin(clamp(T / .5, 0, 1) * Math.PI) * 1.6; }
-      e.post.u.zoom.value = set.screenFx ? Math.sin(clamp(p, 0, 1) * Math.PI) * .07 : 0; e.post.u.fade.value = smooth(clamp((p - .86) / .14, 0, 1)); if (p >= 1 && this.diveEnd) { const f = this.diveEnd; this.diveEnd = undefined; f(); }
+      e.post.u.zoom.value = set.screenFx ? Math.sin(Math.min(p, .6) * Math.PI) * .07 : 0; e.post.u.fade.value = 0; if (p >= 1 && this.diveEnd) { const f = this.diveEnd; this.diveEnd = undefined; f(); }
     }
     cam.lookAt(this.look); cam.updateProjectionMatrix();
     { const u = e.post.u, on = this.diveT >= 0 && this.diveT < 1.5 && set.screenFx && !still; u.burst.value = on ? this.diveT : -1; if (on) { cam.updateMatrixWorld(); const v = this.look.clone().copy(this.door).project(cam); u.bc.value.set(v.x * .5 + .5, v.y * .5 + .5); } } this.ground.on = set.quality !== 'low'; this.ground.reflect(e.gl, this.scene, cam);
   }
   /** back to the start of the menu, for returning from another screen */
-  reset() { this.diveT = -1; this.opt = this.optV = 0; this.optOn = false; this.diveEnd = undefined; this.shutter.visible = true; this.shards.at(-1); this.neonLight.color.set('#ff3a2c'); this.e.post.u.burst.value = -1; this.hover = null; this.intro = this.e.settings.reducedMotion ? 1 : .25; this.e.post.u.zoom.value = 0; this.e.post.u.fade.value = 0; }
+  reset() { this.diveT = -1; this.opt = this.optV = 0; this.optOn = false; this.diveEnd = undefined; this.shutter.visible = true; this.shards.at(-1); this.neonLight.color.set('#ff3a2c'); this.e.post.reset(.3, 320, 110, this.e.cam); this.hover = null; this.intro = this.e.settings.reducedMotion ? 1 : .25; }
   dispose() { if (this.dead) return; this.dead = true; removeEventListener('pointermove', this.onMove); this.traffic.dispose(); this.crowd.dispose(); this.ground.dispose(); this.own.forEach(o => o.dispose()); this.smoke.geometry.dispose(); this.smoke.dispose(); }
 }
 
-/** Road markings, worn paint and patches, drawn from above. */
 /** A teal evening sky laid down in long sweeping strokes that curl round one point. */
-function paintedSky() {
+export function paintedSky() {
   const R = rng(77), w = 2048, h = 1024, cols = ['#2b4b52', '#355b60', '#43696b', '#547a79', '#6a8d88', '#86a49b', '#243f47'];
   const t = tex(w, h, g => {
     const b = g.createLinearGradient(0, 0, 0, h); b.addColorStop(0, '#233f47'); b.addColorStop(.55, '#43696b'); b.addColorStop(1, '#7d9a92'); g.fillStyle = b; g.fillRect(0, 0, w, h); g.lineCap = 'butt';
@@ -123,6 +124,7 @@ function paintedSky() {
   });
   const m = new THREE.Mesh(new THREE.CylinderGeometry(230, 230, 200, 48, 1, true, Math.PI * .5, Math.PI), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.set(0, 68, -20); m.renderOrder = -1; return m;
 }
+/** Road markings, worn paint and patches, drawn from above. */
 function asphalt() {
   const X0 = -95, Z0 = -100, W = 190, D = 150, R = rng(31), w = 4096, h = Math.round(w * D / W), k = w / W;
   return tex(w, h, g => {

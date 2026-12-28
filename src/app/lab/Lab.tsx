@@ -4,22 +4,23 @@ import * as THREE from 'three';
 import { Engine } from '@/engine/engine';
 import { paint } from '@/engine/paint';
 import { FighterModel } from '@/battle/show/model';
+import { CAST } from '@/battle/rules/cast';
 
-const IDS = ['suga-roll', 'boy-bakal', 'marites', 'lola-volta'];
+const IDS = CAST.map(f => f.id);
 export default function Lab() {
   const cv = useRef<HTMLCanvasElement>(null), [models, setModels] = useState<FighterModel[]>([]), [err, setErr] = useState('');
   useEffect(() => {
     const e = new Engine(cv.current!), scene = new THREE.Scene(); let live = true; const all: FighterModel[] = [];
     scene.background = new THREE.Color('#0f1b2c'); scene.fog = new THREE.FogExp2('#16283c', .03);
     scene.add(new THREE.HemisphereLight('#86a4bd', '#4a3648', 1.1));
-    const key = new THREE.DirectionalLight('#ffe6c4', 2.2); key.position.set(3, 6, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -6, right: 6, top: 5, bottom: -3 }); key.shadow.normalBias = .03; scene.add(key);
+    const key = new THREE.DirectionalLight('#ffe6c4', 2.2); key.position.set(3, 6, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -8, right: 8, top: 5, bottom: -3 }); key.shadow.normalBias = .03; scene.add(key);
     const rim = new THREE.DirectionalLight('#ff7a4a', 1.6); rim.position.set(-4, 3, -5); scene.add(rim);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), paint({ color: '#3a4a60' })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-    e.cam.position.set(0, 1.7, 7.2); e.cam.lookAt(0, 1, 0);
+    e.cam.position.set(0, 1.7, 9.4); e.cam.lookAt(0, 1, 0);
     e.stage = { scene, update: dt => all.forEach(m => m.update(dt)), dispose() { all.forEach(m => m.dispose()); } };
     Promise.all(IDS.map(FighterModel.load)).then(ms => {
       if (!live) return ms.forEach(m => m.dispose());
-      ms.forEach((m, i) => { m.root.position.x = (i - 1.5) * 1.9; m.root.rotation.y = .35; m.play('Idle', { loop: true, fade: 0 }); scene.add(m.root); all.push(m); });
+      ms.forEach((m, i) => { m.root.position.x = (i - 3.5) * 1.75; m.root.rotation.y = .35; m.play('Idle', { loop: true, fade: 0 }); scene.add(m.root); all.push(m); });
       setModels(ms); Object.assign(window, { lab: { e, ms, THREE } });
     }, x => setErr(String(x)));
     return () => { live = false; e.dispose(); };

@@ -13,9 +13,9 @@ const PIXELS = { low: 1, medium: 1.25, high: 1.5 } as const;
 /** Owns the single canvas, camera and frame loop for the whole session. */
 export class Engine {
   readonly gl: THREE.WebGLRenderer; readonly cam = new THREE.PerspectiveCamera(44, 1, .1, 200); readonly post: Post;
-  stage: Stage | null = null; t = 0;
+  stage: Stage | null = null; t = 0; private wipe = 1; private wipeFor = 1;
   /** measured frame time in ms, smoothed */
-  ms = 16; private last = 0; private auto = 1; private calm = 0; private wait = 12e3; private trying = false; private odd = false; private unsub: () => void; private ro: ResizeObserver;
+  ms = 16; /** scenes are still loading, so slow frames say nothing about this machine */ loading = false; private last = 0; private auto = 1; private calm = 0; private wait = 4e3; private trying = false; private odd = false; private spare = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType }); private unsub: () => void; private ro: ResizeObserver;
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -29,6 +29,19 @@ export class Engine {
   private apply(s: Settings) {
     this.gl.shadowMap.enabled = s.shadows && s.quality !== 'low'; this.post.brush = s.quality === 'low' ? 0 : s.quality === 'medium' ? .13 : .16; this.post.samples = s.quality === 'low' || matchMedia('(pointer:coarse)').matches ? 0 : s.quality === 'medium' ? 2 : 4; this.auto = 1; this.size();
   }
+  /** Hands the screen to another scene: the old picture dissolves in brush strokes while the new one is already moving. */
+  swap(to: Stage, seconds = 1) { if (this.stage && this.stage !== to) { const s = this.settings.reducedMotion; this.post.hold(s); this.wipe = 0; this.wipeFor = s ? .3 : seconds; } this.stage = to; }
+  /** builds a scene's shaders ahead of time, so its first frame doesn't stutter */
+  async warm(scene: THREE.Scene) {
+    this.post.aim(); const p = this.gl.compileAsync(scene, this.cam); this.gl.setRenderTarget(null); await p; const seen = new Set<THREE.Texture>(), rest = () => new Promise(r => setTimeout(r, 12));
+    scene.traverse(o => { const m = (o as THREE.Mesh).material; for (const q of m ? (Array.isArray(m) ? m : [m]) : []) for (const v of Object.values(q)) if (v instanceof THREE.Texture) seen.add(v); });
+    for (const t of seen) { this.gl.initTexture(t); await rest(); }   // one at a time, so the screen that is showing stays smooth
+    // then the meshes: drawn once, a few at a time, into a picture nobody sees
+    const list: THREE.Object3D[] = [], culled: THREE.Object3D[] = []; scene.traverseVisible(o => { if ((o as THREE.Mesh).isMesh) list.push(o); }); const bg = scene.background; scene.background = null;
+    for (const o of list) { o.visible = false; if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }
+    for (let i = 0; i < list.length; i += 4) { const some = list.slice(i, i + 4); some.forEach(o => { o.visible = true; }); const map = this.gl.shadowMap, was = map.needsUpdate; map.needsUpdate = true; this.gl.setRenderTarget(this.spare); this.gl.render(scene, this.cam); this.gl.setRenderTarget(null); map.needsUpdate = was; some.forEach(o => { o.visible = false; }); await rest(); }
+    list.forEach(o => { o.visible = true; }); culled.forEach(o => { o.frustumCulled = true; }); scene.background = bg;
+  }
   size() {
     const w = Math.max(1, this.canvas.clientWidth), h = Math.max(1, this.canvas.clientHeight), s = this.settings;
     const d = Math.min(devicePixelRatio || 1, PIXELS[s.quality]) * s.scale * this.auto;
@@ -36,11 +49,12 @@ export class Engine {
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
   }
   private frame(ts: number) {
+    if (ts - this.last < 11.5) return;   // 60 to 75 frames a second is plenty; a 144 Hz screen would otherwise keep the graphics chip flat out
     const raw = ts - this.last, dt = Math.min(.1, Math.max(0, raw / 1000)); this.last = ts; this.t += dt;
     if (!this.stage) return;
     this.gl.info.reset(); this.gl.shadowMap.autoUpdate = false; this.gl.shadowMap.needsUpdate = this.odd = !this.odd;   // shadows every other frame
-    this.stage.update(dt, this.t); this.post.u.tm.value = this.t % 60; this.post.render(this.stage.scene, this.cam);
-    if (raw < 1000) this.adapt(raw);
+    if (this.wipe < 1) this.wipe = Math.min(1, this.wipe + Math.min(dt, .04) / this.wipeFor); this.post.u.wipe.value = this.wipe; this.stage.update(dt, this.t); this.post.u.tm.value = this.t % 60; this.post.render(this.stage.scene, this.cam);
+    if (raw < 1000 && !(this.loading && raw > 45) && this.wipe >= 1) this.adapt(Math.min(raw, 50));   /* one long hitch is not a slow machine */
   }
   /** Trades resolution for smoothness within a second when the machine can't keep up, and now and then tries to go back. */
   private adapt(raw: number) {
@@ -50,5 +64,5 @@ export class Engine {
       this.trying = false; this.auto = Math.max(.5, this.auto * Math.max(.65, Math.sqrt(18 / this.ms))); this.size(); this.calm = 0; this.ms = 17;
     } else if (this.auto < 1 && this.ms < 18.5 && this.calm > this.wait) { this.trying = true; this.auto = Math.min(1, this.auto * 1.2); this.size(); this.calm = 0; }
   }
-  dispose() { this.gl.setAnimationLoop(null); this.unsub(); this.ro.disconnect(); this.stage?.dispose(); this.post.dispose(); this.gl.dispose(); }
+  dispose() { this.gl.setAnimationLoop(null); this.unsub(); this.ro.disconnect(); this.stage?.dispose(); this.post.dispose(); this.spare.dispose(); this.gl.dispose(); }
 }

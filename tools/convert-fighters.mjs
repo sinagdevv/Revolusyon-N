@@ -16,7 +16,7 @@ const cache = path.join(root, '.cache'), out = path.join(root, 'public/models/fi
 mkdirSync(cache, { recursive: true }); mkdirSync(out, { recursive: true });
 const slug = n => n.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
 const all = readdirSync(art).filter(n => existsSync(path.join(art, n, n + '.fbx')));
-const STANDINS = { TomasTagay: 'BoyBakal', Hoardencia: 'Marites', MayorBulsa: 'BoyBakal' };   // until Revolusyon-U has the real ones
+const STANDINS = { Hoardencia: 'Marites', MayorBulsa: 'BoyBakal' };   // until Revolusyon-U has the real ones
 for (const n of Object.keys(STANDINS)) if (!all.includes(n)) all.push(n);
 const force = process.argv.includes('--force'), asked = process.argv.slice(2).filter(a => !a.startsWith('--')), names = asked.length ? asked : all;
 const newest = (...f) => Math.max(...f.map(q => statSync(q).mtimeMs));
