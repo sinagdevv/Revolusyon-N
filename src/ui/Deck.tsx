@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import type { Battle, Draft } from '@/battle/battle';
-import { advOf, canWC, CATS, isAttack, kit, move, side, unit, why } from '@/battle/rules/rules';
+import { advOf, bail, canWC, has, CATS, isAttack, kit, move, side, tuned, unit, why } from '@/battle/rules/rules';
 import type { Cat, Move, State, Vec } from '@/battle/rules/types';
 import { useSettings } from '@/state/settings';
 import { icon } from './pixels';
@@ -26,15 +26,15 @@ const Toggle = ({ on, set, k, off, title, children }: { on: boolean; set: () => 
 
 /** what a skill does, in one line */
 function Info({ S, i, id, d, mine, rumor }: { S: State; i: number; id: string | null; d: Draft; mine: boolean; rumor: Cat | null }) {
-  if (!id) return <p className="info" aria-live="polite">{rumor && <b>Rumor: they will use {rumor}. </b>}{S.f[i].reel ? 'You are reeling. Use Defense or Movement, and set DI to drift out of the combo.' : 'Pick a skill, set its direction, then lock in. The ghosts show how it plays against your guess.'}</p>;
-  const q = move(S, i, id), w = why(S, i, id, d), st: string[] = [], sg = (n: number) => (n < 0 ? '−' : '+') + Math.abs(n);
+  if (!id) return <p className="info" aria-live="polite">{has(S.f[i], 'blind') && <b>Blinded by the headlight: no preview this turn. </b>}{rumor && <b>Rumor: they will use {rumor}. </b>}{S.f[i].reel ? 'You are reeling. Use Defense or Movement, and set DI to drift out of the combo.' : 'Pick a skill, set its direction, then lock in. The ghosts show how it plays against your guess.'}</p>;
+  const q = tuned(S, i, move(S, i, id)), pay = bail(S, i, id), w = why(S, i, id, d), st: string[] = [], sg = (n: number) => (n < 0 ? '−' : '+') + Math.abs(n);
   if (q.fr < 99) st.push(`${q.fr} frames`); if (q.dmg) st.push(`${q.dmg} damage`); if (q.bars) st.push(`${q.bars} bar${q.bars > 1 ? 's' : ''}`); if (isAttack(q)) st.push(HEIGHT[q.h!]); if (q.adv) st.push(`${sg(q.adv[0])} on hit`, `${sg(q.adv[1])} blocked`); if (q.lock) st.push(`locks ${q.lock} turns`);
   const far = !w && mine && q.range && q.range < 9 && Math.abs(S.f[0].x - S.f[1].x) > q.range;
-  return <p className="info">{rumor && <b>Rumor: they will use {rumor}. </b>}<b>{q.name}{q.own && ` (${q.own})`}</b> {w && <em>Unavailable: {w}. </em>}{q.info}{far && <em> Out of range from here.</em>} <span>{st.join(' · ')}</span></p>;
+  return <p className="info">{rumor && <b>Rumor: they will use {rumor}. </b>}<b>{q.name}{q.own && ` (${q.own})`}</b> {pay && mine ? <em>Locked. {d.pay === id ? 'Press again to keep your money. ' : pay.left ? `Press to pay 1 Fund: ${pay.left} turn${pay.left > 1 ? 's' : ''} left instead of ${pay.left + 1}. ` : 'Press to pay 3 Funds and use it now. '}</em> : w && <em>Unavailable: {w}. </em>}{q.info}{far && <em> Out of range from here.</em>} <span>{st.join(' · ')}</span></p>;
 }
 
 export function Deck({ b, caption, onLeave }: { b: Battle; /** what happened last turn */ caption: string; onLeave: () => void }) {
-  const { S, seat, draft, rumor } = useStore(b.view), s = useSettings(), foe = 1 - seat, box = useRef<HTMLElement>(null);
+  const { seat, draft, rumor } = useStore(b.view), S = b.eyes(), s = useSettings(), foe = 1 - seat, box = useRef<HTMLElement>(null);
   /** 0 your side, 1 your guess */
   const [on, setOn] = useState(0), [cat, setCat] = useState<Cat>(S.f[seat].reel ? 'Defense' : 'Attack'), [over, setOver] = useState<[number, string] | null>(null), [quit, setQuit] = useState(false), who = on ? foe : seat, cur = draft[who], adv = advOf(S, seat);
   const pick = (i: number, id: string) => { const q = move(S, i, id); if (q.cat !== 'Control') setCat(q.cat); setOn(i === seat ? 0 : 1); if (!b.choose(i, id)) setOver([i, id]); else setOver(null); };
@@ -73,6 +73,7 @@ export function Deck({ b, caption, onLeave }: { b: Battle; /** what happened las
     <h3>{n ? 'Guess' : b.pvp ? `Player ${seat + 1}` : 'You'}</h3>{n === 0 && <button type="button" className="lock" disabled={!d.id} onClick={() => b.lock()}>Lock In<kbd>Space</kbd></button>}
     <button type="button" className="hold" aria-pressed={d.id === 'hold'} onClick={() => pick(i, 'hold')} onPointerEnter={() => setOver([i, 'hold'])} onPointerLeave={() => setOver(null)}>Hold</button>
     <Toggle on={!!d.flip} off={!q?.flip} title="Reverse the direction of this skill" set={() => b.patch(i, { flip: !d.flip })}>Flip</Toggle><Toggle on={!!d.fc} off={!f.fc || !q || !isAttack(q)} title="If this attack leaves you behind, cancel its recovery" set={() => b.patch(i, { fc: !d.fc })}>Free Cancel {f.fc}</Toggle>
+    {kit(f.who).passive === 'stock' && <Toggle on={!!d.spend && f.stack > 0} off={!f.stack || q?.cat !== 'Special'} title="Spend 1 Stock so this Special doesn't lock, even if it misses" set={() => b.patch(i, { spend: !d.spend })}>Spend Stock</Toggle>}
     {canWC(S, i) && <Toggle on={!!d.wc} title="Spend 35 Burst to erase your disadvantage. No Movement or Defense next turn" set={() => b.patch(i, { wc: !d.wc })}>Whiff Cancel</Toggle>}</div>; };
   const shown = over ?? [who, cur.id] as [number, string | null];
   return <section ref={box} className="deck" tabIndex={-1} data-on={on} aria-label="Choose your move">
@@ -86,7 +87,7 @@ export function Deck({ b, caption, onLeave }: { b: Battle; /** what happened las
   </section>;
 }
 function Tile({ S, i, m, d, hint, press, over }: { S: State; i: number; m: Move; d: Draft; hint: string; press: () => void; over: (on: boolean) => void }) {
-  const w = why(S, i, m.id, d), f = S.f[i], lk = w && (f.locks[m.id] || m.cat === 'Special' && f.locks.allsp);
-  return <button type="button" className="tile" aria-label={m.name + (w ? `, unavailable: ${w}` : '')} aria-disabled={!!w} aria-pressed={m.kind === 'mod' ? !!d.ic : d.id === m.id} onClick={press} onPointerEnter={e => { if (e.pointerType !== 'touch') over(true); }} onPointerLeave={() => over(false)} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) over(true); }} onBlur={() => over(false)}>
-    <img src={icon(m.id, m.cat)} alt="" width={32} height={32} /><span>{m.name}</span>{lk ? <em>{lk}</em> : !w && hint && <kbd>{hint}</kbd>}</button>;
+  const pay = bail(S, i, m.id), w = why(S, i, m.id, d), f = S.f[i], lk = w && (f.locks[m.id] || m.cat === 'Special' && f.locks.allsp);
+  return <button type="button" className="tile" aria-label={m.name + (w ? `, unavailable: ${w}` : '')} aria-disabled={!!w && !pay} data-pay={d.pay === m.id || undefined} aria-pressed={m.kind === 'mod' ? !!d.ic : d.id === m.id} onClick={press} onPointerEnter={e => { if (e.pointerType !== 'touch') over(true); }} onPointerLeave={() => over(false)} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) over(true); }} onBlur={() => over(false)}>
+    <img src={icon(m.id, m.cat)} alt="" width={32} height={32} /><span>{m.name}</span>{lk ? <em>{d.pay === m.id && pay ? pay.left : lk}</em> : !w && hint && <kbd>{hint}</kbd>}</button>;
 }

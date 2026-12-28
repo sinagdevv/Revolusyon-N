@@ -54,3 +54,4 @@
 @media(max-height:700px) and (min-width:821px){.stat{height:72px}.dial{width:54px;height:54px}.info{min-height:22px;margin:4px 0}}
 @media(max-aspect-ratio:1/1){.result{inset:auto 0 0;width:auto;padding:90px 20px max(20px,env(safe-area-inset-bottom));gap:12px;background:linear-gradient(transparent,#05090ef2 34%)}.result h2,.result[data-long] h2{font-size:min(23vw,150px)}.result blockquote{font-size:24px}.result table{width:100%;font-size:18px}.result th,.result td{padding-right:10px;min-width:0}.result nav{width:100%}.result .btn{flex:1 1 40%;padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){.intro,.result>*{animation:none!important}.hp i{transition:none!important}}
+.meters .fx{color:#7fe6d4}.tile[data-pay]{outline:2px solid #8fd06a;outline-offset:-2px}.tile[data-pay] em{color:#b6f08e}

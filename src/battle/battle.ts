@@ -5,8 +5,9 @@ import type { Arena } from '@/engine/scenes/arenas';
 import { sound } from '@/engine/sound';
 import { mirrored, type Match } from '@/state/match';
 import { bot } from './rules/bot';
-import { advOf, fresh, isAttack, kit, legal, move, norm, resolve, why } from './rules/rules';
+import { advOf, bail, fresh, has, isAttack, kit, legal, move, norm, resolve, why } from './rules/rules';
 import type { Cat, Choice, State, Style, Turn } from './rules/types';
+import { Aura } from './show/aura';
 import { Fighter } from './show/fighter';
 import { Fx } from './show/fx';
 import { Poster } from './show/poster';
@@ -40,22 +41,23 @@ export class Battle implements Stage {
   private constructor(private e: Engine, private arena: Arena, readonly match: Match, private F: Fighter[], private G: Fighter[]) {
     this.scene = arena.scene; this.before = new Set(this.scene.children); this.pvp = match.mode === 'pvp'; const K = F.map(f => kit(f.who)); this.names = K.map((k, i) => k.name + (K[0] === K[1] ? ` ${i + 1}` : '')) as [string, string]; this.colors = [K[0].color, mirrored(match) ? '#6fc4ff' : K[1].color];
     this.fx = new Fx(e, this.scene); const Kit = showKit(e, this.fx);
-    this.show = new Kit(F, false, { hit: (a, b, d, n, p, pw) => this.onHit(a, b, d, n, p, pw), shout: (i, s, t) => this.marks?.shout(s, this.colors[i], t), note: (i, s) => this.marks?.float(s, F[i].x, F[i].y + 2.15, { big: true, color: this.colors[i] }), clash: () => this.marks?.combo(this.show.combo, 'clashes', 0), trap: (o, x, s) => this.setTrap(o, x, s), jolt: k => { this.jolt = Math.max(this.jolt, k); }, done: () => this.onDone(), ko: () => { sound.boom(); this.marks?.clear(); this.marks?.shout('K.O.!', '#ff3b30', .95); }, crown: i => this.crown(i) });
+    this.show = new Kit(F, false, { hit: (a, b, d, n, p, pw) => this.onHit(a, b, d, n, p, pw), shout: (i, s, t) => this.marks?.shout(s, this.colors[i], t), note: (i, s) => this.marks?.float(s, F[i].x, F[i].y + 2.15, { big: true, color: this.colors[i] }), clash: () => this.marks?.combo(this.show.combo, 'clashes', 0), trap: (o, x, s) => this.setTrap(o, x, s), jolt: k => { this.jolt = Math.max(this.jolt, k); }, guard: i => this.auras[i].guarded(false), done: () => this.onDone(), ko: () => { sound.boom(); this.marks?.clear(); this.marks?.shout('K.O.!', '#ff3b30', .95); }, crown: i => this.crown(i) });
     this.gshow = new Kit(G, true); for (const f of [...F, ...G]) this.scene.add(f.root); G.forEach(f => f.show(false));
+    this.auras = F.map((f, i) => { const a = new Aura(f, i, this.fx, this.colors[i]); this.scene.add(a.root); this.own.push(a); return a; });
     this.beam = [0, 1].map(() => { const m = beam(); this.own.push(m.geometry, m.material as THREE.Material); m.visible = false; this.scene.add(m); return m; }); this.floor = markers(); this.floor.all.forEach(m => { this.scene.add(m); this.own.push(m.geometry, m.material as THREE.Material); });
     this.scene.add(this.poster.mesh); this.own.push(this.poster);
     this.view = createStore<View>()(() => this.blank()); this.begin(false);
   }
-  private fx: Fx; private poster = new Poster(); private winner = 0; private cut = false; /** what was in the arena before the fight moved in */ private before: Set<THREE.Object3D>;
+  private auras: Aura[]; private fx: Fx; private poster = new Poster(); private winner = 0; private cut = false; /** what was in the arena before the fight moved in */ private before: Set<THREE.Object3D>;
   private blank(): View { return { phase: 'intro', S: fresh(this.F[0].who, this.F[1].who, this.seed), hp: [100, 100], seat: 0, draft: [none(), none()], rumor: null, caption: '', spot: -1, replay: 0, turns: 0 }; }
   /** builds every shader ahead of time, for the picture buffer the fight is drawn into, so the first big move doesn't stutter */
-  private async warm() { const { e, fx, scene } = this, some = [fx.reel(1), fx.bubble('Uy!', 1), fx.trapMesh('coin'), fx.trapMesh('soap')]; this.F.forEach(f => fx.after(f)); scene.add(...some); e.post.aim(); const p = e.gl.compileAsync(scene, e.cam); e.gl.setRenderTarget(null); await p; if (this.gone) return; e.rehearse(scene, scene.children.filter(o => !this.before.has(o))); scene.remove(...some); fx.clear(); }
+  private async warm() { const { e, fx, scene } = this, some = [fx.reel(1), fx.bubble('Uy!', 1), fx.trapMesh('coin'), fx.trapMesh('soap'), ...this.F.flatMap(f => { const ps = kit(f.who).moves.flatMap(m => m.prop ? [m.prop] : []); return [...ps, ...(ps.includes('notes') ? ['note' as const] : []), ...(ps.includes('bigcat') ? ['wall' as const] : []), ...(f.who === 'mayor-bulsa' ? ['guard' as const] : []), ...(f.who === 'lola-volta' ? ['wire' as const] : [])].map(p => fx.things.get(f, p)); })]; this.F.forEach(f => fx.after(f)); scene.add(...some); e.post.aim(); const p = e.gl.compileAsync(scene, e.cam); e.gl.setRenderTarget(null); await p; if (this.gone) return; e.rehearse(scene, scene.children.filter(o => !this.before.has(o))); scene.remove(...some); fx.clear(); }
   get v() { return this.view.getState(); }
   private set(p: Partial<View>) { this.view.setState(p); }
 
   /* ---------- a match ---------- */
   private begin(live = true) {
-    this.unCrown(); this.seed = this.seed * 16807 % 2147483647; this.past = []; this.#locked = [null, null]; this.#foe = null; this.fx.clear(); this.marks?.clear(); this.view.setState(this.blank(), true); const S = this.v.S; [0, 1].forEach(i => this.setTrap(i, null));
+    this.unCrown(); this.seed = this.seed * 16807 % 2147483647; this.past = []; this.#locked = [null, null]; this.#foe = null; this.fx.clear(); this.marks?.clear(); this.view.setState(this.blank(), true); const S = this.v.S; [0, 1].forEach(i => this.setTrap(i, null)); this.auras.forEach(a => a.sync(S));
     this.F.forEach((f, i) => { f.place(S.f[i].x, 0); f.face = i ? -1 : 1; f.turnA = i ? Math.PI : 0; f.show(true); f.white = 0; f.snap('idle'); f.idle = 1; f.model.dull([]); }); this.G.forEach(f => f.show(false)); this.floor.hide(); this.show.done = true;
     this.t = 0; this.lit = 0; this.fx.dark = live ? 0 : 1; if (live) this.toPick(); else this.F.forEach(f => { f.model.shade.value = 0; });
   }
@@ -71,18 +73,23 @@ export class Battle implements Stage {
   /** the player on the cover screen has the device */
   ready() { if (this.v.phase === 'cover') this.plan(this.v.seat); }
   private plan(seat: number) {
-    const S = this.v.S, foe = 1 - seat, hidden = this.#locked[foe] ?? this.#foe, rumor = S.f[seat].know && hidden ? move(S, foe, hidden.id).cat : null, L = legal(S, foe).filter(q => q.id !== 'hold'), P = rumor ? L.filter(q => q.cat === rumor) : L;
+    const S = this.v.S, foe = 1 - seat, hidden = this.#locked[foe] ?? this.#foe, rumor = S.f[seat].know && hidden ? move(S, foe, hidden.id).cat : null, L = legal(has(S.f[foe], 'smoke') ? { ...S, f: S.f.map((f, i) => i === seat ? f : { ...f, locks: {} }) as State['f'] } : S, foe).filter(q => q.id !== 'hold'), P = rumor ? L.filter(q => q.cat === rumor) : L;
     // the starting guess only uses what everyone has seen: the move they used last turn
     const last = this.past.at(-1)?.ch[foe].id, guess = P.find(q => q.id === last) ?? P.find(q => q.id === 'mid') ?? P.find(q => q.id === 'guard') ?? P[0] ?? L[0], draft: [Draft, Draft] = [none(), none()]; draft[foe] = { id: guess.id };
-    this.orbit = { a: 0, y: 0, k: 1 }; this.set({ phase: 'plan', seat, draft, rumor }); this.aimAt(seat, false); this.F.forEach((f, i) => f.model.dull(Object.entries(f.look.parts).filter(([id]) => S.f[i].locks[id]).map(([, p]) => p))); this.preview();
+    this.orbit = { a: 0, y: 0, k: 1 }; this.set({ phase: 'plan', seat, draft, rumor }); this.aimAt(seat, false); this.F.forEach((f, i) => f.model.dull(Object.entries(f.look.parts).filter(([id]) => S.f[i].locks[id] && (i === seat || !has(S.f[i], 'smoke'))).map(([, p]) => p))); this.preview();
   }
+  /** the fight as the player who is picking sees it: smoke hides which skills the other side has locked */
+  eyes(): State { const { S, seat } = this.v; return has(S.f[1 - seat], 'smoke') ? { ...S, f: S.f.map((f, i) => i === seat ? f : { ...f, locks: {} }) as State['f'] } : S; }
   /** a side's draft with everything filled in; no move yet counts as waiting */
-  full(i: number) { const d = this.v.draft[i]; return norm(this.v.S, i, { ...d, id: d.id ?? 'wait' }); }
+  full(i: number) { const d = this.v.draft[i]; return norm(this.eyes(), i, { ...d, id: d.id ?? 'wait' }); }
   choose(i: number, id: string) {
-    const { S, draft, phase } = this.v; if (phase !== 'plan' || why(S, i, id, draft[i])) return false; const o = draft[i];
+    const { draft, phase } = this.v, S = this.eyes(); if (phase !== 'plan') return false; const o = draft[i], pay = bail(S, i, id);
+    // Kickback: pressing a locked skill pays for it, pressing it again takes the money back
+    if (pay) { const on = o.pay !== id; this.patch(i, { pay: on ? id : undefined, ...(on && !pay.left ? { id, flip: false, aim: undefined, dist: undefined } : {}) }); return true; }
+    if (why(S, i, id, o)) return false;
     this.patch(i, id === 'ic' ? { ic: !o.ic } : o.id === id ? {} : { id, flip: false, aim: undefined, dist: undefined }); return true;
   }
-  patch(i: number, p: Partial<Draft>) { if (this.v.phase !== 'plan') return; const draft = [...this.v.draft] as [Draft, Draft]; draft[i] = { ...draft[i], ...p }; const id = draft[i].id; if (id && why(this.v.S, i, id, draft[i])) draft[i].id = null; this.set({ draft }); this.preview(); }
+  patch(i: number, p: Partial<Draft>) { if (this.v.phase !== 'plan') return; const draft = [...this.v.draft] as [Draft, Draft]; draft[i] = { ...draft[i], ...p }; const id = draft[i].id; if (id && why(this.eyes(), i, id, draft[i])) draft[i].id = null; this.set({ draft }); this.preview(); }
   lock() {
     const { phase, seat, draft, S } = this.v; if (phase !== 'plan' || !draft[seat].id) return; const foe = 1 - seat; this.#locked[seat] = this.full(seat); this.set({ draft: [none(), none()], rumor: null }); this.floor.hide(); this.G.forEach(f => f.show(false)); this.gshow.forget(); sound.press();
     if (this.pvp && !this.#locked[foe]) return this.cover(foe);
@@ -90,12 +97,12 @@ export class Battle implements Stage {
     const T = resolve(S, this.#locked as Choice[]); this.#locked = [null, null]; this.#foe = null; this.past.push({ ...T, from: S }); this.perform(this.past[this.past.length - 1], 'act');
   }
   private perform(T: Past, phase: 'act' | 'replay') {
-    this.F.forEach(f => f.model.dull([])); const hp = T.from.f.map((f, i) => f.hp - (T.mv[i].cost ?? 0)) as [number, number]; this.syncTraps(T.from); this.set({ phase, S: T.from, hp, caption: '', turns: this.past.length, replay: this.ri });
+    this.F.forEach(f => f.model.dull([])); const hp = T.from.f.map((f, i) => f.hp - (T.mv[i].cost ?? 0)) as [number, number]; this.syncTraps(T.from); this.auras.forEach(a => a.sync(T.from)); this.set({ phase, S: T.from, hp, caption: '', turns: this.past.length, replay: this.ri });
     const n = this.ri; this.swing = phase === 'replay' ? [-.55, .42, .12, -.3, .7][n % 5] : (Math.random() < .5 ? -1 : 1) * (.12 + Math.random() * .22); this.show.rate = phase === 'replay' ? 1.1 : 1; this.show.play(T);
   }
   private onHit(a: number, b: number, d: number, n: number, p: THREE.Vector3, pw: number) { if (d > 0) { const hp = [...this.v.hp] as [number, number]; hp[b] = Math.max(0, hp[b] - d); this.set({ hp }); this.marks?.float(String(d), p.x, p.y + .45, { big: pw > .7, color: pw > .7 ? '#ffcf5a' : undefined }); } if (pw > .55) this.marks?.word(p.x + (Math.random() - .5) * 1.6, p.y + .9, this.colors[a]); if (n > 1) this.marks?.combo(n, 'hits', a); }
   private onDone() {
-    const T = this.show.R as Past, S = T.S; this.set({ S, hp: S.f.map(f => f.hp) as [number, number], caption: T.text }); if (!S.over) this.syncTraps(S);
+    const T = this.show.R as Past, S = T.S; this.set({ S, hp: S.f.map(f => f.hp) as [number, number], caption: T.text }); if (!S.over) { this.syncTraps(S); this.auras.forEach(a => a.sync(S)); }
     if (this.v.phase === 'replay') { this.ri++; if (this.ri < this.past.length) this.perform(this.past[this.ri], 'replay'); else this.set({ phase: 'over' }); }
     else if (S.over) this.set({ phase: 'over' }); else this.toPick();
   }
@@ -114,11 +121,12 @@ export class Battle implements Stage {
   skipReplay() { if (this.v.phase !== 'replay') return; const T = this.past[this.past.length - 1]; this.show.done = true; this.fx.clear(); this.marks?.clear(); this.syncTraps(T.S); this.F.forEach((f, i) => { f.show(true); f.place(T.end[i].x, 0); f.white = 0; f.free(); const dead = T.S.f[i].hp <= 0; f.idle = 0; f.snap(dead ? 'down' : 'win'); }); if (T.S.over < 3) this.crown(T.S.over - 1); this.set({ phase: 'over', S: T.S, hp: T.S.f.map(f => f.hp) as [number, number], caption: T.text }); }
 
   /* ---------- the picture ---------- */
-  private setTrap(own: number, x: number | null, style?: Style) { const o = this.traps[own]; if (o) { this.scene.remove(o); this.traps[own] = null; } if (x !== null) { const m = this.fx.trapMesh(style); m.position.x = x; this.scene.add(m); this.traps[own] = m; } }
+  private setTrap(own: number, x: number | null, style?: Style): void { const o = this.traps[own]; if (o) { this.scene.remove(o); this.traps[own] = null; } if (x !== null) { const m = style === 'wall' || style === 'wire' ? this.fx.things.floor(this.F[own], style) : this.fx.trapMesh(style); m.position.x = x; this.scene.add(m); this.traps[own] = m; } }
   private syncTraps(S: State) { [0, 1].forEach(i => { const t = S.traps.find(q => q.own === i); this.setTrap(i, t ? t.x : null, t?.style); }); }
   private preview() {
-    const { S, seat, draft } = this.v, s = this.e.settings; this.fx.after_ = s.afterimages; if (this.v.phase !== 'plan') return; const mine = draft[seat].id, q = mine ? move(S, seat, mine) : null;
-    if (!q) { this.floor.hide(); this.G.forEach(f => f.show(false)); this.gshow.done = true; return; }
+    const { seat, draft } = this.v, S = this.eyes(), s = this.e.settings; this.fx.after_ = s.afterimages; if (this.v.phase !== 'plan') return; const mine = draft[seat].id, q = mine ? move(S, seat, mine) : null;
+    this.G.forEach((f, i) => { f.mecha = has(S.f[i], 'mecha'); });
+    if (!q || has(S.f[seat], 'blind')) { this.floor.hide(); this.G.forEach(f => f.show(false)); this.gshow.done = true; return; }
     const T = resolve(S, [this.full(0), this.full(1)]), c = this.full(seat), d = (Math.sign(S.f[1 - seat].x - S.f[seat].x) || 1) * (c.flip ? -1 : 1), aim = q.kind === 'proj' ? Math.sign(c.aim.x) || d : d;
     this.floor.show(T.moved[seat].x, isAttack(q) ? Math.min(9.2, q.range) * aim : 0, q.kind === 'trap' ? S.f[seat].x + d * c.dist : null, s.ghosts ? T.end.map(p => p.x) : [T.moved[seat].x, null], [this.F[0].tones[0], this.F[1].tones[0]], seat);
     if (s.ghosts) { this.gshow.play(T); this.loop = 0; this.G.forEach(f => { f.show(true); f.snap('idle'); }); } else { this.G.forEach(f => f.show(false)); this.gshow.done = true; }
@@ -164,7 +172,7 @@ export class Battle implements Stage {
       const slow = phase === 'plan'; pace = slow ? .06 : 1; d = dt * (slow ? .2 : 1); F.forEach(f => f.update(slow && f.idle ? dt * .35 : dt)); fx.roll *= Math.exp(-dt * 6); if (phase === 'intro') { if (!pre) this.lit = 0; this.intro(dt); }
       const s = this.e.settings; if (slow && s.ghosts && this.v.draft[this.v.seat].id) { if (this.gshow.done) { this.loop += dt; if (this.loop > .55 && !s.freeze) { this.gshow.play(this.gshow.R); this.loop = 0; this.G.forEach(f => f.snap('idle')); } } else this.gshow.tick(dt * (s.slow ? .25 : 1)); }
     }
-    this.clock += dt * pace; fx.tick(show, dt, d); this.e.post.u.inkFar.value = this.poster.on ? 5 : 60 - 51 * fx.dark; for (const t of this.traps) if (t?.userData.spin) t.rotation.y += dt * 2.4;
+    this.clock += dt * pace; fx.tick(show, dt, d); this.e.post.u.inkFar.value = this.poster.on ? 5 : 60 - 51 * fx.dark; const showing = phase !== 'intro' && !this.poster.on; this.auras.forEach(a => a.tick(dt, showing)); for (const t of this.traps) if (t?.userData.spin) t.rotation.y += dt * 2.4;
     if (this.poster.on) { this.pose(); this.poster.tick(dt, this.e.cam.aspect, fx.still); }
     this.look(dt); this.floor.tick(this.t); this.marks?.tick(dt, this.e.cam, F, phase === 'plan'); this.jolt = 0; this.arena.update(this.e, this.clock);
   }

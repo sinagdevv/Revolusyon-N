@@ -63,19 +63,28 @@ export class Fighter {
     const hip = wp(B('Hips')!), hq = wq(B('Hips')!).invert(); for (const [n, b] of model.bones) { const k = /^Skirt(\d+)_0$/.exec(n), c = k && B(`Skirt${k[1]}_1`); if (!c) continue; const at = wp(b), dir = wp(c).sub(at).normalize(), out = at.clone().sub(hip).setY(0).normalize(); this.skirt.push({ b, out, axis: new V(-out.z, 0, out.x).applyQuaternion(hq).normalize(), tilt: Math.atan2(dir.dot(out), -dir.y), lean: 0, side: -out.x }); }
     model.restPose(); home?.add(model.root); model.root.position.set(0, -this.hipH, 0);
   }
-  set(n: PoseName, k = 30) { this.goal = POSE[n]; this.pose = n; this.k = k; }
-  snap(n: PoseName) { this.set(n); this.cur = this.goal.slice(); this.w = 0; this.act = null; }
+  set(n: PoseName, k = 30) { this.goal = POSE[n]; const new_ = n !== this.pose; this.pose = n; this.k = k; if (this.look?.ride && new_ && !this.act) this.perch(n); }
+  snap(n: PoseName) { this.set(n); this.cur = this.goal.slice(); this.w = 0; this.act = null; if (this.look?.ride) this.perch(n, 0); }
   place(x: number, y: number, z = 0) { this.x = this.lx = x; this.y = this.ly = y; this.z = z; this.spin = this.whirl = 0; this.jit = 0; this.flash = 0; }
   /** Plays one of the model's own clips over the poses, timed so the part at `hit` (0 to 1) arrives after `lead` seconds. False if this fighter has no such clip. */
   own(name: string, { lead = .1, hit = .5, follow = .1, from = 0, hold = false, /** stop the clip where the blow lands */ stop = false } = {}) {
     const c = this.model.clips.get(name); if (!c) return false; const start = c.duration * from, rate = c.duration * (hit - from) / Math.max(.02, lead); this.model.play(name, { fade: 0, at: start, rate }); this.resting = false; this.act = { left: lead + follow, hold, stop: stop ? lead : 0 }; return true;
   }
   /** lets go of the clip; the pose underneath takes over */
-  free() { this.act = null; }
-  private rest(on: boolean) { if (on && !this.resting) { this.model.play('Idle', { fade: 0, loop: true, at: this.t % 1 }); this.resting = true; } }
+  free() { if (this.act && this.look?.ride) this.perch(this.pose); this.act = null; }
+  /** the clip for a move, in the body the fighter has right now */
+  clip(id: string) { return (this.mecha && this.look.mecha?.clips[id]) || this.look.clips[id]; }
+  /** Lola's e-bike turned robot */
+  get mecha() { return this.robot; } set mecha(on: boolean) { if (on === this.robot || !this.look.mecha) return; this.robot = on; this.perch(this.pose); }
+  private robot = false; private settle = 0;
+  /** A fighter who never leaves the saddle takes every pose from the model's own clips: it runs into the right moment of one and holds it. */
+  private perch(n: PoseName, fade = .07) {
+    const L = this.look, [clip, at] = (this.robot ? L.mecha!.poses[n] ?? L.mecha!.poses.idle : L.ride![n] ?? L.ride!.idle)!, len = this.model.clips.get(clip)?.duration ?? 1; if (at === 0) { this.model.play(clip, { fade: fade && .14, loop: true, at: this.t % len }); this.settle = 0; } else { this.model.play(clip, { fade, at: len * Math.max(0, at - .16), rate: len * .16 / .11 }); this.settle = .11; }
+  }
+  private rest(on: boolean) { if (this.look?.ride) return; if (on && !this.resting) { this.model.play('Idle', { fade: 0, loop: true, at: this.t % 1 }); this.resting = true; } }
   tip(n: Joint, out = new V()) {
     const hand = n[1] === 'o' && n[2] === 'r', b = this.model.bones.get(`${n.endsWith('R') ? 'Right' : 'Left'}${hand ? 'Hand' : 'ToeBase'}`)!, p = this.model.bones.get(`${n.endsWith('R') ? 'Right' : 'Left'}${hand ? 'ForeArm' : 'Foot'}`)!;
-    out.setFromMatrixPosition(b.matrixWorld); if (hand) { this.tmp.setFromMatrixPosition(p.matrixWorld); out.add(this.tmp.subVectors(out, this.tmp).normalize().multiplyScalar(this.who === 'marites' && n === 'foreR' ? .42 : .16)); } return out;
+    out.setFromMatrixPosition(b.matrixWorld); if (hand) { this.tmp.setFromMatrixPosition(p.matrixWorld); out.add(this.tmp.subVectors(out, this.tmp).normalize().multiplyScalar(n === 'foreR' ? this.look.reach ?? .16 : .16)); } return out;
   }
   mid(out = new V()) { return out.set(this.x, this.body.position.y * SIZE, this.z); }
 
@@ -85,9 +94,9 @@ export class Fighter {
     this.turnA += ((this.face > 0 ? 0 : Math.PI) - this.turnA) * (1 - Math.exp(-dt * 26));
     // the clip underneath
     if (this.act?.stop && (this.act.stop -= dt) <= 0) { this.act.stop = 0; this.model.halt(); }
-    if (this.act && !this.act.hold && (this.act.left -= dt) <= 0) this.act = null; if (this.idle && !this.act) this.rest(true); else if (!this.idle && !this.act) this.resting = false;
-    const want = this.act || this.idle ? 1 : 0; this.w += (want - this.w) * (1 - Math.exp(-dt * (this.act ? 60 : this.idle ? 14 : 45))); if (Math.abs(want - this.w) < .004) this.w = want; const w = this.w;
-    this.body.rotation.set(c[17] * (1 - w), this.turnA - c[16] * this.face * (1 - w) + this.whirl, c[0] * (1 - w) + this.spin);
+    if (this.act && !this.act.hold && (this.act.left -= dt) <= 0) this.free(); if (this.settle > 0 && !this.act && (this.settle -= dt) <= 0) this.model.halt(); if (this.idle && !this.act) this.rest(true); else if (!this.idle && !this.act) this.resting = false;
+    const ride = !!this.look?.ride, want = ride || this.act || this.idle ? 1 : 0; this.w += (want - this.w) * (1 - Math.exp(-dt * (this.act ? 60 : this.idle ? 14 : 45))); if (ride || Math.abs(want - this.w) < .004) this.w = want; const w = this.w, lay = ride ? .32 : 1 - w;
+    this.body.rotation.set(c[17] * lay, this.turnA - c[16] * this.face * lay + this.whirl, (this.pose === 'down' ? 0 : c[0]) * lay + this.spin);
     if (w < 1) this.bend(c, dt);
     if (w > 0) {
       const a = this.all; if (w < 1) for (let i = 0; i < a.length; i++) { const o = this.mix[i], b = a[i]; o.q.copy(b.quaternion); o.p.copy(b.position); o.s.copy(b.scale); }
@@ -96,6 +105,7 @@ export class Fighter {
     }
     const sq = this.squash; this.body.scale.set(1 + sq * .5, 1 - sq * .6, 1 + sq * .5); this.squash *= Math.exp(-dt * 11);
     this.body.position.y = 0; this.root.position.set(this.x + (this.jit ? Math.sin(this.t * 190) * this.jit : 0), 0, this.z); this.root.updateMatrixWorld(true);
+    if (ride) { this.body.position.y = this.y / SIZE + this.hipH; this.root.updateMatrixWorld(true); this.model.white.value = Math.min(1, this.white * .95 + this.flash * .6); return; }
     // stand on whatever part of the body is lowest
     let low = 1e9; const s = SIZE; for (const [b, r] of this.feet) low = Math.min(low, b.matrixWorld.elements[13] - r * s); for (const [b, r] of this.low) low = Math.min(low, b.matrixWorld.elements[13] - r * s);
     this.body.position.y = (this.y - low) / s; this.root.updateMatrixWorld(true);

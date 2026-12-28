@@ -9,7 +9,7 @@ type Num = { value: number };
 const PARTS = ['none', 'handR', 'handL', 'extra', 'armR', 'armL', 'legs', 'head'] as const;
 export type Part = typeof PARTS[number];
 /** which part a bone belongs to: what each hand holds, other gear, or a limb */
-const partOf = (n: string): Part => /^(Phone|Washboard)/.test(n) ? 'handR' : /^Fan/.test(n) ? 'handL' : /^(BeltBag|Towel|Whip)/.test(n) ? 'extra' : /^Right(Arm|Fore|Hand)/.test(n) ? 'armR' : /^Left(Arm|Fore|Hand)/.test(n) ? 'armL' : /(Leg|Foot|Toe)/.test(n) ? 'legs' : /^(Head|Neck)/.test(n) ? 'head' : 'none';
+const partOf = (n: string): Part => /^(Phone|Washboard|Pipe|Chair|Bag|MechArmR|MechForeArmR|MechWheel)/.test(n) ? 'handR' : /^(Fan|MechArmL|MechForeArmL|MechHandL|MechFingers)/.test(n) ? 'handL' : /^(BeltBag|Towel|Whip|Bottle|Lanyard|Basket|BokChoy|Eggplant|Pumpkin|Cabbage|Carrot|Squash)/.test(n) ? 'extra' : /^Right(Arm|Fore|Hand)/.test(n) ? 'armR' : /^Left(Arm|Fore|Hand)/.test(n) ? 'armL' : /(Leg|Foot|Toe)/.test(n) ? 'legs' : /^(Head|Neck)/.test(n) ? 'head' : 'none';
 /** marks every vertex with the part it belongs to. The geometry is shared, so this happens once per fighter */
 function markParts(m: THREE.SkinnedMesh) {
   const g = m.geometry; if (g.attributes.part) return; const si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = si.count, out = new Uint8Array(n), of = m.skeleton.bones.map(b => PARTS.indexOf(partOf(b.name.replace(/^mixamorig:?/, ''))));
@@ -29,7 +29,7 @@ function battleReady(m: THREE.MeshStandardMaterial, twin: Num | null, white: Num
 
 /** A fighter's body: the shared GLB cloned with its own bones, painted materials and animation clips. Faces +Z, feet at 0. */
 export class FighterModel {
-  readonly root: THREE.Group; readonly mixer: THREE.AnimationMixer; readonly clips = new Map<string, THREE.AnimationClip>();
+  readonly uid = THREE.MathUtils.generateUUID(); readonly root: THREE.Group; readonly mixer: THREE.AnimationMixer; readonly clips = new Map<string, THREE.AnimationClip>();
   readonly bones = new Map<string, THREE.Bone>(); readonly meshes: THREE.SkinnedMesh[] = []; readonly mats: THREE.MeshStandardMaterial[] = [];
   private twin = { value: 0 }; /** 0 to 1: flashing white */ readonly white = { value: 0 }; /** 1 normal, 0 unlit */ readonly shade = { value: 1 }; private dulls = { value: PARTS.map(() => 0) }; private ink?: THREE.MeshBasicMaterial; private now: THREE.AnimationAction | null = null; private bind = new Map<THREE.Bone, [THREE.Quaternion, THREE.Vector3]>();
 
@@ -64,6 +64,17 @@ export class FighterModel {
   }
   /** freezes the clip where it is */
   halt() { if (this.now) this.now.timeScale = 0; }
+  /** Cuts something out of the body: every triangle that hangs on the named bones, as a loose mesh centred on 0 whose longest side is `size`. Null if the fighter has nothing like that. */
+  piece(on: RegExp, size = 1): THREE.Group | null {
+    const out = new THREE.Group(), all = new THREE.Box3(), v = new THREE.Vector3(); let ref = '';
+    for (const m of this.meshes) {
+      if (m.material === INK || m.material === this.ink) continue; const names = m.skeleton.bones.map(b => b.name.replace(/^mixamorig:?/, '')), g = m.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight; if (!ref) ref = names.find(n => on.test(n)) ?? ''; const at = names.indexOf(ref); if (at < 0) return null;
+      const own = (i: number) => { let best = 0, w = -1; for (let k = 0; k < 4; k++) { const q = sw.getComponent(i, k); if (q > w) { w = q; best = si.getComponent(i, k); } } return on.test(names[best]); }, ix = g.index, n = ix ? ix.count : si.count, P: number[] = [], N: number[] = [], U: number[] = [], M = m.skeleton.boneInverses[at].clone().multiply(m.bindMatrix), R = new THREE.Matrix3().getNormalMatrix(M);
+      for (let t = 0; t < n; t += 3) { const tri = [0, 1, 2].map(k => ix ? ix.getX(t + k) : t + k); if (!tri.every(own)) continue; for (const i of tri) { v.fromBufferAttribute(g.attributes.position, i).applyMatrix4(M); all.expandByPoint(v); P.push(v.x, v.y, v.z); v.fromBufferAttribute(g.attributes.normal, i).applyMatrix3(R).normalize(); N.push(v.x, v.y, v.z); const uv = g.attributes.uv; U.push(uv?.getX(i) ?? 0, uv?.getY(i) ?? 0); } }
+      if (!P.length) continue; const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); q.setAttribute('part', new THREE.BufferAttribute(new Uint8Array(P.length / 3), 1)); out.add(new THREE.Mesh(q, m.material));
+    }
+    if (!out.children.length) return null; const c = all.getCenter(new THREE.Vector3()), k = size / Math.max(...all.getSize(v).toArray()); out.children.forEach(o => { (o as THREE.Mesh).geometry.translate(-c.x, -c.y, -c.z).scale(k, k, k); }); return out;
+  }
   /** back to the pose the model was built in */
   restPose() { this.bind.forEach(([q, p], b) => { b.quaternion.copy(q); b.position.copy(p); }); }
   /** The rig has extra joints that ride halfway between a limb's two bones and keep its volume. Clips carry them baked; a pose made in code needs them worked out. */

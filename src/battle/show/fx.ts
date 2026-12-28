@@ -4,6 +4,7 @@ import { tex } from '@/engine/paint';
 import type { Style } from '../rules/types';
 import type { Fighter, Joint } from './fighter';
 import { HOT, type Tones } from './looks';
+import { Props } from './props';
 
 const V = THREE.Vector3, rnd = (a: number, b: number) => a + Math.random() * (b - a), FONT = '"Bebas Neue","Arial Narrow",Arial';
 type Uni = Record<string, THREE.IUniform>; type FxMesh = THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
@@ -50,6 +51,7 @@ class Trail {
 
 /** Everything that flies, flashes or cracks in a fight: slash arcs, wedge bursts, rings, shards, trails, afterimages, floor cracks, props and the dark sheet behind the fighters. */
 export class Fx {
+  /** what can be thrown, rolled and dropped */ readonly things = new Props(); private soft?: THREE.Texture;
   readonly slashes: Pool; readonly wedges: Pool; readonly rings: Pool; /** afterimages on */ after_ = true; /** how dark the place behind the fighters is kept, 0 to 1 */ dark = 0; shake = 0; fov = 0; roll = 0;
   private own: { dispose(): void }[] = []; private N: number; private shards: THREE.InstancedMesh; private S: { p: THREE.Vector3; v: THREE.Vector3; l: number; m: number; s: number; g: number; d: number; st: number; sp: number; a: number }[]; private si = 0; private zero = new THREE.Matrix4().makeScale(0, 0, 0);
   private trails: Trail[]; private ti = 0; private echo = new Map<Fighter, { i: number; a: Echo[] }>(); private sheet: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; private cracks: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[]; private ci = 0; private props: { m: THREE.Object3D; fn: (t: number, dt: number, m: THREE.Object3D) => boolean | void; l: number; t: number }[] = [];
@@ -94,13 +96,15 @@ export class Fx {
   /** leaves a glowing copy of the fighter where they are now */
   after(f: Fighter, life = .28, op = .55, white?: unknown) {
     if (!this.after_ || f.ghost) return; let P = this.echo.get(f);
-    if (!P) { const src = f.model.meshes.filter(m => /Cloth|Skin|Hair|Props/.test((m.material as THREE.Material).name)); P = { i: 0, a: Array.from({ length: this.N < 300 ? 4 : 7 }, () => { const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, fog: false }); return { mat, t: 0, l: 1, op: 1, m: src.map(from => { const still = new Frozen(from.skeleton.bones, from.skeleton.boneInverses), mesh = new THREE.SkinnedMesh(from.geometry, mat); mesh.bind(still, from.bindMatrix); mesh.bindMatrixInverse.identity(); mesh.matrixAutoUpdate = false; mesh.updateMatrixWorld = () => {}; mesh.userData.shared = true; mesh.visible = false; mesh.renderOrder = 9; mesh.frustumCulled = false; this.scene.add(mesh); return { mesh, from, still }; }) }; }) }; this.echo.set(f, P); }
+    if (!P) { const src = f.model.meshes.filter(m => /Cloth|Skin|Hair|Props|Bike|Mech|Gear|Barong|Slacks|Shoes|Hands/.test((m.material as THREE.Material).name)); P = { i: 0, a: Array.from({ length: this.N < 300 ? 4 : 7 }, () => { const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, fog: false }); return { mat, t: 0, l: 1, op: 1, m: src.map(from => { const still = new Frozen(from.skeleton.bones, from.skeleton.boneInverses), mesh = new THREE.SkinnedMesh(from.geometry, mat); mesh.bind(still, from.bindMatrix); mesh.bindMatrixInverse.identity(); mesh.matrixAutoUpdate = false; mesh.updateMatrixWorld = () => {}; mesh.userData.shared = true; mesh.visible = false; mesh.renderOrder = 9; mesh.frustumCulled = false; this.scene.add(mesh); return { mesh, from, still }; }) }; }) }; this.echo.set(f, P); }
     const e = P.a[P.i = (P.i + 1) % P.a.length]; e.t = e.l = life; e.op = op * .8; if (white) e.mat.color.set('#dff6ff'); else e.mat.color.copy(f.tones[0]).multiplyScalar(.6); for (const m of e.m) { m.still.take(m.from.skeleton); m.mesh.visible = true; }
   }
   crack(x: number, s: number) { const m = this.cracks[this.ci = (this.ci + 1) % 4]; m.position.x = x; m.rotation.z = rnd(0, 6); m.scale.setScalar(s); m.visible = true; m.material.opacity = .95; m.userData.t = 5; }
 
   add(m: THREE.Object3D, fn: (t: number, dt: number, m: any) => boolean | void, life: number) { this.scene.add(m); this.props.push({ m, fn, l: life, t: 0 }); }
   reel(s: number) { const m = new THREE.Mesh(this.reelG, this.reelM); m.scale.set(s, s, s * .8); m.renderOrder = 12; return m; }
+  /** a soft round puff */
+  puff() { if (!this.soft) { this.soft = tex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }); this.own.push(this.soft); } return this.soft; }
   bubble(text: string, s: number, col = '#fff6e2') {
     const key = text + col; let t = this.words.get(key); if (!t) { t = tex(512, 300, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = col; g.strokeStyle = '#1a1226'; g.lineWidth = 14; g.lineJoin = 'round'; g.beginPath(); g.ellipse(256, 130, 236, 112, 0, .75, 6.9); g.lineTo(150, 288); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#1a1226'; let f = 116; g.textAlign = 'center'; do g.font = `${f -= 4}px ${FONT}`; while (g.measureText(text).width > 390); g.fillText(text, 256, 130 + f * .36); }); this.words.set(key, t); this.own.push(t); }
     const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false, color: new THREE.Color(1.15, 1.15, 1.15) })); m.scale.set(s, s * .586, 1); m.renderOrder = 22; return m;
@@ -128,6 +132,6 @@ export class Fx {
   }
   private drop(i: number) { const [q] = this.props.splice(i, 1); this.scene.remove(q.m); if ((q.m as THREE.Sprite).isSprite) (q.m as THREE.Sprite).material.dispose(); }
   clear() { [this.slashes, this.wedges, this.rings].forEach(p => p.clear()); this.S.forEach((s, i) => { s.l = 0; this.shards.setMatrixAt(i, this.zero); }); this.shards.instanceMatrix.needsUpdate = true; this.trails.forEach(t => t.clear()); for (const P of this.echo.values()) for (const e of P.a) { e.t = 0; e.m.forEach(m => { m.mesh.visible = false; }); } while (this.props.length) this.drop(0); this.cracks.forEach(m => { m.visible = false; }); this.sheet.material.uniforms.k.value = this.dark; this.shake = this.fov = this.roll = 0; const u = this.e.post.u; u.zoom.value = u.lines.value = u.imp.value = u.impRed.value = 0; }
-  dispose() { this.dark = 0; this.clear(); for (const p of [this.slashes, this.wedges, this.rings]) p.a.forEach(m => m.removeFromParent()); this.trails.forEach(t => t.m.removeFromParent()); this.cracks.forEach(m => m.removeFromParent()); this.shards.removeFromParent(); this.sheet.removeFromParent(); for (const P of this.echo.values()) for (const e of P.a) { e.mat.dispose(); e.m.forEach(m => { m.mesh.removeFromParent(); m.still.dispose(); }); } this.own.forEach(o => o.dispose()); }
+  dispose() { this.dark = 0; this.clear(); for (const p of [this.slashes, this.wedges, this.rings]) p.a.forEach(m => m.removeFromParent()); this.trails.forEach(t => t.m.removeFromParent()); this.cracks.forEach(m => m.removeFromParent()); this.shards.removeFromParent(); this.sheet.removeFromParent(); for (const P of this.echo.values()) for (const e of P.a) { e.mat.dispose(); e.m.forEach(m => { m.mesh.removeFromParent(); m.still.dispose(); }); } this.own.forEach(o => o.dispose()); this.things.dispose(); }
 }
 export type { Tones };

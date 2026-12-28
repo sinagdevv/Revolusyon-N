@@ -2,14 +2,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import type { Battle } from '@/battle/battle';
-import { kit, move } from '@/battle/rules/rules';
-import type { State } from '@/battle/rules/types';
+import { by, has, kit, move } from '@/battle/rules/rules';
+import type { Effect, State } from '@/battle/rules/types';
 import { fighter } from '@/battle/rules/cast';
 import { Marks } from '@/battle/show/marks';
 import { useSettings } from '@/state/settings';
 import { Deck } from './Deck';
 import { icon } from './pixels';
 
+/** lasting effects, as the bar under a name calls them */
+const EFFECT: Record<Effect, string> = { overtime: 'Overtime', mecha: 'Mecha Lola', twin: 'Duplicate', smoke: 'Locks hidden', guard: 'Bodyguard', slow: 'Slowed', bound: 'Tied up', blind: 'Blinded', law: 'New Ordinance' };
 const css = (o: Record<string, string | number>) => o as React.CSSProperties;
 export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => void; onMenu: () => void }) {
   const { phase, S, hp, seat, caption, spot, replay, turns } = useStore(b.view), floats = useRef<HTMLDivElement>(null), hits = useRef<HTMLDivElement>(null), call = useRef<HTMLDivElement>(null), locks = useRef<HTMLDivElement[]>([]), drag = useRef<[number, number] | null>(null), main = useRef<HTMLButtonElement>(null);
@@ -23,12 +25,12 @@ export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => 
     {phase !== 'intro' && <header className="hud">{[0, 1].map(i => { const f = S.f[i], K = kit(f.who); return <section key={i} data-side={i} style={css({ '--c': b.colors[i] })} aria-label={`${b.names[i]}, ${Math.round(hp[i])} health`}>
       <p className="who"><b>{b.names[i]}</b><span>{who(i)}</span></p>
       <div className="hp" style={css({ '--v': hp[i] / 100 })}><i /><i /><b>{Math.round(hp[i])}</b></div>
-      <div className="meters"><div className="mt" data-full={f.meter >= 100 || undefined} style={css({ '--v': f.meter / 300 })}><i /></div><div className="bt" data-full={f.burst >= 100 || undefined} style={css({ '--v': f.burst / 100 })}><i /></div><span>{K.stack} {f.stack}/3{K.passive === 'scatter' && f.stack >= 3 && ', Free Spin ready'}</span></div></section>; })}
+      <div className="meters"><div className="mt" data-full={f.meter >= 100 || undefined} style={css({ '--v': f.meter / 300 })}><i /></div><div className="bt" data-full={f.burst >= 100 || undefined} style={css({ '--v': f.burst / 100 })}><i /></div><span>{K.stack} {f.stack}/3{K.passive === 'scatter' && f.stack >= 3 && ', Free Spin ready'}</span>{f.fx && Object.entries(f.fx).map(([e, n]) => <span className="fx" key={e}>{EFFECT[e as Effect]} {n}</span>)}{f.typing && <span className="fx">{by(f.who)[f.typing.id].name} next turn</span>}</div></section>; })}
       <p className="turn">{phase === 'replay' ? <>Replay<b>{replay + 1}/{turns}</b></> : <>Turn<b>{S.turn}</b></>}</p></header>}
 
     <div ref={floats} className="floats" aria-hidden="true" /><div ref={hits} className="combo" aria-hidden="true" /><div ref={call} className="shout" aria-hidden="true" />
     {[0, 1].map(i => <div key={i} ref={d => { if (d) locks.current[i] = d; }} className="overhead" hidden={!plan} aria-label={`${b.names[i]}: locked skills`}>
-      {plan && <>{i !== seat && <div>{Object.entries(S.f[i].locks).map(([id, n]) => { const q = id === 'allsp' ? null : move(S, i, id); return <span key={id} title={`${q?.name ?? 'Every Special'}: locked ${n} more turn${n > 1 ? 's' : ''}`}><img src={icon(id, q?.cat ?? 'Special')} alt={q?.name ?? 'Every Special'} width={26} height={26} />{n}</span>; })}</div>}{!!S.f[i].reel && <b>Reeling</b>}</>}</div>)}
+      {plan && <>{i !== seat && has(S.f[i], 'smoke') && <b>Locks hidden</b>}{i !== seat && !has(S.f[i], 'smoke') && <div>{Object.entries(S.f[i].locks).map(([id, n]) => { const q = id === 'allsp' ? null : move(S, i, id); return <span key={id} title={`${q?.name ?? 'Every Special'}: locked ${n} more turn${n > 1 ? 's' : ''}`}><img src={icon(id, q?.cat ?? 'Special')} alt={q?.name ?? 'Every Special'} width={26} height={26} />{n}</span>; })}</div>}{!!S.f[i].reel && <b>Reeling</b>}</>}</div>)}
 
     {phase === 'intro' && <>{card && (spot === 0 || spot === 1) && <div className="intro" key={spot} data-side={spot} style={css({ '--c': b.colors[spot] })}><p>{who(spot)}</p><h2>{card.name}</h2>{card.title && <h3>{card.title}</h3>}</div>}<button className="back skip" onClick={() => b.skipIntro()}>Skip</button></>}
     {phase === 'cover' && <div className="cover" style={css({ '--c': b.colors[seat] })} role="dialog" aria-label={`Pass to Player ${seat + 1}`}><h2>Pass to Player {seat + 1}</h2><p>Player {2 - seat}, look away while {b.names[seat]} picks.</p><button ref={main} className="btn main" onClick={() => b.ready()}>I&apos;m Player {seat + 1}</button><button className="back" onClick={onMenu}>Leave the fight</button></div>}
