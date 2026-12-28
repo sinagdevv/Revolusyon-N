@@ -67,7 +67,7 @@ for n, tip, big, side in (('sign_bot', -1, 'VS BOT', 'ESKINITA 8'), ('sign_pvp',
     k = Kit(n); sign(k, tip * 1.37, 2.62, 1.86, .78, big, .84, arm=tip); signs.append(k)
     px = tip * 2.66; pipe(K, (px, 0, -.0), (px, 3.42, 0), .088, '#a4adad', 14); K.cyl(px, 3.44, 0, .094, .06, .05, '#a4adad', n=14); K.cyl(px, .1, 0, .2, .12, .2, '#7d7f7c', n=8)
     [K.cyl(px, 2.62 + e * .435, 0, .104, .104, .09, '#7f8989', n=14) for e in (-1, 1)]      # clamps
-    with at(px, 2.5, .66, -tip * math.pi / 2): sign(K, 0, 0, .92, .4, side, .27, r=.032)
+    with at(px, 2.5, .66, -tip * math.pi / 2): sign(K, 0, 0, .98, .38, side, .235, r=.032)
 for i, (n, t) in enumerate((('lv_easy', 'EASY'), ('lv_normal', 'NORMAL'), ('lv_hard', 'HARD'))):
     k = Kit(n); y = 1.84 - i * .50; sign(k, -1.37, y, 1.36, .31, t, .36, r=.03); [pipe(k, (-1.37 + s * .55, y + .2, 0), (-1.37 + s * .55, y + .34, 0), .016) for s in (-1, 1)]; signs.append(k)
 export(sys.argv[-1], [*S.kits, *signs])
