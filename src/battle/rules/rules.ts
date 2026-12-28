@@ -38,14 +38,14 @@ export const has = (f: Body, e: Effect) => !!f.fx?.[e];
 /** Kickback: what spending Funds on a locked skill costs and how many turns it leaves, or null if it can't be done */
 export function bail(S: State, i: number, id?: string): { cost: number; left: number } | null {
   const f = S.f[i], n = id ? f.locks[id] : 0; if (!n || kit(f.who).passive !== 'fund' || !f.stack || !by(f.who)[id!] || by(f.who)[id!].cat === 'Super') return null;
-  return f.stack >= 3 && n > 1 ? { cost: 3, left: 0 } : { cost: 1, left: n - 1 };
+  return f.stack >= 2 && n > 1 ? { cost: 2, left: 0 } : { cost: 1, left: n - 1 };
 }
 /** the move as it is right now, with everything that makes it faster, slower or stronger */
 export function tuned(S: State, i: number, q: Move): Move {
   const f = S.f[i], p = kit(f.who).passive, hits = isAttack(q); let { fr, dmg } = q; if (fr >= 99) return q;
   if (hits && q.kind !== 'super') { if (has(f, 'overtime')) { fr = Math.max(2, fr - 4); dmg += 5; } if (has(f, 'mecha')) dmg += 6; if (p === 'charge' && f.stack >= 3 && q.cat !== 'Super') dmg += 5; }
-  if (hits && p === 'tipsy' && (q.cat === 'Attack' || q.h === 'grab')) dmg += 2 * f.stack; if (p === 'stock' && f.stack >= 3 && q.heavy) dmg += 4;
-  if (q.typed && f.stack >= 3) { fr = 4; if (q.dmg) dmg += 5; } if (has(f, 'slow')) fr += 5; return fr === q.fr && dmg === q.dmg ? q : { ...q, fr, dmg };
+  if (hits && p === 'tipsy' && (q.cat === 'Attack' || q.cat === 'Special' || q.h === 'grab')) dmg += 2 * f.stack; if (p === 'stock' && f.stack >= 3 && q.heavy) dmg += 4;
+  if (q.typed && f.stack >= 3) { fr = 7; if (q.dmg) dmg += 3; } if (has(f, 'slow')) fr += 5; return fr === q.fr && dmg === q.dmg ? q : { ...q, fr, dmg };
 }
 /** Why a move cannot be picked, or '' if it can. c carries the modifiers already switched on. */
 export function why(S: State, i: number, id: string, c: { ic?: boolean; pay?: string } = {}): string {
@@ -58,7 +58,7 @@ export function why(S: State, i: number, id: string, c: { ic?: boolean; pay?: st
   if (f.reel && id === 'hustle') return 'Reeling';
   if (has(f, 'overtime') && q.kind === 'block') return 'On Overtime';
   if (has(f, 'mecha') && (q.kind === 'dodge' || q.kind === 'side')) return 'Too big';
-  if (has(f, 'bound') && (id === 'dash' || q.kind === 'jump' || q.kind === 'air')) return 'Red Tape';
+  if (has(f, 'bound') && (id === 'dash' || id === 'back' || q.kind === 'jump' || q.kind === 'air')) return 'Red Tape';
   if (q.kind === 'boost' && q.fx && has(f, q.fx[0])) return 'Already active';
   if (q.warp && f.was === undefined) return 'Nothing to undo';
   if (q.copy && !S.f[1 - i].dealt) return 'Nothing to copy';
@@ -135,7 +135,7 @@ export function resolve(S0: State, ids: Choice[]): Turn {
     const s = Math.sign(f[1].x - f[0].x) || 1; for (const q of f) if (Math.abs(q.x) > X) { const o = q.x - Math.sign(q.x) * X; for (const z of f) z.x = clamp(z.x - (z === q ? o : 0), -X, X); }
     if (gap() < 1.3) { const c = clamp((f[0].x + f[1].x) / 2, -X + .65, X - .65); f[0].x = c - s * .65; f[1].x = c + s * .65; }
   };
-  const hurt = (a: number, b: number, dmg: number, big?: boolean) => { f[b].hp -= dmg; f[a].meter += dmg * 2.4; f[b].meter += dmg * 1.5; f[b].burst += dmg * 1.1; if (big && f[b].stack && ['scatter', 'rumor', 'stock'].includes(kit(f[b].who).passive)) f[b].stack--; };
+  const hurt = (a: number, b: number, dmg: number, big?: boolean) => { f[b].hp -= dmg; f[a].meter += dmg * 2.4; f[b].meter += dmg * 1.5; f[b].burst += dmg * 1.1; if (big && f[b].stack && ['scatter', 'stock'].includes(kit(f[b].who).passive)) f[b].stack--; };
   const give = (i: number, e: Effect, n: number) => { f[i].fx = { ...f[i].fx, [e]: Math.max(f[i].fx?.[e] ?? 0, n + 1) }; }, stackUp = (i: number, n: number) => { f[i].stack = clamp(f[i].stack + n, 0, 3); }, grabs = (q: Move) => q.kind === 'grab' || q.h === 'grab', blocked = [false, false], hitBy = [false, false], charged = [0, 1].map(i => kit(f[i].who).passive === 'charge' && S0.f[i].stack >= 3);
   /** a wall or bodyguard in front of the other side stops attack q, and is used up or not */
   const shield = (a: number, q: Move) => {
@@ -161,8 +161,8 @@ export function resolve(S0: State, ids: Choice[]): Turn {
   }
   function hit(a: number, q: Move, counter?: boolean) {
     const b = 1 - a, A = f[a], B = f[b], d = dir(a), K = kit(A.who); let dmg = q.dmg, note = '';
-    if (q.extra === 'symbol') { if (S.sym === 'Cherry') { dmg += 4; note = ' Cherry: +4 damage.'; } else if (S.sym === '7') note = ' Lucky 7: launched!'; else note = ' Bell: reeling.'; }
-    if (kit(B.who).passive === 'tipsy') dmg += 2 * B.stack;
+    if (q.extra === 'symbol') { if (S.sym === 'Cherry') { dmg += 3; note = ' Cherry: +3 damage.'; } else if (S.sym === '7') note = ' Lucky 7: launched!'; else note = ' Bell: reeling.'; }
+    if (kit(B.who).passive === 'tipsy') dmg += B.stack;
     if (wasReel[b]) dmg = Math.max(1, Math.round(dmg * .8));
     const T = beat({ k: 'hit', sym: q.extra === 'symbol' ? S0.sym : '', a, b, m: q, vs: mv[b], dmg, counter }); hurt(a, b, dmg, q.heavy); landed[a] = hitBy[b] = true;
     let g = 2.4, ya = 0, yb = 0, r = 0, swap = false;
@@ -190,13 +190,13 @@ export function resolve(S0: State, ids: Choice[]): Turn {
     if (q.extra === 'steal') { const t = Math.min(25, B.meter); B.meter -= t; A.meter += t; }
     if (q.extra === 'gossip' && B.last) { B.locks[B.last] = (B.locks[B.last] || 0) + 2; note += ` ${by(B.who)[B.last].name} stays locked.`; }
     if (q.extra === 'lockSpecial') { const o = kit(B.who).moves.find(z => z.cat === 'Special' && !B.locks[z.id]); if (o) { B.locks[o.id] = 3; note += ` ${o.name} is locked.`; } }
-    if (q.extra === 'bribe' && B.stack) { B.stack--; note += ` ${nm(b)} loses 1 ${kit(B.who).stack}.`; }
+    if (q.extra === 'bribe') { if (B.stack) { B.stack--; note += ` ${nm(b)} loses 1 ${kit(B.who).stack}.`; } const t = Math.min(15, B.meter); B.meter -= t; A.meter += t; }
     if (q.gain) stackUp(a, q.gain); if (q.fx) give(b, ...q.fx); if (charged[a] && q.cat !== 'Super') { A.stack = 0; note += ' Full Charge!'; }
     if (grabs(q)) { const p = kit(B.who).passive; if (p === 'charge') B.stack = 0; if (p === 'fund') stackUp(b, -1); }
     if (K.passive === 'fund' && q.cat !== 'Super') stackUp(a, 1);
     if (K.passive === 'scatter' && q.cat !== 'Super') A.stack = Math.min(3, A.stack + 1);
     T.swap = swap; const end = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; end[a] = { x: A.x, y: A.y }; end[b] = { x: B.x, y: B.y }; T.end = end; say.push(`${q.name} lands for ${T.dmg}.${note}`);
-    if (has(A, 'twin') && B.hp > 0 && q.dmg) { const e = Math.max(1, Math.round(q.dmg / 2)); hurt(a, b, e); beat({ k: 'echo', a, b, m: q, vs: mv[b], dmg: e, end: end.map(z => ({ ...z })) }); say.push(`The copy adds ${e}.`); }
+    if (has(A, 'twin') && B.hp > 0 && q.dmg && q.kind !== 'super') { const e = Math.max(1, Math.round(q.dmg / 2)); B.hp -= e; B.meter += e * 1.5; B.burst += e * 1.1; beat({ k: 'echo', a, b, m: q, vs: mv[b], dmg: e, end: end.map(z => ({ ...z })) }); say.push(`The copy adds ${e}.`); }
     if (B.hp <= 0) ended = true;
   }
   /** resolves one attack against a non-attacking opponent */
@@ -248,7 +248,7 @@ export function resolve(S0: State, ids: Choice[]): Turn {
         const s = dir(0), c = clamp((f[0].x + f[1].x) / 2, -2.6, 2.6); f[0].x = c - s * 1.8; f[1].x = c + s * 1.8; f.forEach(q => { q.y = 0; q.meter += 30; q.hp -= Math.min(4, q.hp - 1); }); beat({ k: 'clash', end: ends() }); say.push('Clash! Both take 4.');
       } else {
         if (!r[a]) [a, b] = [b, a];
-        if (pow[a] > pow[b] && mv[a].kind !== 'grab' && fr(b) < fr(a) && r[b]) { const d = pow[a] === 2 ? Math.round(mv[b].dmg / 2) : mv[b].dmg; f[a].hp = Math.max(1, f[a].hp - d); f[b].meter += 6; beat({ k: 'armor', a, b, m: mv[b], dmg: d }); say.push(`${nm(a)} powers through.`); }
+        if (pow[a] > pow[b] && mv[a].kind !== 'grab' && fr(b) < fr(a) && r[b]) { const d = pow[a] === 2 || has(S0.f[a], 'mecha') ? Math.round(mv[b].dmg / 2) : mv[b].dmg; f[a].hp = Math.max(1, f[a].hp - d); f[b].meter += 6; beat({ k: 'armor', a, b, m: mv[b], dmg: d }); say.push(`${nm(a)} powers through.`); }
         hit(a, mv[a], fr(b) - fr(a) > 3);
       }
     } else if (O.length === 1) {
@@ -262,7 +262,10 @@ export function resolve(S0: State, ids: Choice[]): Turn {
       const g = move(S0, i, was.id), src = was.copy ? by(f[o].who)[was.copy] : null, dm = src ? Math.max(1, Math.round(src.dmg * g.copy!)) : g.dmg;
       if (g.style === 'wall') raise(i, g);
       else {
-        const how = d.kind === 'burst' || d.kind === 'dodge' ? 'dodge' as const : d.kind === 'block' || d.kind === 'parry' ? 'block' as const : 'hit' as const, dmg = how === 'hit' ? dm + (kit(f[o].who).passive === 'tipsy' ? 2 * f[o].stack : 0) : how === 'block' ? Math.round(dm * .12) : 0;
+        const far = g.range > 0 && gap() > g.range, parried = d.kind === 'parry';
+        const how = far || d.kind === 'burst' || d.kind === 'dodge' ? 'dodge' as const : d.kind === 'block' || parried ? 'block' as const : 'hit' as const;
+        const dmg = how === 'hit' ? dm + (kit(f[o].who).passive === 'tipsy' ? f[o].stack : 0) : how === 'block' && !parried ? Math.round(dm * .12) : 0;
+        if (parried) { f[o].meter += 20; let best: string | null = null; for (const k in f[o].locks) if (k !== 'allsp' && (!best || f[o].locks[k] > f[o].locks[best])) best = k; if (best) delete f[o].locks[best]; }
         if (dmg) hurt(i, o, dmg); if (how === 'hit') { f[o].x = clamp(f[o].x + dir(i) * .5, -X, X); hitBy[o] = true; } if (how === 'block') blocked[o] = true;
         beat({ k: 'gen', a: i, b: o, m: src ? { ...g, name: `Copy-Paste: ${src.name}` } : g, vs: d, dmg, by: how, end: f.map(z => ({ x: z.x, y: z.y })) }); say.push(how === 'hit' ? `${src ? `Copy-Paste repeats ${src.name}` : g.name} hits for ${dmg}.` : how === 'block' ? `${g.name} is blocked.` : `${g.name} finds nobody.`); if (f[o].hp <= 0) ended = true;
       }
@@ -284,7 +287,7 @@ export function resolve(S0: State, ids: Choice[]): Turn {
       if (n && has(S0.f[i], 'law')) n++; if (ch[i].spend) { n = 0; stackUp(i, -1); say.push('1 Stock spent. No lock.'); }
       if (n) A.locks[q.id] = n; A.last = q.id; const M = f[1 - i]; if (kit(M.who).passive === 'rumor') M.stack = Math.min(3, M.stack + 1);
     }
-    if (!q.lock && isAttack(q)) A.last = null; if (q.kind === 'super' || q.cat === 'Super' && q.kind === 'boost') A.locks.allsp = 2;
+    if (!q.lock && isAttack(q)) A.last = null; if (q.kind === 'super' || q.cat === 'Super' && q.kind === 'boost' && q.id !== 'law') A.locks.allsp = 2;
     const p = K.passive, lost = S0.f[i].hp - (q.cost ?? 0) + (q.heal && landed[i] ? q.heal : 0) > A.hp + .01, idle = ch[i].id === 'wait' || ch[i].id === 'hold';
     if (p === 'temper') { if (S0.f[i].stack >= 3 && q.heavy) A.stack = 0; else if (lost || blocked[i]) stackUp(i, 1); }
     if (p === 'charge' && q.cat === 'Movement' && !idle) stackUp(i, 1); if (p === 'token') { if (q.typed && q.kind !== 'hold' && S0.f[i].stack >= 3) A.stack = 0; else stackUp(i, lost ? -1 : 1); A.was = start[i].x; }

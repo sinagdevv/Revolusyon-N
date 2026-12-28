@@ -7,7 +7,7 @@ const NERVE: Record<Skill, [number, number]> = { easy: [.5, 4.5], normal: [.18, 
 const WEIGHT: Record<Cat, number> = { Attack: 3, Super: 4, Special: 2, Defense: 1.2, Movement: 1.2, Control: .4 };
 
 /** what a fighter's passive steps and lasting effects are worth, in health. The first two fighters are judged on health and meter alone, as in FilPit */
-const EFFECT: Record<Effect, number> = { overtime: 5, mecha: 5, twin: 4.5, smoke: .6, guard: 4, slow: -2.5, bound: -2, blind: -1.5, law: -4.5 };
+const EFFECT: Record<Effect, number> = { overtime: 5, mecha: 5, twin: 4.5, smoke: .6, guard: 4, slow: -2.5, bound: -2, blind: -1.5, law: -2 };
 function worth(S: State, i: number) { const f = S.f[i], p = kit(f.who).passive; let v = p === 'scatter' || p === 'rumor' ? 0 : p === 'tipsy' ? f.stack * .4 : f.stack * 1.1; for (const k in f.fx) v += EFFECT[k as Effect] * f.fx[k as Effect]!; if (f.typing) v += 6; if (S.traps.some(t => t.wall && t.own === i)) v += 2.5; return v; }
 /** the sensible ways to use a move */
 function ways(S: State, i: number, q: Move): Choice[] {
@@ -20,7 +20,7 @@ function ways(S: State, i: number, q: Move): Choice[] {
 }
 /** Plays every move it has against everything you could do and takes one of the best. It never sees your choice; `known` is the category, when Marites has read it. */
 export function bot(S: State, i: number, level: Skill, rnd: () => number, known?: Cat | null): Choice {
-  const j = 1 - i, s = side(S, i), debts = Object.keys(S.f[i].locks).filter(k => bail(S, i, k)).sort((a, b) => move(S, i, b).dmg - move(S, i, a).dmg), mods = { pay: debts.length && (S.f[i].stack >= 3 || rnd() < .4) ? debts[0] : undefined, spend: S.f[i].stack > 0, ic: canIC(S, i) && S.f[i].meter >= 2 * BAR && rnd() < .8, wc: canWC(S, i) && rnd() < .7 }, mine = legal(S, i, mods).filter(q => q.id !== 'hold'), [slip, w0] = NERVE[level], wobble = w0 + (has(S.f[i], 'blind') ? 5 : 0);
+  const j = 1 - i, s = side(S, i), debts = Object.keys(S.f[i].locks).filter(k => bail(S, i, k)).sort((a, b) => move(S, i, b).dmg - move(S, i, a).dmg), mods = { pay: debts.length && (S.f[i].stack >= 2 || rnd() < .4) ? debts[0] : undefined, spend: S.f[i].stack > 0, ic: canIC(S, i) && S.f[i].meter >= 2 * BAR && rnd() < .8, wc: canWC(S, i) && rnd() < .7 }, mine = legal(S, i, mods).filter(q => q.id !== 'hold'), [slip, w0] = NERVE[level], wobble = w0 + (has(S.f[i], 'blind') ? 5 : 0);
   // smoke hides their locks, so anything could come
   let theirs = legal(has(S.f[j], 'smoke') ? hidden(S, j) : S, j); if (known) { const k = theirs.filter(q => q.cat === known); if (k.length) theirs = k; }
   const dress = (c: Choice): Choice => { const g = rnd() * 6.283, away = rnd() < .6; return { ...c, ...mods, fc: S.f[i].fc > 0, di: away ? unit(-s, rnd() * 1.6 - .6) : { x: Math.cos(g), y: Math.sin(g) } }; }, pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];

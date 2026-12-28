@@ -6,10 +6,10 @@ const GEN = 'Generated: typed now, appears next turn beside your next move. Bein
 export const promptita: Kit = {
   id: 'promptita', name: 'Promptita', color: '#6fe0c8', stack: 'Token', passive: 'token', boost: 0, win: 'Regenerate? Hindi na kailangan.', moves: [...U.def,
     m('parry', 'Access Denied', 'Defense', 'parry', { lock: 2, info: 'Swats an attack away with a stiff sleeve, leaves them reeling and unlocks one of your skills.' }),
-    m('bonus', 'Upscale', 'Super', 'strike', { bars: 1, dmg: 12, fr: 9, range: 4.3, dir: 'h', h: 'mid', up: true, style: 'spin', adv: [12, -4, -9], flip: true, info: 'A pixel launcher that extends combos. Reaches the air.' }),
-    m('twin', 'Duplicate', 'Super', 'boost', { bars: 2, fr: 8, fx: ['twin', 3], info: 'A pixel copy for 3 turns. It repeats each attack that lands for half damage.' }),
+    m('bonus', 'Upscale', 'Super', 'strike', { bars: 1, dmg: 13, fr: 8, range: 4.3, dir: 'h', h: 'mid', up: true, style: 'spin', adv: [12, -4, -9], flip: true, info: 'A pixel launcher that extends combos. Reaches the air.' }),
+    m('twin', 'Duplicate', 'Super', 'boost', { bars: 2, fr: 8, fx: ['twin', 3], info: 'A pixel copy for 3 turns. It repeats each non-Super attack that lands for half damage.' }),
     m('master', 'Masterpiece', 'Super', 'super', { bars: 3, dmg: 36, fr: 14, range: 9, dir: 'h', h: 'mid', up: true, style: 'drop', prop: 'bigcat', adv: [2, -12, -14], info: 'The winged cat grows gigantic and dives across the arena. Armored, full arena.' }), U.ic,
-    m('cat', 'Winged Cat', 'Special', 'cone', { lock: 3, dmg: 12, fr: 12, range: 9, dir: 'h', h: 'mid', up: true, style: 'thrown', prop: 'cat', push: .5, typed: true, adv: [5, -3, -5], info: GEN + 'The cat follows them. It can be blocked or dodged.' }),
+    m('cat', 'Winged Cat', 'Special', 'cone', { lock: 3, dmg: 11, fr: 12, range: 9, dir: 'h', h: 'mid', up: true, style: 'thrown', prop: 'cat', push: .5, typed: true, adv: [5, -3, -5], info: GEN + 'The cat follows them. It can be blocked, parried, or dodged.' }),
     m('wall', 'Golden Wall', 'Special', 'trap', { lock: 3, fr: 12, style: 'wall', typed: true, info: GEN + 'A wall for 2 turns. Stops projectiles and dashes. One heavy attack breaks it.' }),
     m('copy', 'Copy-Paste', 'Special', 'cone', { lock: 3, fr: 12, range: 9, dir: 'h', h: 'mid', up: true, style: 'thrown', prop: 'ghost', push: .5, typed: true, copy: .6, adv: [5, -3, -5], info: GEN + 'A pixel ghost repeats their last damaging attack or Special at 60% damage.' }),
     m('undo', 'Undo', 'Special', 'move', { lock: 3, dist: [0, 0, 0], warp: true, info: 'Returns you to where you stood at the start of last turn.' }),
