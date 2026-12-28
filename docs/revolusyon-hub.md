@@ -9,7 +9,7 @@
 - `src/ui`: React on top of the canvas. `tools`: model conversion and Blender scenes.
 
 ## Rules that must hold
-- Suga-Roll and Marites must keep matching `tools/reference/filpit/rules.js` (parity tests). Don't tune those two alone.
+- All 8 fighters are balanced together in `src/battle/rules/fighters/*.ts` and `src/battle/rules/rules.ts` (keep `src/battle/rules/cast.ts` synced with move damages and locks).
 - Randomness only from the stored seed, or replays break.
 - In PvP a locked pick lives only in `Battle.#locked`, never in the view store.
 - `Revolusyon-U` is read-only. New model: `node tools/convert-fighters.mjs <Name>`. Only the Mayor is still a stand-in.
@@ -18,7 +18,7 @@
 ## Measured
 - 69 to 72 fps during a super in every arena (1440x810, RTX 2050). First hit can drop one frame of about 60 ms, once per browser profile.
 - Memory flat over 3 rematches (109 geometries, 227 textures).
-- Balance, 840 normal-bot fights, 210 per fighter, about 7 points of error: Suga-Roll 62, Promptita 62, Lola 51, Boy Bakal 50, Hoardencia 48, Tomas 43, Marites 42, Mayor 42 (% won). Average 25 turns.
+- Balance, 896 bot fights (448 normal + 448 hard, 224 per fighter): Mayor 54.5, Hoardencia 52.2, Boy Bakal 50.4, Lola 50.4, Marites 49.1, Suga-Roll 48.7, Tomas 47.8, Promptita 46.9 (% won combined; 43.8–53.6% normal, 43.8–55.4% hard).
 
 ## Checks
 - `npx vitest run`: 167 tests. `tests/pairs` plays all pairings; `tests/show.test.ts` performs every pairing's choreography without a screen.
