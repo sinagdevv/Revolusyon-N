@@ -29,7 +29,7 @@ function Info({ S, i, id, d, mine, rumor }: { S: State; i: number; id: string | 
   if (!id) return <p className="info" aria-live="polite">{has(S.f[i], 'blind') && <b>Blinded by the headlight: no preview this turn. </b>}{rumor && <b>Rumor: they will use {rumor}. </b>}{S.f[i].reel ? 'You are reeling. Use Defense or Movement, and set DI to drift out of the combo.' : 'Pick a skill, set its direction, then lock in. The ghosts show how it plays against your guess.'}</p>;
   const q = tuned(S, i, move(S, i, id)), pay = bail(S, i, id), w = why(S, i, id, d), st: string[] = [], sg = (n: number) => (n < 0 ? '−' : '+') + Math.abs(n);
   if (q.fr < 99) st.push(`${q.fr} frames`); if (q.dmg) st.push(`${q.dmg} damage`); if (q.bars) st.push(`${q.bars} bar${q.bars > 1 ? 's' : ''}`); if (isAttack(q)) st.push(HEIGHT[q.h!]); if (q.adv) st.push(`${sg(q.adv[0])} on hit`, `${sg(q.adv[1])} blocked`); if (q.lock) st.push(`locks ${q.lock} turns`);
-  const far = !w && mine && q.range && q.range < 9 && Math.abs(S.f[0].x - S.f[1].x) > q.range;
+  const far = !w && mine && q.range > 0 && q.range < 9 && Math.abs(S.f[0].x - S.f[1].x) > q.range;
   return <p className="info">{rumor && <b>Rumor: they will use {rumor}. </b>}<b>{q.name}{q.own && ` (${q.own})`}</b> {pay && mine ? <em>Locked. {d.pay === id ? 'Press again to keep your money. ' : pay.left ? `Press to pay 1 Fund: ${pay.left} turn${pay.left > 1 ? 's' : ''} left instead of ${pay.left + 1}. ` : 'Press to pay 3 Funds and use it now. '}</em> : w && <em>Unavailable: {w}. </em>}{q.info}{far && <em> Out of range from here.</em>} <span>{st.join(' · ')}</span></p>;
 }
 

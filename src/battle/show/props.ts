@@ -14,8 +14,12 @@ export class Props {
   private made = new Map<string, THREE.Object3D>(); private mats = new Map<string, THREE.Material>(); private own: { dispose(): void }[] = [];
   private flat(c: string, o: THREE.MeshBasicMaterialParameters = {}) { const k = c + JSON.stringify(o); let m = this.mats.get(k); if (!m) this.mats.set(k, m = new THREE.MeshBasicMaterial({ color: c, fog: false, transparent: true, ...o })); return m; }
   /** painted and lit like everything else in the scene */
-  private solid(c: string) { let m = this.mats.get(c); if (!m) this.mats.set(c, m = paint({ color: c, emissive: c, emissiveIntensity: .12, roughness: .7, transparent: true }, { strength: .5, steps: .5 })); return m; }
+  private solid(c: string) { let m = this.mats.get(c); if (!m) this.mats.set(c, m = paint({ color: c, emissive: c, emissiveIntensity: .4, roughness: .7, transparent: true }, { strength: .5, steps: .5 })); return m; }
   private glow(c: THREE.Color, opacity = 1) { return this.flat('#ffffff', { color: c, opacity } as THREE.MeshBasicMaterialParameters); }
+  /** the bodyguard's own materials: all of him fades while you pick, so he doesn't hide your fighter */
+  private him = new Map<string, THREE.MeshStandardMaterial>();
+  private cloth(c: string) { let m = this.him.get(c); if (!m) this.him.set(c, m = paint({ color: c, emissive: c, emissiveIntensity: .45, roughness: .7, transparent: true }, { strength: .5, steps: .5 })); return m; }
+  fade(o: number) { for (const m of this.him.values()) { m.opacity = o; m.depthWrite = true; } }
   /** a copy of a prop. `n` picks one of several (vegetables, boxes) */
   get(f: Fighter, kind: Prop | 'wall' | 'note' | 'guard' | 'wire', n = 0): THREE.Object3D {
     const key = `${f.model.uid}${kind}${['veg', 'boxes'].includes(kind) ? n % 6 : ''}`; let o = this.made.get(key);
@@ -35,12 +39,12 @@ export class Props {
     if (kind === 'light') { const m = new THREE.Mesh(new THREE.CylinderGeometry(.12, .55, 1, 20, 1, true).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.45, 1), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide })); this.own.push(m.material); return add(m); }
     if (kind === 'wire') { const c = this.glow(HOT.cyan); for (let i = 0; i < 7; i++) { const m = box(.36, .035, .05, c, (i - 3) * .24, .06, 0); m.rotation.y = i % 2 ? .9 : -.9; g.add(m); } return g; }
     if (kind === 'guard') { // dark suit, darker glasses
-      const suit = this.solid('#2b3346'), skin = this.solid('#a8714d'), body = new THREE.Mesh(new THREE.CapsuleGeometry(.34, .62, 6, 14), suit); body.scale.z = .72; body.position.y = 1.18; const head = new THREE.Mesh(new THREE.SphereGeometry(.18, 16, 12), skin); head.position.y = 1.92; head.scale.y = 1.15; const hair = new THREE.Mesh(new THREE.SphereGeometry(.19, 16, 8, 0, 6.3, 0, 1.3), this.solid('#08090c')); hair.position.y = 1.95;
-      const arm = (y: number, r: number) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(.095, .5, 4, 10), suit); m.position.set(.27, y, 0); m.rotation.set(Math.PI / 2, 0, r); return m; }; return add(body, head, hair, box(.06, .07, .3, this.solid('#050507'), .165, 1.95), box(.03, .3, .16, this.solid('#efe9dc'), .24, 1.5), box(.035, .28, .05, this.glow(HOT.red), .25, 1.48), arm(1.3, .25), arm(1.17, -.25), ...[-.15, .15].map(z => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .6, 4, 10), suit); m.position.set(0, .42, z); return m; }), ...[-.15, .15].map(z => box(.3, .1, .16, this.solid('#050507'), .05, .05, z)));
+      const suit = this.cloth('#4a5878'), skin = this.cloth('#a8714d'), body = new THREE.Mesh(new THREE.CapsuleGeometry(.25, .62, 6, 14), suit); body.scale.z = .72; body.position.y = 1.18; const head = new THREE.Mesh(new THREE.SphereGeometry(.18, 16, 12), skin); head.position.y = 1.92; head.scale.y = 1.15; const hair = new THREE.Mesh(new THREE.SphereGeometry(.19, 16, 8, 0, 6.3, 0, 1.3), this.cloth('#08090c')); hair.position.y = 1.95;
+      const arm = (y: number, r: number) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(.095, .5, 4, 10), suit); m.position.set(.27, y, 0); m.rotation.set(Math.PI / 2, 0, r); return m; }; return add(body, head, hair, box(.06, .07, .3, this.cloth('#050507'), .165, 1.95), box(.03, .3, .16, this.cloth('#efe9dc'), .24, 1.5), box(.035, .28, .05, this.cloth('#d0241c'), .25, 1.48), arm(1.3, .25), arm(1.17, -.25), ...[-.15, .15].map(z => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .6, 4, 10), suit); m.position.set(0, .42, z); return m; }), ...[-.15, .15].map(z => box(.3, .1, .16, this.cloth('#050507'), .05, .05, z)));
     }
     return g;
   }
   /** what lies or stands on the floor for a trap skill, when it isn't coins or soap */
   floor(f: Fighter, style: Style) { const o = new THREE.Group(), m = this.get(f, style === 'wall' ? 'wall' : 'wire'); if (style === 'wall') { m.position.y = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()).y / 2; m.rotation.y = Math.PI / 2; } o.add(m); return o; }
-  dispose() { this.own.forEach(o => o.dispose()); this.mats.forEach(m => m.dispose()); this.made.clear(); }
+  dispose() { this.him.forEach(m => m.dispose()); this.own.forEach(o => o.dispose()); this.mats.forEach(m => m.dispose()); this.made.clear(); }
 }

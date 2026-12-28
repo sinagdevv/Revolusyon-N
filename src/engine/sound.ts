@@ -5,14 +5,18 @@ export type Air = 'street' | 'barangay' | 'night' | 'hall';
 const AIR: Record<Air, readonly (readonly [number, number, number])[]> = { street: [[110, .5, .32], [620, .8, .05]], barangay: [[150, .5, .14], [420, 1.2, .03]], night: [[160, .5, .16]], hall: [[240, .7, .16], [1400, .8, .035]] };
 /** Synthesised sound: no audio files. Browsers only allow it after the first click or key press, so call wake() from one. */
 class Sound {
-  private ctx?: AudioContext; private master!: GainNode; private music!: GainNode; private fx!: GainNode; private noise!: AudioBuffer; private street?: GainNode; private timer = 0; private want: Air | null = null; private playing: Air | null = null; private src: AudioScheduledSourceNode[] = [];
+  private ctx?: AudioContext; private master!: GainNode; private music!: GainNode; private fx!: GainNode; private low!: GainNode; private noise!: AudioBuffer; private street?: GainNode; private timer = 0; private want: Air | null = null; private playing: Air | null = null; private src: AudioScheduledSourceNode[] = [];
   wake() {
     if (this.ctx) { if (this.ctx.state === 'suspended') void this.ctx.resume(); return; }
     if (typeof AudioContext === 'undefined') return;
-    const c = this.ctx = new AudioContext(), g = () => c.createGain(); this.master = g(); this.music = g(); this.fx = g(); this.music.connect(this.master); this.fx.connect(this.master); this.master.connect(c.destination);
+    const c = this.ctx = new AudioContext(), g = () => c.createGain(); this.master = g(); this.music = g(); this.fx = g(); this.low = g(); this.music.connect(this.low).connect(this.master); this.fx.connect(this.master); this.wire(c.destination);
     this.noise = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.apply(useSettings.getState()); useSettings.subscribe(s => this.apply(s)); this.start();
   }
+  /** a limiter at the end: ten blows in a second pile up, and must not crackle */
+  private wire(out: AudioNode) { const q = this.ctx!.createDynamicsCompressor(); q.threshold.value = -12; q.knee.value = 10; q.ratio.value = 10; q.attack.value = .002; q.release.value = .16; const top = this.ctx!.createGain(); top.gain.value = .82; this.master.connect(q).connect(top).connect(out); }
+  /** the street goes quiet for a super */
+  duck(t: number) { if (!this.ctx) return; const g = this.low.gain, n = this.ctx.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(.25, n, .05); g.setTargetAtTime(1, n + t, .4); }
   private apply(s: Settings) { const t = this.ctx!.currentTime; this.master.gain.setTargetAtTime(s.master, t, .03); this.music.gain.setTargetAtTime(s.music, t, .03); this.fx.gain.setTargetAtTime(s.effects, t, .03); }
   private tone(type: OscillatorType, f0: number, f1: number, len: number, vol: number, to: AudioNode = this.fx, at = 0) {
     const c = this.ctx!, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(to); o.start(t); o.stop(t + len + .02);
@@ -28,15 +32,29 @@ class Sound {
   whip() { if (this.ctx) this.hiss(.6, 300, 2600, .35); }
   /** a hit of noise that starts loud and dies away */
   private knock(f0: number, f1: number, len: number, vol: number, type: BiquadFilterType = 'bandpass') { const c = this.ctx!, t = c.currentTime, n = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); n.buffer = this.noise; b.type = type; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); n.connect(b).connect(g).connect(this.fx); n.start(t, Math.random() * 2, len); }
-  swish() { if (this.ctx) this.knock(700, 3800, .13, .22); }
-  dash() { if (this.ctx) this.knock(300, 5200, .2, .3); }
+  swish() { if (this.ctx) this.knock(700, 3800, .13, 1.5); }
+  dash() { if (this.ctx) this.knock(300, 5200, .2, 1.7); }
   /** p: how hard, 0 to 1 */
-  hit(p: number) { if (!this.ctx) return; this.knock(2600, 220, .09 + p * .09, .34 + p * .24, 'lowpass'); this.tone('sine', 190, 45, .1 + p * .16, .34 + p * .3); }
+  hit(p: number) { if (!this.ctx) return; const k = .88 + Math.random() * .24; this.knock(2600 * k, 220, .09 + p * .09, .34 + p * .24, 'lowpass'); this.tone('sine', 190 * k, 45, .1 + p * .16, .34 + p * .3); }
   boom() { if (!this.ctx) return; this.knock(900, 60, .6, .7, 'lowpass'); this.tone('sine', 110, 28, .55, .7); }
-  parry() { if (!this.ctx) return; this.tone('triangle', 1850, 1500, .5, .18); this.tone('triangle', 2790, 2500, .4, .11); this.knock(6000, 3000, .12, .22); }
-  charge() { if (this.ctx) this.tone('sawtooth', 90, 620, .45, .13); }
-  coin() { if (!this.ctx) return; this.tone('square', 1320, 1310, .06, .07); this.tone('square', 1760, 1750, .18, .06, this.fx, .06); }
-  guard() { if (!this.ctx) return; this.knock(1400, 500, .08, .34); this.tone('square', 320, 180, .09, .16); }
+  parry() { if (!this.ctx) return; this.tone('triangle', 1850, 1500, .5, .3); this.tone('triangle', 2790, 2500, .4, .18); this.knock(6000, 3000, .12, .22); }
+  charge() { if (this.ctx) this.tone('sawtooth', 90, 620, .45, .2); }
+  coin() { if (!this.ctx) return; this.tone('square', 1320, 1310, .06, .12); this.tone('square', 1760, 1750, .18, .1, this.fx, .06); }
+  guard() { if (!this.ctx) return; this.knock(1400, 500, .1, 1.5); this.tone('square', 320, 170, .12, .3); }
+  /** a spray of drink or foam */
+  splash() { if (!this.ctx) return; this.knock(5200, 1500, .34, .3, 'highpass'); this.knock(1100, 400, .16, .22); }
+  /** wheels and floors rumbling past */
+  roll() { if (!this.ctx) return; this.hiss(.4, 190, 420, 1.3); this.tone('sawtooth', 62, 48, .36, .24); }
+  /** an e-bike's horn */
+  horn() { if (!this.ctx) return; for (const f of [466, 587]) this.tone('square', f, f * .99, .26, .15); }
+  /** keys tapping on a phone */
+  type() { if (!this.ctx) return; for (let i = 0; i < 5; i++) this.tone('square', 1500 + Math.random() * 900, 1400, .03, .05, this.fx, i * .055); this.tone('triangle', 660, 1320, .2, .12, this.fx, .28); }
+  /** and what they made falling apart */
+  glitch() { if (!this.ctx) return; for (let i = 0; i < 6; i++) this.tone('sawtooth', 120 + Math.random() * 1400, 90, .045, .13, this.fx, i * .045); }
+  /** one bad karaoke note, higher each time */
+  wail(n: number) { if (!this.ctx) return; const f = [392, 440, 466, 523, 587, 698][n % 6]; this.tone('sawtooth', f, f * 1.07, .18, .24); this.tone('triangle', f * 1.5, f * 1.62, .18, .2); }
+  /** a drink going down */
+  gulp() { if (!this.ctx) return; for (let i = 0; i < 3; i++) this.tone('sine', 210, 420, .09, .26, this.fx, i * .14); }
   /** a stage light snapping on */
   spot() { if (!this.ctx) return; this.knock(3200, 400, .06, .5); this.tone('sine', 70, 40, .5, .5); this.tone('sawtooth', 100, 99, .7, .02); }
   private start() {

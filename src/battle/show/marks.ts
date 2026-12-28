@@ -7,6 +7,12 @@ interface Mark { b: HTMLElement; x: number; y: number; t: number; l: number; til
 export class Marks {
   private all: Mark[] = []; private v = new THREE.Vector3(); private comboT = 0; private shoutT = 0; private last = 0;
   constructor(private box: HTMLElement, private hits: HTMLElement, private call: HTMLElement, private locks: HTMLElement[], private still: () => boolean) {}
+  /** Plays every kind of lettering once in black, while the screen is still black: the first time, the browser needs a few frames to prepare each kind of layer, and that must not land on a big hit. */
+  warm() {
+    const { call, hits, box } = this, ink = '#04050a'; call.style.color = hits.style.color = ink; this.shout('ABCDEFGHIJKLM NOPQRSTUVWXYZ', ink, .3); this.combo(88, 'hits', 0); this.comboT = .3;
+    const all = [...WORDS, '0123456789'].map((w, i) => { const b = document.createElement('b'), word = i < WORDS.length; b.textContent = w; b.className = word ? 'big word' : 'big'; b.style.color = ink; box.append(b); const at = (k: number, r: number) => `translate(${240 + i * 110}px,320px) translate(-50%,-50%) rotate(${r}deg) scale(${k})`; b.animate([{ transform: at(1.8, word ? 9 : 0), opacity: 1 }, { transform: at(1, word ? 9 : 0), opacity: 1, offset: .5 }, { transform: at(1, word ? 9 : 0), opacity: 0 }], 320); return b; });
+    setTimeout(() => { all.forEach(b => b.remove()); call.style.color = hits.style.color = ''; call.style.opacity = hits.style.opacity = '0'; }, 330);
+  }
   private pop(b: HTMLElement, k: Keyframe[], duration: number) { if (!this.still()) b.animate(k, { duration, easing: 'cubic-bezier(.2,1.5,.4,1)' }); }
   float(text: string, x: number, y: number, { big = false, color = '', tilt = 0, cls = '' } = {}) { const b = document.createElement('b'); b.textContent = text; b.className = (big ? 'big ' : '') + cls; if (color) b.style.color = color; this.box.append(b); this.all.push({ b, x: x + (tilt ? 0 : (Math.random() - .5) * .5), y, t: 0, l: big ? .95 : .7, tilt, rise: tilt ? .15 : .7 }); }
   word(x: number, y: number, color: string) { if (this.all.some(m => m.tilt && m.t < .3)) return; let i = Math.floor(Math.random() * WORDS.length); if (i === this.last) i = (i + 1) % WORDS.length; this.last = i; this.float(WORDS[i], x, y, { big: true, color, tilt: (Math.random() < .5 ? -1 : 1) * (6 + Math.random() * 8), cls: 'word' }); }

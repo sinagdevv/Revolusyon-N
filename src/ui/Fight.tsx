@@ -15,7 +15,7 @@ const EFFECT: Record<Effect, string> = { overtime: 'Overtime', mecha: 'Mecha Lol
 const css = (o: Record<string, string | number>) => o as React.CSSProperties;
 export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => void; onMenu: () => void }) {
   const { phase, S, hp, seat, caption, spot, replay, turns } = useStore(b.view), floats = useRef<HTMLDivElement>(null), hits = useRef<HTMLDivElement>(null), call = useRef<HTMLDivElement>(null), locks = useRef<HTMLDivElement[]>([]), drag = useRef<[number, number] | null>(null), main = useRef<HTMLButtonElement>(null);
-  useEffect(() => { const m = b.marks = new Marks(floats.current!, hits.current!, call.current!, locks.current, () => useSettings.getState().reducedMotion); return () => { m.clear(); b.marks = null; }; }, [b]);
+  useEffect(() => { const m = b.marks = new Marks(floats.current!, hits.current!, call.current!, locks.current, () => useSettings.getState().reducedMotion); m.warm(); return () => { m.clear(); b.marks = null; }; }, [b]);
   useEffect(() => { main.current?.focus({ preventScroll: true }); }, [phase, seat]);
   useEffect(() => { if (phase !== 'intro' && phase !== 'replay') return; const h = (e: KeyboardEvent) => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); if (phase === 'intro') b.skipIntro(); else b.skipReplay(); } }; addEventListener('keydown', h); return () => removeEventListener('keydown', h); }, [phase, b]);
   const plan = phase === 'plan', won = S.over === 3 ? -1 : S.over - 1, card = spot === 0 || spot === 1 ? fighter(S.f[spot].who) : null, who = (i: number) => b.pvp ? `Player ${i + 1}` : i ? 'Bot' : 'You';

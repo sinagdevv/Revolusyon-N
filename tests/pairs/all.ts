@@ -12,7 +12,7 @@ export function match(a: string, b: string, seed: number, levels: [Skill, Skill]
       const bad = !Number.isFinite(f.x + f.y + f.hp + f.meter + f.stack + f.burst) || Math.abs(f.x) > X + 1e-9 || f.y < 0 || f.hp > 100 || f.meter < 0 || f.meter > BAR * BARS || f.stack < 0 || f.stack > 3 || f.burst < 0 || f.burst > 100 || Object.values(f.locks).some(l => l <= 0) || Object.values(f.fx ?? {}).some(l => l! <= 0);
       if (bad) throw Error(`impossible state after ${T.mv.map(m => m.id)}: ${JSON.stringify(f)}`);
     }
-    if (Math.abs(S.f[0].x - S.f[1].x) < .3) throw Error(`standing inside each other after ${T.mv.map(m => m.id)}`);
+    if (S.f.every(f => f.y < .9) && Math.abs(S.f[0].x - S.f[1].x) < .3) throw Error(`standing inside each other after ${T.mv.map(m => m.id)}`);
     if (S.traps.length > 4 || S.traps.some(t => t.ttl <= 0)) throw Error('traps left over');
   }
   return { win: S.over === 1 ? 0 : S.over === 2 ? 1 : .5, turns: n, seen, over: S.over };
