@@ -5,18 +5,33 @@ import { paint } from '@/engine/paint';
 
 const INK = new THREE.MeshBasicMaterial({ color: new THREE.Color(.012, .009, .014), fog: true });
 
-/** Lets the clothes turn blue at the flip of a uniform: their light and dark stay, their own colours go. Multiplying a tint in would barely show on dark cloth. */
-function recolour(m: THREE.MeshStandardMaterial, twin: { value: number }) {
-  const base = m.onBeforeCompile, key = m.customProgramCacheKey(), blue = (v: string) => `{ float l = dot(${v}, vec3(.3, .59, .11)); ${v} = mix(${v}, mix(vec3(.012, .06, .3), vec3(.42, .8, 1.), smoothstep(0., .85, l)), uTwin * .92); }`;
-  m.onBeforeCompile = (s, r) => { base.call(m, s, r); s.uniforms.uTwin = twin; s.fragmentShader = 'uniform float uTwin;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n${blue('diffuseColor.rgb')}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${blue('totalEmissiveRadiance')}`); };
-  m.customProgramCacheKey = () => key + 'twin';
+type Num = { value: number };
+const PARTS = ['none', 'handR', 'handL', 'extra', 'armR', 'armL', 'legs', 'head'] as const;
+export type Part = typeof PARTS[number];
+/** which part a bone belongs to: what each hand holds, other gear, or a limb */
+const partOf = (n: string): Part => /^(Phone|Washboard)/.test(n) ? 'handR' : /^Fan/.test(n) ? 'handL' : /^(BeltBag|Towel|Whip)/.test(n) ? 'extra' : /^Right(Arm|Fore|Hand)/.test(n) ? 'armR' : /^Left(Arm|Fore|Hand)/.test(n) ? 'armL' : /(Leg|Foot|Toe)/.test(n) ? 'legs' : /^(Head|Neck)/.test(n) ? 'head' : 'none';
+/** marks every vertex with the part it belongs to. The geometry is shared, so this happens once per fighter */
+function markParts(m: THREE.SkinnedMesh) {
+  const g = m.geometry; if (g.attributes.part) return; const si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = si.count, out = new Uint8Array(n), of = m.skeleton.bones.map(b => PARTS.indexOf(partOf(b.name.replace(/^mixamorig:?/, ''))));
+  for (let i = 0; i < n; i++) { let best = 0, w = -1; for (let k = 0; k < 4; k++) { const v = sw.getComponent(i, k); if (v > w) { w = v; best = si.getComponent(i, k); } } out[i] = of[best] ?? 0; } g.setAttribute('part', new THREE.BufferAttribute(out, 1));
+}
+/** Adds three things a fight needs to a painted material: clothes that turn blue for the second player (their light and dark stay, their own colours go), a body that flashes white when hit, and a shade that hides it in the dark. */
+function battleReady(m: THREE.MeshStandardMaterial, twin: Num | null, white: Num, shade: Num, dull: { value: number[] }) {
+  const base = m.onBeforeCompile, key = m.customProgramCacheKey(), blue = (v: string) => twin ? `{ float l = dot(${v}, vec3(.3, .59, .11)); ${v} = mix(${v}, mix(vec3(.012, .06, .3), vec3(.42, .8, 1.), smoothstep(0., .85, l)), uTwin * .92); }` : '';
+  m.onBeforeCompile = (s, r) => {
+    base.call(m, s, r); s.uniforms.uTwin = twin ?? { value: 0 }; s.uniforms.uWhite = white; s.uniforms.uShade = shade; s.uniforms.uDull = dull;
+    s.vertexShader = `attribute float part;uniform float uDull[${PARTS.length}];varying float vDull;\n` + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDull = uDull[int(part + .5)];');
+    s.fragmentShader = 'uniform float uTwin, uWhite, uShade;varying float vDull;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n${blue('diffuseColor.rgb')}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${blue('totalEmissiveRadiance')}`)
+      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(dot(gl_FragColor.rgb, vec3(.3, .59, .11))) * vec3(.2, .24, .3), vDull);\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.5, 1.45, 1.35), uWhite) * uShade;');
+  };
+  m.customProgramCacheKey = () => key + (twin ? 'twin' : 'body');
 }
 
 /** A fighter's body: the shared GLB cloned with its own bones, painted materials and animation clips. Faces +Z, feet at 0. */
 export class FighterModel {
   readonly root: THREE.Group; readonly mixer: THREE.AnimationMixer; readonly clips = new Map<string, THREE.AnimationClip>();
   readonly bones = new Map<string, THREE.Bone>(); readonly meshes: THREE.SkinnedMesh[] = []; readonly mats: THREE.MeshStandardMaterial[] = [];
-  private twin = { value: 0 }; private now: THREE.AnimationAction | null = null; private bind = new Map<THREE.Bone, [THREE.Quaternion, THREE.Vector3]>();
+  private twin = { value: 0 }; /** 0 to 1: flashing white */ readonly white = { value: 0 }; /** 1 normal, 0 unlit */ readonly shade = { value: 1 }; private dulls = { value: PARTS.map(() => 0) }; private ink?: THREE.MeshBasicMaterial; private now: THREE.AnimationAction | null = null; private bind = new Map<THREE.Bone, [THREE.Quaternion, THREE.Vector3]>();
 
   static async load(id: string) { return new FighterModel(id, await loadModel(`/models/fighters/${id}.glb`)); }
   private constructor(readonly id: string, gltf: Awaited<ReturnType<typeof loadModel>>) {
@@ -24,14 +39,14 @@ export class FighterModel {
     this.root.traverse(o => {
       if ((o as THREE.Bone).isBone) this.bones.set(o.name.replace(/^mixamorig:?/, ''), o as THREE.Bone);
       const m = o as THREE.SkinnedMesh; if (!m.isMesh) return;
-      const src = m.material as THREE.MeshStandardMaterial, kind = src.name; o.userData.shared = true; m.frustumCulled = false;
+      const src = m.material as THREE.MeshStandardMaterial, kind = src.name; o.userData.shared = true; m.frustumCulled = false; if (kind !== 'Ink') markParts(m);
       let mat = made.get(kind);
       if (!mat) {
         if (kind === 'Ink') mat = INK;
         else {
           const glass = kind === 'Glass', lit = kind === 'Screen' || kind === 'Glow';
           const p = paint({ map: src.map, color: lit ? '#fff' : new THREE.Color(.8, .8, .8), emissive: '#fff', emissiveMap: src.map, emissiveIntensity: lit ? 1.4 : .3, roughness: .88, transparent: glass || kind === 'Glow', alphaTest: kind === 'Glow' ? .3 : 0, depthWrite: !glass, side: glass ? THREE.DoubleSide : THREE.FrontSide }, { strength: .22, steps: .45 });
-          if (/Cloth|Shirt|Barong|Slacks|Leggings|Bike|Mech/.test(kind)) recolour(p, this.twin);
+          battleReady(p, /Cloth|Shirt|Barong|Slacks|Leggings|Bike|Mech/.test(kind) ? this.twin : null, this.white, this.shade, this.dulls);
           p.name = kind; this.mats.push(p); mat = p;
         }
         made.set(kind, mat);
@@ -56,8 +71,12 @@ export class FighterModel {
   }
   /** the second player's colours, for when both pick the same fighter. Skin stays */
   tint(on: boolean) { this.twin.value = on ? 1 : 0; }
+  /** turns parts of the body grey: the moves they belong to are locked */
+  dull(parts: Iterable<Part>) { const on = new Set(parts); PARTS.forEach((p, i) => { this.dulls.value[i] = on.has(p) && p !== 'none' ? .85 : 0; }); }
+  /** draws this fighter after everything see-through, so a dark sheet can go between it and the street */
+  front(order: number) { for (const m of this.meshes) { m.renderOrder = order; if (m.material === INK) { this.ink ??= Object.assign(INK.clone(), { transparent: true }); m.material = this.ink; } } this.mats.forEach(m => { m.transparent = true; }); }
   /** 0 as lit by the scene, 1 picked out */
   light(k: number) { for (const m of this.mats) if (!/Screen|Glow/.test(m.name)) m.emissiveIntensity = .1 + .24 * k; }
   update(dt: number) { this.mixer.update(dt); }
-  dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); this.mats.forEach(m => m.dispose()); this.root.removeFromParent(); }
+  dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); this.mats.forEach(m => m.dispose()); this.ink?.dispose(); this.root.removeFromParent(); }
 }

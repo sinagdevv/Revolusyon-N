@@ -5,6 +5,8 @@ import { Engine } from '@/engine/engine';
 import { paint } from '@/engine/paint';
 import { FighterModel } from '@/battle/show/model';
 import { CAST } from '@/battle/rules/cast';
+import { Fighter } from '@/battle/show/fighter';
+import { POSE } from '@/battle/show/poses';
 
 const IDS = CAST.map(f => f.id);
 export default function Lab() {
@@ -18,6 +20,8 @@ export default function Lab() {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), paint({ color: '#3a4a60' })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
     e.cam.position.set(0, 1.7, 9.4); e.cam.lookAt(0, 1, 0);
     e.stage = { scene, update: dt => all.forEach(m => m.update(dt)), dispose() { all.forEach(m => m.dispose()); } };
+    const who = new URLSearchParams(location.search).get('pose');   // ?pose=marites: one fighter driven by the pose library instead
+    if (who) { e.cam.position.set(0, 1.3, 5.4); e.cam.lookAt(0, 1.05, 0); let f: Fighter | null = null; e.stage = { scene, update: dt => f?.update(dt), dispose() { f?.dispose(); } }; Fighter.load(who).then(x => { if (!live) return x.dispose(); f = x; scene.add(x.root); x.snap('idle'); Object.assign(window, { lab: { e, f, scene, POSE, THREE } }); }, x => setErr(String(x))); return () => { live = false; e.dispose(); }; }
     Promise.all(IDS.map(FighterModel.load)).then(ms => {
       if (!live) return ms.forEach(m => m.dispose());
       ms.forEach((m, i) => { m.root.position.x = (i - 3.5) * 1.75; m.root.rotation.y = .35; m.play('Idle', { loop: true, fade: 0 }); scene.add(m.root); all.push(m); });

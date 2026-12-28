@@ -10,9 +10,12 @@ export interface Settings {
   shadows: boolean;
   screenFx: boolean;      // zoom blur, speed lines, impact frames
   reducedMotion: boolean;
+  // the fight's own switches, on the skill deck
+  ghosts: boolean; afterimages: boolean; freeze: boolean; slow: boolean;
 }
 export const DEFAULTS: Settings = {
   particles: 1, master: .8, music: .6, effects: .9, quality: 'high', scale: 1, shadows: true, screenFx: true, reducedMotion: false,
+  ghosts: true, afterimages: true, freeze: false, slow: false,
 };
 interface Store extends Settings { set: (p: Partial<Settings>) => void; reset: () => void }
 

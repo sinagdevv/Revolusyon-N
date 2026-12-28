@@ -5,18 +5,20 @@ import { Crossing, type SignId } from '@/engine/scenes/crossing';
 import { Alley } from '@/engine/scenes/alley';
 import { Barangay } from '@/engine/scenes/barangay';
 import { Arenas } from '@/engine/scenes/arenas';
+import { Battle } from '@/battle/battle';
 import { sound } from '@/engine/sound';
 import { useSettings } from '@/state/settings';
 import { START, useMatch } from '@/state/match';
+import { Fight } from './Fight';
 import { Options } from './Options';
 import { Select } from './Select';
 
-type Screen = 'loading' | 'menu' | 'diving' | 'select' | 'error';
+type Screen = 'loading' | 'menu' | 'diving' | 'select' | 'fight' | 'error';
 const SIGNS: [SignId, string][] = [['options', 'Options'], ['start', 'Huss it out']];
 
 export function Game() {
   const root = useRef<HTMLElement>(null), closing = useRef(false), done = useRef(() => {}), host = useRef<HTMLDivElement>(null), eng = useRef<Engine | null>(null), city = useRef<Crossing | null>(null), btns = useRef<Partial<Record<SignId, HTMLButtonElement | null>>>({});
-  const [screen, setScreen] = useState<Screen>('loading'), [open, setOpen] = useState(false), [tries, setTries] = useState(0), [alley, setAlley] = useState<Alley | null>(null), [town, setTown] = useState<Barangay | null>(null), [arenas, setArenas] = useState<Arenas | null>(null), [engine, setEngine] = useState<Engine | null>(null), ready = useRef(false), broken = useRef(false);
+  const [screen, setScreen] = useState<Screen>('loading'), [open, setOpen] = useState(false), [tries, setTries] = useState(0), [alley, setAlley] = useState<Alley | null>(null), [town, setTown] = useState<Barangay | null>(null), [arenas, setArenas] = useState<Arenas | null>(null), [engine, setEngine] = useState<Engine | null>(null), ready = useRef(false), broken = useRef(false), step = useMatch(m => m.step), [fight, setFight] = useState<Battle | null>(null), bout = useRef<Battle | null>(null);
 
   useEffect(() => {
     let live = true, raf = 0, later = 0, l: Alley | undefined, b: Barangay | undefined, a: Arenas | undefined; broken.current = ready.current = false; useMatch.getState().go(START); void useSettings.persist.rehydrate(); let e: Engine;
@@ -32,8 +34,18 @@ export function Game() {
       const follow = () => { raf = requestAnimationFrame(follow); const p = c.optionsView; root.current?.style.setProperty('--p', p.toFixed(4)); if (closing.current && p < .3) { closing.current = false; done.current(); } const w = innerWidth, h = innerHeight; for (const [id] of SIGNS) { const b = btns.current[id], r = b && c.rect(id, w, h); if (!b || !r) continue; const loose = r.x + r.w * .2 < 0 || r.x + r.w * .8 > w; b.classList.toggle('loose', loose); if (loose) { b.style.cssText = ''; continue; } const bw = Math.max(48, r.w + 16), bh = Math.max(48, r.h + 16); b.style.transform = `translate(${r.x + r.w / 2 - bw / 2}px,${r.y + r.h / 2 - bh / 2}px)`; b.style.width = bw + 'px'; b.style.height = bh + 'px'; } }; follow();
     }).catch(x => { console.error(x); if (live) setScreen('error'); });
     const wake = () => sound.wake(); addEventListener('pointerdown', wake); addEventListener('keydown', wake); sound.ambience('street');
-    return () => { live = false; cancelAnimationFrame(raf); clearTimeout(later); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); sound.ambience(null); const c = city.current; city.current = null; eng.current = null; e.dispose(); c?.dispose(); l?.dispose(); b?.dispose(); a?.dispose(); e.gl.forceContextLoss(); cv.remove(); };
+    return () => { live = false; cancelAnimationFrame(raf); clearTimeout(later); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); sound.ambience(null); const c = city.current; bout.current?.dispose(); bout.current = null; setFight(null); city.current = null; eng.current = null; e.dispose(); c?.dispose(); l?.dispose(); b?.dispose(); a?.dispose(); e.gl.forceContextLoss(); cv.remove(); };
   }, [tries]);
+
+  // everything is picked: build the fight in the arena that is already on screen, then cut to it
+  useEffect(() => {
+    if (step !== 'ready' || screen !== 'select' || !engine || !arenas) return; let live = true; const m = useMatch.getState();
+    Battle.load(engine, arenas.place(m.arena!), m).then(b => { if (!live) return b.dispose(); bout.current = b; setFight(b); engine.swap(b, .8); arenas.leave(); setScreen('fight'); if (process.env.NODE_ENV === 'development') Object.assign(window, { fight: b }); }, x => { console.error(x); if (live) setScreen('error'); });
+    return () => { live = false; };
+  }, [step, screen, engine, arenas]);
+  const endFight = () => { const b = bout.current; bout.current = null; setFight(null); if (b) setTimeout(() => b.dispose(), 0); };
+  const toFighters = () => { const { mode, level } = useMatch.getState(); useMatch.getState().go({ ...START, step: 'p1', mode, level }); setScreen('select'); endFight(); };
+  const toMenu = () => { back(); useMatch.getState().go(START); endFight(); };
 
   const hover = (id: SignId | null) => { const c = city.current; if (!c || c.diving) return; if (id && c.hover !== id) sound.hover(); c.hover = id; };
   const press = (id: SignId) => { sound.press(); if (id === 'options') { closing.current = false; city.current!.focusOptions(true); return setOpen(true); } setScreen('diving'); sound.dive(); city.current!.dive(() => { setScreen(ready.current && !broken.current ? 'select' : 'error'); }); };
@@ -50,5 +62,6 @@ export function Game() {
     {screen === 'loading' && <p className="center" role="status">Loading</p>}
     {screen === 'error' && <div className="center" role="alert"><h2>The street didn&apos;t load</h2><p>Check your connection, and that this browser has 3D graphics (WebGL) turned on.</p><button className="btn main" onClick={() => { setScreen('loading'); setAlley(null); setTown(null); setArenas(null); setTries(t => t + 1); }}>Try again</button></div>}
     {screen === 'select' && engine && alley && <Select e={engine} alley={alley} town={town} arenas={arenas} onLeave={back} />}
+    {screen === 'fight' && fight && <Fight b={fight} onFighters={toFighters} onMenu={toMenu} />}
   </main>;
 }

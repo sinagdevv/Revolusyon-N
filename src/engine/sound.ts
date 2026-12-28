@@ -26,6 +26,19 @@ class Sound {
   dive() { if (!this.ctx) return; this.hiss(.35, 5200, 900, .9); this.tone('sine', 130, 45, .22, .5); this.tone('sawtooth', 420, 55, .16, .25); for (let i = 0; i < 24; i++) this.tone('triangle', 1500 + Math.random() * 3200, 1100, .07 + Math.random() * .1, .035, this.fx, .12 + Math.random() * .9); this.hiss(4.8, 160, 1900, .3); }
   /** a sideways rush between arenas */
   whip() { if (this.ctx) this.hiss(.6, 300, 2600, .35); }
+  /** a hit of noise that starts loud and dies away */
+  private knock(f0: number, f1: number, len: number, vol: number, type: BiquadFilterType = 'bandpass') { const c = this.ctx!, t = c.currentTime, n = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); n.buffer = this.noise; b.type = type; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); n.connect(b).connect(g).connect(this.fx); n.start(t, Math.random() * 2, len); }
+  swish() { if (this.ctx) this.knock(700, 3800, .13, .22); }
+  dash() { if (this.ctx) this.knock(300, 5200, .2, .3); }
+  /** p: how hard, 0 to 1 */
+  hit(p: number) { if (!this.ctx) return; this.knock(2600, 220, .09 + p * .09, .34 + p * .24, 'lowpass'); this.tone('sine', 190, 45, .1 + p * .16, .34 + p * .3); }
+  boom() { if (!this.ctx) return; this.knock(900, 60, .6, .7, 'lowpass'); this.tone('sine', 110, 28, .55, .7); }
+  parry() { if (!this.ctx) return; this.tone('triangle', 1850, 1500, .5, .18); this.tone('triangle', 2790, 2500, .4, .11); this.knock(6000, 3000, .12, .22); }
+  charge() { if (this.ctx) this.tone('sawtooth', 90, 620, .45, .13); }
+  coin() { if (!this.ctx) return; this.tone('square', 1320, 1310, .06, .07); this.tone('square', 1760, 1750, .18, .06, this.fx, .06); }
+  guard() { if (!this.ctx) return; this.knock(1400, 500, .08, .34); this.tone('square', 320, 180, .09, .16); }
+  /** a stage light snapping on */
+  spot() { if (!this.ctx) return; this.knock(3200, 400, .06, .5); this.tone('sine', 70, 40, .5, .5); this.tone('sawtooth', 100, 99, .7, .02); }
   private start() {
     if (!this.want || this.street) return; const kind = this.playing = this.want, c = this.ctx!, g = this.street = c.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(1, c.currentTime, 1.5); g.connect(this.music);
     const src: AudioScheduledSourceNode[] = this.src = []; for (const [f, q, v] of AIR[kind]) { const n = c.createBufferSource(), b = c.createBiquadFilter(), k = c.createGain(); n.buffer = this.noise; n.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; k.gain.value = v; n.connect(b).connect(k).connect(g); n.start(); src.push(n); }

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Bebas_Neue, Jersey_15 } from 'next/font/google';
 import './globals.css';
+import './fight.css';
 
 const ui = Bebas_Neue({ subsets: ['latin'], weight: '400', variable: '--ui' });
 const pixel = Jersey_15({ subsets: ['latin'], weight: '400', variable: '--pixel' });

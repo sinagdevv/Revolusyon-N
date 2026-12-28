@@ -75,6 +75,8 @@ export class Arenas implements Stage {
     const sp = still ? 0 : Math.sin(p * Math.PI); u.lines.value = e.settings.screenFx ? sp * .75 : 0; u.ldir.value.set(this.dir, 0); u.radial.value = 0; u.fade.value = still ? 0 : p < 1 ? Math.pow(sp, 6) * .6 : 0;
     for (const f of this.at) f.m.update(dt); a.update(e, t);
   }
+  /** the place itself, for the fight to happen in */
+  place(id: ArenaId) { return this.all[LIST.indexOf(id)]; }
   leave() { this.job++; this.clear(); }
   dispose() { this.leave(); this.all.forEach(a => a.dispose()); }
 }

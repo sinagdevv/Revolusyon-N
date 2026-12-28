@@ -6,6 +6,7 @@ import type { Arenas } from '@/engine/scenes/arenas';
 import type { Barangay } from '@/engine/scenes/barangay';
 import { sound } from '@/engine/sound';
 import { CAST, fighter, type Cat, type Fighter, type Move } from '@/battle/rules/cast';
+import { canFight } from '@/battle/rules/rules';
 import { ARENAS, mirrored, next, START, useMatch, type ArenaId, type Level, type Match } from '@/state/match';
 
 const CATS: [Cat, string][] = [['attack', 'Attack'], ['special', 'Special'], ['super', 'Super'], ['defense', 'Defense'], ['movement', 'Movement']];
@@ -69,7 +70,7 @@ export function Select({ e, alley, town, arenas, onLeave }: { e: Engine; alley: 
   const spot = (x: React.PointerEvent) => town!.at(x.clientX / innerWidth * 2 - 1, 1 - x.clientY / innerHeight * 2);
 
   const beside = (d: number) => open(RING[(RING.indexOf(seen!) + d + RING.length) % RING.length]);
-  const random = () => { const ids = CAST.map(c => c.id).filter(i => i !== seen); open(ids[Math.floor(Math.random() * ids.length)]); };
+  const random = () => { const ids = CAST.map(c => c.id).filter(i => i !== seen && canFight(i)); open(ids[Math.floor(Math.random() * ids.length)]); };
   const o = over ? fighter(over) : null;
   return <div ref={box} className="select" data-step={m.step} data-seen={f ? '' : undefined}>
     {picking && <div className="catch" data-hot={over ? '' : undefined} onPointerMove={x => { if (x.pointerType === 'touch') return; const id = spot(x); if (id !== over) { if (id) sound.hover(); setOver(id); } }} onPointerLeave={() => setOver(null)} onClick={x => { const id = spot(x as unknown as React.PointerEvent); if (id && id !== seen) open(id); else if (!id && seen) back(); }} />}
@@ -88,7 +89,7 @@ export function Select({ e, alley, town, arenas, onLeave }: { e: Engine; alley: 
       <div className="head"><h2>{f.name}</h2>{f.title && <p className="title">{f.title}</p>}</div>
       <div className="passive"><h3>{f.passive.name}</h3><p>{f.passive.text}</p></div>
       <Moves f={f} key={f.id} />
-      <div className="act"><button className="btn main pick" onClick={() => step(next.fighter(m, f.id))}>{m.step === 'p2' && m.mode === 'bot' ? 'Fight against' : 'Select'} {f.name}</button><button className="btn" aria-label="Previous fighter" onClick={() => beside(-1)}>‹</button><button className="btn" aria-label="Next fighter" onClick={() => beside(1)}>›</button></div>
+      <div className="act"><button className="btn main pick" disabled={!canFight(f.id)} onClick={() => step(next.fighter(m, f.id))}>{!canFight(f.id) ? 'Not ready to fight yet' : `${m.step === 'p2' && m.mode === 'bot' ? 'Fight against' : 'Select'} ${f.name}`}</button><button className="btn" aria-label="Previous fighter" onClick={() => beside(-1)}>‹</button><button className="btn" aria-label="Next fighter" onClick={() => beside(1)}>›</button></div>
     </section>}
     {/* the fighters themselves are the buttons; these stand in for them on the keyboard and in screen readers */}
     {picking && <nav className="ring" aria-label="Fighters" onKeyDown={arrows}>{RING.map(id => { const c = fighter(id); return <button key={id} ref={b => { dots.current[id] = b; }} aria-pressed={seen === id} aria-label={c.name + (m.p1 === id && m.step === 'p2' ? `, picked by ${m.mode === 'pvp' ? 'player 1' : 'you'}` : '')} onFocus={x => { if (x.currentTarget.matches(':focus-visible')) setOver(id); }} onBlur={() => setOver(null)} onClick={() => open(id)} />; })}</nav>}
@@ -99,7 +100,7 @@ export function Select({ e, alley, town, arenas, onLeave }: { e: Engine; alley: 
       {m.step === 'arena' ? <><h2 key={place}>{ARENAS.find(a => a.id === place)!.name}</h2>
         <nav className="places" aria-label="Arenas" onKeyDown={x => { const d = x.key === 'ArrowRight' ? 1 : x.key === 'ArrowLeft' ? -1 : 0; if (d) { x.preventDefault(); turn(d); const i = ARENAS.findIndex(a => a.id === place); x.currentTarget.querySelectorAll('button')[(i + d + 3) % 3].focus(); } }}>{ARENAS.map(a => <button key={a.id} aria-pressed={a.id === place} onClick={() => visit(a.id)}>{a.name}</button>)}</nav>
         <button className="btn main" onClick={() => step(next.arena(m, place))}>Fight here</button></>
-        : <div className="done"><h2>The fight comes next</h2><p>Battle is the next part to be built.</p><div><button className="btn" onClick={() => { go(START); setSeen(null); onLeave(); }}>Main page</button><button className="btn main" onClick={() => step({ ...START, step: 'p1', mode: m.mode, level: m.level })}>Pick again</button></div></div>}
+        : <p className="center" role="status">Loading the fight</p>}
     </footer>}
   </div>;
 }

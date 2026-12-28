@@ -17,7 +17,7 @@ export class Post {
   private pPaint: THREE.ShaderMaterial; private pCopy: THREE.ShaderMaterial; private pBlur: THREE.ShaderMaterial; private pOut: THREE.ShaderMaterial;
   /** stroke size, 0 turns the paint filter off */
   brush = .3; private h = 4;
-  readonly u: Record<'px' | 'foc' | 'ldir' | 'near' | 'far' | 'flash' | 'zoom' | 'lines' | 'radial' | 'imp' | 'tm' | 'fade' | 'tint' | 'bloom' | 'inkFar' | 'burst' | 'bc' | 'old' | 'wipe' | 'plain', THREE.IUniform>; private keep = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
+  readonly u: Record<'px' | 'foc' | 'ldir' | 'near' | 'far' | 'flash' | 'zoom' | 'lines' | 'radial' | 'imp' | 'impRed' | 'tm' | 'fade' | 'tint' | 'bloom' | 'inkFar' | 'burst' | 'bc' | 'old' | 'wipe' | 'plain', THREE.IUniform>; private keep = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
 
   constructor(private gl: THREE.WebGLRenderer, samples: number) {
     this.a = target({ samples }); this.a.depthTexture = new THREE.DepthTexture(4, 4); this.a.depthTexture.type = THREE.UnsignedIntType;
@@ -43,9 +43,9 @@ void main(){
       { t: { value: null }, d: { value: new THREE.Vector2() }, cut: { value: 0 } });
     this.u = {
       px: { value: new THREE.Vector2() }, foc: { value: new THREE.Vector2(.5, .5) }, ldir: { value: new THREE.Vector2(1, 0) }, near: { value: .1 }, far: { value: 200 },
-      flash: { value: 0 }, zoom: { value: 0 }, lines: { value: 0 }, radial: { value: 0 }, imp: { value: 0 }, tm: { value: 0 }, fade: { value: 0 }, tint: { value: new THREE.Vector3(1, 1, 1) }, bloom: { value: 1 }, inkFar: { value: 60 }, burst: { value: -1 }, bc: { value: new THREE.Vector2(.5, .5) }, old: { value: this.keep.texture }, wipe: { value: 1 }, plain: { value: 0 },
+      flash: { value: 0 }, zoom: { value: 0 }, lines: { value: 0 }, radial: { value: 0 }, imp: { value: 0 }, impRed: { value: 0 }, tm: { value: 0 }, fade: { value: 0 }, tint: { value: new THREE.Vector3(1, 1, 1) }, bloom: { value: 1 }, inkFar: { value: 60 }, burst: { value: -1 }, bc: { value: new THREE.Vector2(.5, .5) }, old: { value: this.keep.texture }, wipe: { value: 1 }, plain: { value: 0 },
     };
-    this.pOut = pass(`uniform sampler2D t,g1,g2,dp,br,old;uniform float wipe,plain;uniform vec2 px,foc,ldir;uniform vec3 tint;uniform float near,far,flash,zoom,lines,radial,imp,tm,fade,bloom,inkFar,burst;uniform vec2 bc;
+    this.pOut = pass(`uniform sampler2D t,g1,g2,dp,br,old;uniform float wipe,plain;uniform vec2 px,foc,ldir;uniform vec3 tint;uniform float near,far,flash,zoom,lines,radial,imp,impRed,tm,fade,bloom,inkFar,burst;uniform vec2 bc;
 float ce=1.,cr=0.,ch=0.;vec2 U;
 // cracked glass: straight-edged pieces, small near the hit and large at the rim. ce = distance to the crack, cr = piece's distance from the hit, ch = its random number
 vec2 gp(int i){float k=float(i),j=floor(k/12.),h=fract(k*.7549+.13),a=(k-j*12.+.8*h+j*.37)*.523599;return vec2(cos(a),sin(a))*.045*pow(2.7,j)*(.7+.75*fract(k*.5698));}
@@ -80,7 +80,7 @@ void main(){
   c=mix(vec3(y),c,.98);c*=mix(vec3(.88,1.03,1.),vec3(1.12,.965,.9),smoothstep(.02,.42,y));c+=vec3(-.002,.006,.006)*(1.-smoothstep(0.,.2,y));
   c*=.97+.06*s.r;
   vec2 v=vUv-.5;c*=1.-dot(v,v)*.85;
-  if(imp>.01){float k=smoothstep(.2,.25,y+(s.r-.5)*.12);c=mix(c,mix(vec3(.02,.015,.05),vec3(1.,.93,.8),k),imp);}
+  if(imp>.01){float k=smoothstep(.2,.25,y+(s.r-.5)*.12);c=mix(c,mix(vec3(.02,.015,.05),mix(vec3(1.,.93,.8),vec3(.9,.06,.03),impRed),k),imp);}
   // black and white glass on top; every piece shrinks away in its turn, nearest the hit first
   if(burst>=0.){
     float T=burst,g=dot(c,vec3(.3,.59,.11)),go=T-(.3+.3*cr+.12*ch),piece=step(max(0.,go)*max(0.,go)*1.6+.0001,ce)*step(go,.45);
@@ -115,7 +115,7 @@ void main(){
   /** points the renderer at the picture buffer */
   aim() { this.gl.setRenderTarget(this.a); }
   /** clears every screen effect, for when one screen hands over to the next */
-  reset(near: number, far: number, ink: number, cam: THREE.PerspectiveCamera) { const u = this.u; for (const k of ['flash', 'zoom', 'lines', 'radial', 'imp', 'fade'] as const) u[k].value = 0; u.burst.value = -1; u.bloom.value = 1; u.inkFar.value = ink; cam.near = near; cam.far = far; cam.updateProjectionMatrix(); }
+  reset(near: number, far: number, ink: number, cam: THREE.PerspectiveCamera) { const u = this.u; for (const k of ['flash', 'zoom', 'lines', 'radial', 'imp', 'impRed', 'fade'] as const) u[k].value = 0; u.burst.value = -1; u.bloom.value = 1; u.inkFar.value = ink; cam.near = near; cam.far = far; cam.updateProjectionMatrix(); }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
     this.u.near.value = cam.near; this.u.far.value = cam.far;
     this.gl.setRenderTarget(this.a); this.gl.render(scene, cam);

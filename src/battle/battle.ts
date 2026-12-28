@@ -1,0 +1,176 @@
+import * as THREE from 'three';
+import { createStore } from 'zustand';
+import type { Engine, Stage } from '@/engine/engine';
+import type { Arena } from '@/engine/scenes/arenas';
+import { sound } from '@/engine/sound';
+import { mirrored, type Match } from '@/state/match';
+import { bot } from './rules/bot';
+import { advOf, fresh, isAttack, kit, legal, move, norm, resolve, why } from './rules/rules';
+import type { Cat, Choice, State, Style, Turn } from './rules/types';
+import { Fighter } from './show/fighter';
+import { Fx } from './show/fx';
+import { Marks } from './show/marks';
+import { showKit, type Show, type Shot } from './show/show';
+
+const clamp = THREE.MathUtils.clamp, V = THREE.Vector3;
+/** intro: spotlights. cover: hand over the device. plan: picking. act: the clash. over: result. replay: the whole match again */
+export type Phase = 'intro' | 'cover' | 'plan' | 'act' | 'over' | 'replay';
+export type Draft = Omit<Choice, 'id'> & { id: string | null };
+/** What the screen may show. A choice that is locked in never gets here: it stays inside Battle until both are in. */
+export interface View {
+  phase: Phase; /** the state everyone may see */ S: State; hp: [number, number]; /** who is picking */ seat: number; /** the seat's own move and its guess, by fighter */ draft: [Draft, Draft]; /** what Rumor told this seat */ rumor: Cat | null; caption: string; /** intro: who the light is on; 2 is both */ spot: -1 | 0 | 1 | 2; replay: number; turns: number;
+}
+const none = (): Draft => ({ id: null });
+type Past = Turn & { from: State };
+
+/** One match in one arena: the turn order, the secrets, the camera and the fighters. The screen reads `view` and calls the methods. */
+export class Battle implements Stage {
+  readonly scene: THREE.Scene; readonly view; readonly names: [string, string]; readonly colors: [string, string]; readonly pvp: boolean;
+  /** where hit numbers and shouted move names are written; set by the screen */ marks: Marks | null = null;
+  #locked: [Choice | null, Choice | null] = [null, null]; #foe: Choice | null = null;
+  private past: Past[] = []; private show: Show; private gshow: Show; private own: { dispose(): void }[] = []; private traps: (THREE.Group | null)[] = [null, null]; private seed = Date.now() % 99991 + 1; private clock = 0; private loop = 0; private t = 0; private lit = 0; private swing = .2; private ri = 0; private gone = false;
+  private goal = { a: 0, y: 1.6, r: 7, t: new V(0, 1.1, 0) }; private cur = { a: 0, y: 1.6, r: 7, t: new V(0, 1.1, 0) }; private camK = 4.5; private orbit = { a: 0, y: 0, k: 1 }; private lift = 0; private beam: THREE.Mesh[] = []; private floor: ReturnType<typeof markers>; private jolt = 0;
+
+  static async load(e: Engine, arena: Arena, m: Match) {
+    const twin = mirrored(m), ids = [m.p1!, m.p2!], all = await Promise.all([...ids.map((id, i) => Fighter.load(id, { twin: twin && i === 1 })), ...ids.map((id, i) => Fighter.load(id, { twin: twin && i === 1, ghost: true }))]);
+    const b = new Battle(e, arena, m, all.slice(0, 2), all.slice(2)); try { await b.warm(); } catch (x) { b.dispose(); throw x; } return b;
+  }
+  private constructor(private e: Engine, private arena: Arena, readonly match: Match, private F: Fighter[], private G: Fighter[]) {
+    this.scene = arena.scene; this.pvp = match.mode === 'pvp'; const K = F.map(f => kit(f.who)); this.names = K.map((k, i) => k.name + (K[0] === K[1] ? ` ${i + 1}` : '')) as [string, string]; this.colors = [K[0].color, mirrored(match) ? '#6fc4ff' : K[1].color];
+    this.fx = new Fx(e, this.scene); const Kit = showKit(e, this.fx);
+    this.show = new Kit(F, false, { hit: (a, b, d, n, p, pw) => this.onHit(a, b, d, n, p, pw), shout: (i, s, t) => this.marks?.shout(s, this.colors[i], t), note: (i, s) => this.marks?.float(s, F[i].x, F[i].y + 2.15, { big: true, color: this.colors[i] }), clash: () => this.marks?.combo(this.show.combo, 'clashes', 0), trap: (o, x, s) => this.setTrap(o, x, s), jolt: k => { this.jolt = Math.max(this.jolt, k); }, done: () => this.onDone() });
+    this.gshow = new Kit(G, true); for (const f of [...F, ...G]) this.scene.add(f.root); G.forEach(f => f.show(false));
+    this.beam = [0, 1].map(() => { const m = beam(); this.own.push(m.geometry, m.material as THREE.Material); m.visible = false; this.scene.add(m); return m; }); this.floor = markers(); this.floor.all.forEach(m => { this.scene.add(m); this.own.push(m.geometry, m.material as THREE.Material); });
+    this.view = createStore<View>()(() => this.blank()); this.begin(false);
+  }
+  private fx: Fx;
+  private blank(): View { return { phase: 'intro', S: fresh(this.F[0].who, this.F[1].who, this.seed), hp: [100, 100], seat: 0, draft: [none(), none()], rumor: null, caption: '', spot: -1, replay: 0, turns: 0 }; }
+  /** builds the shaders before the first frame */
+  private async warm() { const g = this.scene; await this.e.gl.compileAsync(g, this.e.cam); }
+  get v() { return this.view.getState(); }
+  private set(p: Partial<View>) { this.view.setState(p); }
+
+  /* ---------- a match ---------- */
+  private begin(live = true) {
+    this.seed = this.seed * 16807 % 2147483647; this.past = []; this.#locked = [null, null]; this.#foe = null; this.fx.clear(); this.marks?.clear(); this.view.setState(this.blank(), true); const S = this.v.S; [0, 1].forEach(i => this.setTrap(i, null));
+    this.F.forEach((f, i) => { f.place(S.f[i].x, 0); f.face = i ? -1 : 1; f.turnA = i ? Math.PI : 0; f.show(true); f.white = 0; f.snap('idle'); f.idle = 1; f.model.dull([]); }); this.G.forEach(f => f.show(false)); this.floor.hide(); this.show.done = true;
+    this.t = 0; this.lit = 0; this.fx.dark = live ? 0 : 1; if (live) this.toPick(); else this.F.forEach(f => { f.model.shade.value = 0; });
+  }
+  rematch() { this.begin(); }
+  skipIntro() { if (this.v.phase === 'intro') this.endIntro(); }
+  private endIntro() { this.fx.dark = 0; this.F.forEach(f => { f.model.shade.value = 1; f.free(); f.set('idle', 16); f.idle = 1; }); this.beam.forEach(b => { b.visible = false; }); this.marks?.clear(); this.set({ spot: -1 }); this.toPick(); }
+  private toPick() {
+    const S = this.v.S; this.#locked = [null, null]; this.#foe = null;
+    if (!this.pvp) { if (S.f[0].know) this.#foe = bot(S, 1, this.match.level, Math.random); this.plan(0); }
+    else this.cover(S.f[0].know && !S.f[1].know ? 1 : 0);   // whoever has read the other's mind picks second
+  }
+  private cover(seat: number) { this.floor.hide(); this.G.forEach(f => f.show(false)); this.set({ phase: 'cover', seat, draft: [none(), none()], rumor: null }); this.aimAt(seat, true); }
+  /** the player on the cover screen has the device */
+  ready() { if (this.v.phase === 'cover') this.plan(this.v.seat); }
+  private plan(seat: number) {
+    const S = this.v.S, foe = 1 - seat, hidden = this.#locked[foe] ?? this.#foe, rumor = S.f[seat].know && hidden ? move(S, foe, hidden.id).cat : null, L = legal(S, foe).filter(q => q.id !== 'hold'), P = rumor ? L.filter(q => q.cat === rumor) : L;
+    // the starting guess only uses what everyone has seen: the move they used last turn
+    const last = this.past.at(-1)?.ch[foe].id, guess = P.find(q => q.id === last) ?? P.find(q => q.id === 'mid') ?? P.find(q => q.id === 'guard') ?? P[0] ?? L[0], draft: [Draft, Draft] = [none(), none()]; draft[foe] = { id: guess.id };
+    this.orbit = { a: 0, y: 0, k: 1 }; this.set({ phase: 'plan', seat, draft, rumor }); this.aimAt(seat, false); this.F.forEach((f, i) => f.model.dull(Object.entries(f.look.parts).filter(([id]) => S.f[i].locks[id]).map(([, p]) => p))); this.preview();
+  }
+  /** a side's draft with everything filled in; no move yet counts as waiting */
+  full(i: number) { const d = this.v.draft[i]; return norm(this.v.S, i, { ...d, id: d.id ?? 'wait' }); }
+  choose(i: number, id: string) {
+    const { S, draft, phase } = this.v; if (phase !== 'plan' || why(S, i, id, draft[i])) return false; const o = draft[i];
+    this.patch(i, id === 'ic' ? { ic: !o.ic } : o.id === id ? {} : { id, flip: false, aim: undefined, dist: undefined }); return true;
+  }
+  patch(i: number, p: Partial<Draft>) { if (this.v.phase !== 'plan') return; const draft = [...this.v.draft] as [Draft, Draft]; draft[i] = { ...draft[i], ...p }; const id = draft[i].id; if (id && why(this.v.S, i, id, draft[i])) draft[i].id = null; this.set({ draft }); this.preview(); }
+  lock() {
+    const { phase, seat, draft, S } = this.v; if (phase !== 'plan' || !draft[seat].id) return; const foe = 1 - seat; this.#locked[seat] = this.full(seat); this.set({ draft: [none(), none()], rumor: null }); this.floor.hide(); this.G.forEach(f => f.show(false)); this.gshow.forget(); sound.press();
+    if (this.pvp && !this.#locked[foe]) return this.cover(foe);
+    if (!this.pvp) this.#locked[foe] = this.#foe ?? bot(S, foe, this.match.level, Math.random, S.f[foe].know ? move(S, seat, this.#locked[seat]!.id).cat : null);
+    const T = resolve(S, this.#locked as Choice[]); this.#locked = [null, null]; this.#foe = null; this.past.push({ ...T, from: S }); this.perform(this.past[this.past.length - 1], 'act');
+  }
+  private perform(T: Past, phase: 'act' | 'replay') {
+    this.F.forEach(f => f.model.dull([])); const hp = T.from.f.map((f, i) => f.hp - (T.mv[i].cost ?? 0)) as [number, number]; this.syncTraps(T.from); this.set({ phase, S: T.from, hp, caption: '', turns: this.past.length, replay: this.ri });
+    const n = this.ri; this.swing = phase === 'replay' ? [-.55, .42, .12, -.3, .7][n % 5] : (Math.random() < .5 ? -1 : 1) * (.12 + Math.random() * .22); this.show.rate = phase === 'replay' ? 1.1 : 1; this.show.play(T);
+  }
+  private onHit(a: number, b: number, d: number, n: number, p: THREE.Vector3, pw: number) { if (d > 0) { const hp = [...this.v.hp] as [number, number]; hp[b] = Math.max(0, hp[b] - d); this.set({ hp }); this.marks?.float(String(d), p.x, p.y + .45, { big: pw > .7, color: pw > .7 ? '#ffcf5a' : undefined }); } if (pw > .55) this.marks?.word(p.x + (Math.random() - .5) * 1.6, p.y + .9, this.colors[a]); if (n > 1) this.marks?.combo(n, 'hits', a); }
+  private onDone() {
+    const T = this.show.R as Past, S = T.S; this.set({ S, hp: S.f.map(f => f.hp) as [number, number], caption: T.text }); if (!S.over) this.syncTraps(S);
+    if (this.v.phase === 'replay') { this.ri++; if (this.ri < this.past.length) this.perform(this.past[this.ri], 'replay'); else this.set({ phase: 'over' }); }
+    else if (S.over) this.set({ phase: 'over' }); else this.toPick();
+  }
+  replay() { if (this.v.phase !== 'over') return; this.ri = 0; this.fx.clear(); this.marks?.clear(); this.perform(this.past[0], 'replay'); }
+  skipReplay() { if (this.v.phase !== 'replay') return; const T = this.past[this.past.length - 1]; this.show.done = true; this.fx.clear(); this.marks?.clear(); this.syncTraps(T.S); this.F.forEach((f, i) => { f.show(true); f.place(T.end[i].x, 0); f.white = 0; f.free(); const dead = T.S.f[i].hp <= 0; f.idle = 0; f.snap(dead ? 'down' : 'win'); if (!dead) f.own(f.look.win, { lead: .45, hold: true }); }); this.set({ phase: 'over', S: T.S, hp: T.S.f.map(f => f.hp) as [number, number], caption: T.text }); }
+
+  /* ---------- the picture ---------- */
+  private setTrap(own: number, x: number | null, style?: Style) { const o = this.traps[own]; if (o) { this.scene.remove(o); this.traps[own] = null; } if (x !== null) { const m = this.fx.trapMesh(style); m.position.x = x; this.scene.add(m); this.traps[own] = m; } }
+  private syncTraps(S: State) { [0, 1].forEach(i => { const t = S.traps.find(q => q.own === i); this.setTrap(i, t ? t.x : null, t?.style); }); }
+  private preview() {
+    const { S, seat, draft } = this.v, s = this.e.settings; this.fx.after_ = s.afterimages; if (this.v.phase !== 'plan') return; const mine = draft[seat].id, q = mine ? move(S, seat, mine) : null;
+    if (!q) { this.floor.hide(); this.G.forEach(f => f.show(false)); this.gshow.done = true; return; }
+    const T = resolve(S, [this.full(0), this.full(1)]), c = this.full(seat), d = (Math.sign(S.f[1 - seat].x - S.f[seat].x) || 1) * (c.flip ? -1 : 1), aim = q.kind === 'proj' ? Math.sign(c.aim.x) || d : d;
+    this.floor.show(T.moved[seat].x, isAttack(q) ? Math.min(9.2, q.range) * aim : 0, q.kind === 'trap' ? S.f[seat].x + d * c.dist : null, s.ghosts ? T.end.map(p => p.x) : [T.moved[seat].x, null], [this.F[0].tones[0], this.F[1].tones[0]], seat);
+    if (s.ghosts) { this.gshow.play(T); this.loop = 0; this.G.forEach(f => { f.show(true); f.snap('idle'); }); } else { this.G.forEach(f => f.show(false)); this.gshow.done = true; }
+  }
+  /** the deck's switches changed */
+  refresh() { this.preview(); }
+  /** dragging the view while picking */
+  turn(dx: number, dy: number) { if (this.v.phase !== 'plan') return; this.orbit.a = clamp(this.orbit.a - dx * .005, -1.2, 1.2); this.orbit.y = clamp(this.orbit.y + dy * .009, -1.6, 2.6); this.aimAt(this.v.seat, false); }
+  zoom(k: number) { if (this.v.phase !== 'plan') return; this.orbit.k = clamp(this.orbit.k * k, .6, 1.35); this.aimAt(this.v.seat, false); }
+  /** behind and above the shoulder of whoever is picking; neutral on the cover screen */
+  private aimAt(seat: number, neutral: boolean) {
+    const [p, q] = this.v.S.f, m = (p.x + q.x) / 2, g = Math.abs(p.x - q.x), h = (p.y + q.y) / 2, o = this.orbit, behind = (Math.sign(q.x - p.x) || 1) * (seat ? 1 : -1); this.camK = 4.5;
+    if (neutral) this.goTo(0, 1.7, 8, m, 1, 0); else this.goTo(behind * .92 + o.a, 2.35 + h * .5 + o.y, clamp(4.6 + g * .55, 5.4, 7.8) * o.k, m + behind * -.15, .95 + h * .6, 0);
+  }
+  private goTo(a: number, y: number, r: number, x: number, ty: number, z: number) { const g = this.goal, tall = this.e.cam.aspect < 1 ? 1.35 : 1; g.a = a; g.y = y; g.r = r * tall; g.t.set(x, ty, z); }
+  private look(dt: number) {
+    const { cur: c, goal: g, e, fx } = this, still = fx.still, k = dt > 0 ? 1 - Math.exp(-dt * (still ? 60 : this.camK)) : 1, cam = e.cam, sh = fx.shake * (still ? 0 : 1), rt = this.t, phase = this.v.phase, tall = cam.aspect < 1;
+    c.a += (g.a - c.a) * k; c.y += (g.y - c.y) * k; c.r += (g.r - c.r) * k; c.t.lerp(g.t, k); const a = c.a + (still || phase === 'plan' ? 0 : Math.sin(rt * .22) * .04);
+    cam.position.set(c.t.x + Math.sin(a) * c.r + sh * Math.sin(rt * 71), Math.max(.35, c.y + sh * Math.sin(rt * 83)), c.t.z + Math.cos(a) * c.r); cam.up.set(0, 1, 0); cam.lookAt(c.t); cam.rotateZ((fx.roll + sh * .25 * Math.sin(rt * 57)) * (still ? 0 : 1)); cam.fov = (tall ? 54 : 42) + (still ? 0 : fx.fov);
+    // the deck covers the bottom of the window, so the picture moves up out of its way
+    const want = phase === 'plan' ? tall ? .27 : .17 : 0; this.lift += (want - this.lift) * (1 - Math.exp(-dt * 7)); const w = innerWidth, h = innerHeight; if (this.lift > .002) cam.setViewOffset(w, h, 0, h * this.lift, w, h); else if (cam.view?.enabled) cam.clearViewOffset(); cam.updateProjectionMatrix();
+  }
+  /** each fighter in their own light, then both, then HUSS! */
+  private intro(dt: number) {
+    const t = this.t, still = this.fx.still, L = 1.75, a = .55, spot = t < a ? -1 : t < a + L ? 0 : t < a + L * 2 ? 1 : 2;
+    if (spot !== this.v.spot) {
+      this.set({ spot }); if (spot >= 0) sound.spot();
+      if (spot === 0 || spot === 1) { const f = this.F[spot], [clip, hold] = f.look.intro; f.idle = 0; f.set('idle', 10); f.own(clip, { lead: .75, hit: hold, follow: L }); this.marks?.clear(); }
+      if (spot === 2) { this.F.forEach(f => { f.idle = 1; f.set('idle', 10); f.free(); }); }
+    }
+    this.F.forEach((f, i) => { const on = spot === 2 || spot === i; f.model.shade.value += ((on ? 1 : .0) - f.model.shade.value) * (1 - Math.exp(-dt * (on ? 26 : 9))); const b = this.beam[i], u = (b.material as THREE.ShaderMaterial).uniforms; u.k.value = f.model.shade.value; b.visible = u.k.value > .02; b.position.x = f.x; });
+    if (spot === 0 || spot === 1) { const f = this.F[spot], s = spot ? 1 : -1; this.camK = still ? 60 : 5; const g = s * -.8 + (still ? 0 : (t - a - spot * L) * .12 * s), off = this.e.cam.aspect < 1 ? 0 : -s * 1.05; this.goTo(g, 1.2, 3.7, f.x + Math.cos(g) * off, 1.08, -Math.sin(g) * off); } else this.goTo(0, 1.35, 6.4, 0, 1.15, 0);
+    const on = a + L * 2; if (t > on + .55 && !this.lit) { this.lit = 1; this.fx.dark = 0; sound.boom(); sound.parry(); this.marks?.shout('HUSS!', '#ff3b30', .95); if (!still) { this.show.punch(.16, .1, 0, 1.2); this.show.impT = .09; this.show.lineV = .9; this.show.lineT = .4; this.e.post.u.radial.value = 1; } }
+    if (t > on + .55 + 1.05) this.endIntro();
+  }
+  update(dt: number, _t: number) {
+    if (this.gone) return; const { fx, show, F } = this, phase = this.v.phase, pre = this.t; this.t += Math.min(dt, .05); let d = dt, pace = 1;
+    if (!show.done) {
+      d = show.tick(dt); pace = clamp(d / Math.max(dt, 1e-4), .02, 1); const v = show.view; v.t = (v.t ?? 0) - dt; const [a, b] = F, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, gap = Math.abs(a.x - b.x), hi = Math.max(a.y, b.y), on = v.t > 0, q: Shot = on ? v : {}, close = phase === 'replay' ? .86 : 1;
+      if (!show.done || this.v.phase === 'over') { this.camK = on ? 12 : 9; this.goTo(q.a ?? this.swing + (phase === 'replay' ? Math.sin(this.t * .5) * .3 : 0), q.y ?? (phase === 'replay' ? .75 + this.ri % 3 * .5 : 1.3) + my * .6, q.r ?? clamp(3.5 + gap * .6 + Math.abs(a.y - b.y) * .5 + hi * .6, 4.2, 8.2) * close, q.x ?? mx, q.ty ?? 1.12 + my * .82, 0); }   // the last frame of a turn has already sent the camera to the next pick
+      fx.roll += ((on ? (q.a || 0) * .09 : 0) - fx.roll) * (1 - Math.exp(-dt * 6));
+    } else {
+      const slow = phase === 'plan'; pace = slow ? .06 : 1; d = dt * (slow ? .2 : 1); F.forEach(f => f.update(slow && f.idle ? dt * .35 : dt)); fx.roll *= Math.exp(-dt * 6); if (phase === 'intro') { if (!pre) this.lit = 0; this.intro(dt); }
+      const s = this.e.settings; if (slow && s.ghosts && this.v.draft[this.v.seat].id) { if (this.gshow.done) { this.loop += dt; if (this.loop > .55 && !s.freeze) { this.gshow.play(this.gshow.R); this.loop = 0; this.G.forEach(f => f.snap('idle')); } } else this.gshow.tick(dt * (s.slow ? .25 : 1)); }
+    }
+    this.clock += dt * pace; fx.tick(show, dt, d); this.e.post.u.inkFar.value = 60 - 51 * fx.dark; for (const t of this.traps) if (t?.userData.spin) t.rotation.y += dt * 2.4;
+    this.look(dt); this.floor.tick(this.t); this.marks?.tick(dt, this.e.cam, F, phase === 'plan'); this.jolt = 0; this.arena.update(this.e, this.clock);
+  }
+  /** development only: makes the bot's next move this one */
+  foeTest(c: Choice) { if (process.env.NODE_ENV === 'development' && !this.pvp) this.#foe = c; }
+  /** frames ahead, seen from side i */
+  lead(i: number) { return advOf(this.v.S, i); }
+  dispose() { if (this.gone) return; this.gone = true; this.show.done = this.gshow.done = true; this.#locked = [null, null]; this.#foe = null; [0, 1].forEach(i => this.setTrap(i, null)); this.fx.dispose(); this.F.concat(this.G).forEach(f => f.dispose()); this.beam.forEach(b => b.removeFromParent()); this.floor.all.forEach(m => m.removeFromParent()); this.own.forEach(o => o.dispose()); this.marks?.clear(); this.e.post.u.inkFar.value = 60; this.e.cam.clearViewOffset(); this.e.cam.up.set(0, 1, 0); }
+}
+
+/** a stage light from above, with the pool it makes on the floor */
+function beam() {
+  const g = new THREE.CylinderGeometry(.35, 1.25, 7, 40, 1, true); g.translate(0, 3.5, 0); const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { k: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 n,v;varying float h;void main(){h=uv.y;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}', fragmentShader: 'uniform float k;varying vec3 n,v;varying float h;void main(){float e=pow(abs(dot(normalize(n),normalize(v))),1.6);gl_FragColor=vec4(vec3(1.,.86,.62)*e*(.05+.17*h)*k,1.);}' })); m.renderOrder = 8; m.frustumCulled = false;
+  const pg = new THREE.CircleGeometry(1.35, 48).rotateX(-Math.PI / 2), pool = new THREE.Mesh(pg, new THREE.ShaderMaterial({ uniforms: (m.material as THREE.ShaderMaterial).uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 q;void main(){q=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;varying vec2 q;void main(){float r=length(q)*2.;gl_FragColor=vec4(vec3(.62,.5,.34)*(1.-smoothstep(.72,1.,r))*(1.-.45*r)*k,1.);}' })); pool.position.y = .02; pool.renderOrder = 7; m.add(pool); const kill = m.material.dispose.bind(m.material); m.material.dispose = () => { kill(); pg.dispose(); (pool.material as THREE.Material).dispose(); }; return m as THREE.Mesh;
+}
+/** what a move covers, drawn on the floor: its reach, where a trap would go, and where both fighters would end up */
+function markers() {
+  const flat = (w: number, h: number) => new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2), mat = (f: string, u = {}) => new THREE.ShaderMaterial({ uniforms: { col: { value: new THREE.Color() }, t: { value: 0 }, ...u }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform vec3 col;uniform float t,len;varying vec2 q;void main(){${f}}` });
+  const reach = new THREE.Mesh(flat(1, .8), mat('float x=q.x*len,a=step(.88,abs(q.y-.5)*2.)*.7+step(len-.09,x);float c=step(.5,fract((x-abs(q.y-.5)*.5)*1.7-t*1.2))*.22;gl_FragColor=vec4(col,clamp(a*.9+c,0.,1.)*(.35+.65*q.x));', { len: { value: 1 } }));
+  const ring = () => new THREE.Mesh(flat(1.25, 1.25), mat('float r=length(q-.5)*2.,a=smoothstep(.76,.8,r)*(1.-smoothstep(.94,.98,r));float n=atan(q.y-.5,q.x-.5);gl_FragColor=vec4(col,a*step(.22,fract(n*1.2732+t*.15+len*0.))*.95);', { len: { value: 1 } })), ends = [ring(), ring()], dot = ring(); dot.scale.setScalar(.7); const all = [reach, ...ends, dot]; all.forEach(m => { m.position.y = .03; m.renderOrder = 5; m.visible = false; }); const col = (m: THREE.Mesh, c: THREE.Color, k: number) => { (m.material as THREE.ShaderMaterial).uniforms.col.value.copy(c).multiplyScalar(k); };
+  return { all, hide() { all.forEach(m => { m.visible = false; }); }, tick(t: number) { for (const m of all) m.material.uniforms.t.value = t; },
+    /** len is signed: which way the move goes */
+    show(x: number, len: number, trap: number | null, end: (number | null)[], c: THREE.Color[], seat: number) { reach.visible = !!len; if (len) { reach.scale.set(Math.abs(len), 1, 1); reach.rotation.y = len < 0 ? Math.PI : 0; reach.position.x = x + len / 2; reach.material.uniforms.len.value = Math.abs(len); col(reach, c[seat], .7); } dot.visible = trap !== null; if (trap !== null) { dot.position.x = trap; col(dot, c[seat], .9); } ends.forEach((m, i) => { const p = end[i]; m.visible = p !== null && p !== undefined; if (m.visible) m.position.x = p!; col(m, c[i], i === seat ? .85 : .5); }); } };
+}
