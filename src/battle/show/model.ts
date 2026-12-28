@@ -62,6 +62,8 @@ export class FighterModel {
     const a = this.mixer.clipAction(c); if (a !== this.now) { this.now?.fadeOut(fade); if (fade) a.reset().fadeIn(fade); else { this.mixer.stopAllAction(); a.reset(); } } else a.reset();
     a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true; a.timeScale = rate; a.time = at; a.play(); this.now = a; return c.duration;
   }
+  /** freezes the clip where it is */
+  halt() { if (this.now) this.now.timeScale = 0; }
   /** back to the pose the model was built in */
   restPose() { this.bind.forEach(([q, p], b) => { b.quaternion.copy(q); b.position.copy(p); }); }
   /** The rig has extra joints that ride halfway between a limb's two bones and keep its volume. Clips carry them baked; a pose made in code needs them worked out. */

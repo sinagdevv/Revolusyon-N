@@ -9,7 +9,7 @@ import type { PoseName } from './poses';
 
 /** where the camera should go for a moment: angle round the fight, height, distance, what to look at, seconds */
 export interface Shot { a?: number; y?: number; r?: number; x?: number; ty?: number; t?: number }
-export interface Calls { hit?(a: number, b: number, dmg: number, combo: number, p: THREE.Vector3, power: number): void; shout?(i: number, text: string, t: number): void; note?(i: number, text: string): void; clash?(p: THREE.Vector3, last: boolean): void; trap?(own: number, x: number | null, style?: Style): void; /** the place reacts: 1 a heavy hit, 2 a super */ jolt?(k: number): void; done?(): void }
+export interface Calls { /** the fight is decided and the winner takes the picture */ crown?(i: number): void; ko?(): void; hit?(a: number, b: number, dmg: number, combo: number, p: THREE.Vector3, power: number): void; shout?(i: number, text: string, t: number): void; note?(i: number, text: string): void; clash?(p: THREE.Vector3, last: boolean): void; trap?(own: number, x: number | null, style?: Style): void; /** the place reacts: 1 a heavy hit, 2 a super */ jolt?(k: number): void; done?(): void }
 const E = { lin: (p: number) => p,out: (p: number) => 1-Math.pow(1-p,4),in: (p: number) => p*p*p,io: (p: number) => p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,hang: (p: number) => 1-Math.pow(1-p,2)};
 type Spot = { x?: number; y?: number; z?: number }; type Ease = keyof typeof E; type Acts = Record<string, (b: Beat, R: Turn) => void>;
 interface Tween { f: Fighter; a: Record<string, number>; b: Record<string, number>; t: number; d: number; e: (p: number) => number; arc: number; fn?: (p: number) => void }
@@ -97,8 +97,8 @@ class Show{
       if(dead){this.pose(i,'down',18);this.go(i,{x:e.x,y:0,z:0},.4,'in');this.unspin(i);this.fx(.4,()=>{this.dust(e.x,16);sound.boom();fx.shake=Math.max(fx.shake,.06)});return}
       this.go(i,{x:e.x,y:e.y,z:0},.24,'out');this.unspin(i,.02);this.face(i,s,.02);
       this.pose(i,e.y>.05?(re?'curl':'air'):re?'dizzy':m.kind==='block'&&R.beats.some(b=>b.k==='block')?(m.h==='low'?'guardlo':'guard'):'idle',16,.03);this.at(.25,()=>{const f=this.F[i];f.idle=e.y<.05?1:0;f.jit=0;f.white=0})});
-    const over=R.S.over;if(over&&over<3&&!this.ghost){const w=over-1;this.wait(.55);this.at(0,()=>{const W=this.F[w];W.idle=0;W.set('win',12);W.own(W.look.win,{lead:.45,hold:true});this.shot({a:W.face*.62,r:3.7,x:R.end[w].x-(cam.aspect<1?0:.8),y:1.3,ty:cam.aspect<1?.6:1.05,t:1e9})})}
-    this.wait(over?1.5:.36);this.end=this.c;this.q.sort((a,b)=>a[0]-b[0]);return this;
+    const over=R.S.over;if(over&&over<3&&!this.ghost){const w=over-1;this.at(.12,()=>this.cb.ko?.());this.wait(1.15);this.at(0,()=>this.cb.crown?.(w))}else if(over&&!this.ghost)this.at(.12,()=>this.cb.ko?.());
+    this.wait(over===3?1.4:over?.3:.36);this.end=this.c;this.q.sort((a,b)=>a[0]-b[0]);return this;
   }
   // a cancel: the body flashes, a ring snaps shut around it and recovery is gone
   cancel(i: number,text: string,col: THREE.Color){const f=this.F[i];this.fx(0,()=>{f.flash=1;f.mid(vA);fx.put(fx.rings,vA.clone(),{size:1.7,col,life:.32,thick:.5});fx.put(fx.wedges,vA.clone(),{size:1.2,ang:rnd(0,6),col,col2:HOT.white,life:.26});fx.burst(vA.clone(),18,{v:7,col:[col,HOT.white],size:.06,life:.4,g:0});fx.after(f,.4,.8,1);sound.parry();this.hold(.07);this.punch(.05,.03,f.x,f.y+1);this.cb.note?.(i,text)});this.wait(.12);return this}

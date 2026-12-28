@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import type { Battle } from '@/battle/battle';
 import { kit, move } from '@/battle/rules/rules';
+import type { State } from '@/battle/rules/types';
 import { fighter } from '@/battle/rules/cast';
 import { Marks } from '@/battle/show/marks';
 import { useSettings } from '@/state/settings';
@@ -33,7 +34,19 @@ export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => 
     {phase === 'cover' && <div className="cover" style={css({ '--c': b.colors[seat] })} role="dialog" aria-label={`Pass to Player ${seat + 1}`}><h2>Pass to Player {seat + 1}</h2><p>Player {2 - seat}, look away while {b.names[seat]} picks.</p><button ref={main} className="btn main" onClick={() => b.ready()}>I&apos;m Player {seat + 1}</button><button className="back" onClick={onMenu}>Leave the fight</button></div>}
     {plan && <Deck key={`${S.turn}-${seat}`} b={b} caption={caption} onLeave={onMenu} />}
     {phase === 'replay' && <button className="back skip" onClick={() => b.skipReplay()}>Skip replay</button>}
-    {phase === 'over' && <div className="result" style={css({ '--c': won < 0 ? '#f3ead9' : b.colors[won] })} role="dialog" aria-label="Result"><h2>{won < 0 ? 'Double KO' : `${b.names[won]} wins`}</h2><p>{won < 0 ? 'Both of you missed the last jeep home.' : kit(S.f[won].who).win}</p>
-      <div><button ref={main} className="btn main" onClick={() => b.rematch()}>Rematch</button><button className="btn" onClick={() => b.replay()}>Watch replay</button><button className="btn" onClick={onFighters}>Change fighter</button><button className="btn" onClick={onMenu}>Main menu</button></div></div>}
+    {phase === 'over' && <Result b={b} S={S} won={won} who={who} onFighters={onFighters} onMenu={onMenu} />}
   </div>;
+}
+
+/** who won, what they have to say about it, and the match in numbers */
+function Result({ b, S, won, who, onFighters, onMenu }: { b: Battle; S: State; won: number; who: (i: number) => string; onFighters: () => void; onMenu: () => void }) {
+  const [T] = useState(() => b.tally()), first = useRef<HTMLButtonElement>(null), draw = won < 0, name = draw ? 'Double K.O.' : b.names[won];
+  useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
+  const step = (e: React.KeyboardEvent<HTMLElement>) => { const d = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0; if (!d) return; e.preventDefault(); const B = [...e.currentTarget.querySelectorAll('button')], i = B.indexOf(document.activeElement as HTMLButtonElement); B[(i + d + B.length) % B.length].focus(); };
+  const rows: [string, (i: number) => React.ReactNode][] = [['Health left', i => Math.round(S.f[i].hp)], ['Damage dealt', i => T[i].damage], ['Best hit', i => T[i].best ? <>{T[i].best} <b>{T[i].bestDmg}</b></> : 'None']];
+  return <div className="result" data-draw={draw || undefined} data-long={name.length > 9 || undefined} style={css({ '--c': draw ? '#f3ead9' : b.colors[won] })} role="dialog" aria-label={draw ? name : `${name} wins`}>
+    <h2>{!draw && <small>{who(won)}</small>}{name}{!draw && <span>Wins</span>}</h2>
+    <blockquote>{draw ? 'Both of you missed the last jeep home.' : `“${kit(S.f[won].who).win}”`}</blockquote>
+    <table><thead><tr><th scope="col">{S.turn} {S.turn === 1 ? 'turn' : 'turns'}</th>{[0, 1].map(i => <th scope="col" key={i} style={css({ color: b.colors[i] })}>{b.names[i]}</th>)}</tr></thead><tbody>{rows.map(([label, cell]) => <tr key={label}><th scope="row">{label}</th><td>{cell(0)}</td><td>{cell(1)}</td></tr>)}</tbody></table>
+    <nav onKeyDown={step} aria-label="What next"><button ref={first} className="btn main" onClick={() => b.rematch()}>Rematch</button><button className="btn" onClick={() => b.replay()}>Watch replay</button><button className="btn" onClick={onFighters}>Change fighter</button><button className="btn" onClick={onMenu}>Main menu</button></nav></div>;
 }

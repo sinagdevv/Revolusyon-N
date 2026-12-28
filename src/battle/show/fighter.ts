@@ -33,7 +33,7 @@ export class Fighter {
   x = 0; y = 0; z = 0; /** 1 looks right, -1 left */ face = 1; turnA = 0; spin = 0; whirl = 0; k = 16; flash = 0; squash = 0; idle = 0; white = 0; jit = 0; pose: PoseName = 'idle';
   private cur = POSE.idle.slice(); private goal = POSE.idle; private vx = 0; private vy = 0; private lx = 0; private ly = 0; private t = Math.random() * 9;
   private rig: Bone[] = []; private all: THREE.Bone[]; private base: Snap[] = []; private clipAt: Snap[] = []; private D = {} as Record<Limb, THREE.Quaternion>; private skirt: Panel[] = []; private hipH = 1; private feet: [THREE.Bone, number][] = []; private low: [THREE.Bone, number][] = [];
-  private w = 0; private act: { left: number; hold: boolean } | null = null; private resting = false; private readonly turnIn = new Q().setFromAxisAngle(Y, Math.PI / 2); private readonly turnOut = this.turnIn.clone().invert(); private ghosts?: THREE.ShaderMaterial; private tmp = new V(); private e = new THREE.Euler(); private q = new Q(); private q2 = new Q();
+  private w = 0; private act: { left: number; hold: boolean; stop: number } | null = null; private resting = false; private readonly turnIn = new Q().setFromAxisAngle(Y, Math.PI / 2); private readonly turnOut = this.turnIn.clone().invert(); private ghosts?: THREE.ShaderMaterial; private tmp = new V(); private e = new THREE.Euler(); private q = new Q(); private q2 = new Q();
 
   static async load(id: string, { ghost = false, twin = false } = {}) { return new Fighter(await FighterModel.load(id), ghost, twin); }
   readonly look: Look; readonly tones: Tones;
@@ -67,8 +67,8 @@ export class Fighter {
   snap(n: PoseName) { this.set(n); this.cur = this.goal.slice(); this.w = 0; this.act = null; }
   place(x: number, y: number, z = 0) { this.x = this.lx = x; this.y = this.ly = y; this.z = z; this.spin = this.whirl = 0; this.jit = 0; this.flash = 0; }
   /** Plays one of the model's own clips over the poses, timed so the part at `hit` (0 to 1) arrives after `lead` seconds. False if this fighter has no such clip. */
-  own(name: string, { lead = .1, hit = .5, follow = .1, from = 0, hold = false } = {}) {
-    const c = this.model.clips.get(name); if (!c) return false; const start = c.duration * from, rate = c.duration * (hit - from) / Math.max(.02, lead); this.model.play(name, { fade: 0, at: start, rate }); this.resting = false; this.act = { left: lead + follow, hold }; return true;
+  own(name: string, { lead = .1, hit = .5, follow = .1, from = 0, hold = false, /** stop the clip where the blow lands */ stop = false } = {}) {
+    const c = this.model.clips.get(name); if (!c) return false; const start = c.duration * from, rate = c.duration * (hit - from) / Math.max(.02, lead); this.model.play(name, { fade: 0, at: start, rate }); this.resting = false; this.act = { left: lead + follow, hold, stop: stop ? lead : 0 }; return true;
   }
   /** lets go of the clip; the pose underneath takes over */
   free() { this.act = null; }
@@ -84,6 +84,7 @@ export class Fighter {
     if (dt > 0) { const f = Math.min(1, dt * 18); this.vx += ((this.x - this.lx) / dt - this.vx) * f; this.vy += ((this.y - this.ly) / dt - this.vy) * f; this.lx = this.x; this.ly = this.y; }
     this.turnA += ((this.face > 0 ? 0 : Math.PI) - this.turnA) * (1 - Math.exp(-dt * 26));
     // the clip underneath
+    if (this.act?.stop && (this.act.stop -= dt) <= 0) { this.act.stop = 0; this.model.halt(); }
     if (this.act && !this.act.hold && (this.act.left -= dt) <= 0) this.act = null; if (this.idle && !this.act) this.rest(true); else if (!this.idle && !this.act) this.resting = false;
     const want = this.act || this.idle ? 1 : 0; this.w += (want - this.w) * (1 - Math.exp(-dt * (this.act ? 60 : this.idle ? 14 : 45))); if (Math.abs(want - this.w) < .004) this.w = want; const w = this.w;
     this.body.rotation.set(c[17] * (1 - w), this.turnA - c[16] * this.face * (1 - w) + this.whirl, c[0] * (1 - w) + this.spin);
