@@ -46,7 +46,7 @@ function Result({ b, S, won, who, onFighters, onMenu }: { b: Battle; S: State; w
   useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
   const step = (e: React.KeyboardEvent<HTMLElement>) => { const d = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0; if (!d) return; e.preventDefault(); const B = [...e.currentTarget.querySelectorAll('button')], i = B.indexOf(document.activeElement as HTMLButtonElement); B[(i + d + B.length) % B.length].focus(); };
   const rows: [string, (i: number) => React.ReactNode][] = [['Health left', i => Math.round(S.f[i].hp)], ['Damage dealt', i => T[i].damage], ['Best hit', i => T[i].best ? <>{T[i].best} <b>{T[i].bestDmg}</b></> : 'None']];
-  return <div className="result" data-draw={draw || undefined} data-long={name.length > 9 || undefined} style={css({ '--c': draw ? '#f3ead9' : b.colors[won] })} role="dialog" aria-label={draw ? name : `${name} wins`}>
+  return <div className="result" data-draw={draw || undefined} data-long={name.length > 9 || undefined} data-wrap={name.length > 14 || undefined} style={css({ '--c': draw ? '#f3ead9' : b.colors[won] })} role="dialog" aria-label={draw ? name : `${name} wins`}>
     <h2>{!draw && <small>{who(won)}</small>}{name}{!draw && <span>Wins</span>}</h2>
     <blockquote>{draw ? 'Both of you missed the last jeep home.' : `“${kit(S.f[won].who).win}”`}</blockquote>
     <table><thead><tr><th scope="col">{S.turn} {S.turn === 1 ? 'turn' : 'turns'}</th>{[0, 1].map(i => <th scope="col" key={i} style={css({ color: b.colors[i] })}>{b.names[i]}</th>)}</tr></thead><tbody>{rows.map(([label, cell]) => <tr key={label}><th scope="row">{label}</th><td>{cell(0)}</td><td>{cell(1)}</td></tr>)}</tbody></table>

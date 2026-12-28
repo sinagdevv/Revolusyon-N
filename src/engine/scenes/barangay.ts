@@ -73,7 +73,7 @@ export class Barangay implements Stage {
   private box(w: Who) { const c = this.e.cam, p = w.m.root.position, a = this.v.set(p.x, .1, p.z).project(c), y0 = a.y, z = a.z; if (z > 1) return null; const top = w.rest && w.seat.rest!.hips < .8 ? 1.35 : w.tall, b = this.v.set(p.x, top, p.z).project(c), h = (b.y - y0) * .24 / c.aspect * 1.25; return { x0: b.x - h, x1: b.x + h, y0, y1: b.y, z }; }
   /** where to hang a fighter's name, in CSS pixels */
   label(id: string, W: number, H: number) { const w = this.who.find(w => w.id === id), r = w && this.box(w); return r ? { x: (r.x0 + r.x1 + 2) / 4 * W, y: (1 - r.y1) / 2 * H } : null; }
-  private wide(c: THREE.PerspectiveCamera) { const k = clamp(1.6 / c.aspect, 1, 2.3), z = 7.4 + (k - 1) * 5.2; this.goal.set(0, 1.75 + (k - 1) * .9, z); this.goalLook.set(0, 1.02 + (c.aspect < 1 ? -.2 : -.12), -.6); }
+  private wide(c: THREE.PerspectiveCamera) { const k = clamp(1.6 / c.aspect, 1, 2.75), z = 7.4 + (k - 1) * 5.2; this.goal.set(0, 1.75 + (k - 1) * .9, z); this.goalLook.set(0, 1.02 + (c.aspect < 1 ? -.2 : -.12), -.6); }
   update(dt: number, t: number) {
     const { e, v } = this, cam = e.cam, set = e.settings, still = set.reducedMotion, u = e.post.u, m = still ? 0 : 1; this.intro = Math.min(1, this.intro + dt / 2.6); const sel = this.who.find(w => w.id === this.chosen), nk = this.near.to(sel ? 1 : 0, still ? .01 : 1.1, dt);
     for (const w of this.who) {
