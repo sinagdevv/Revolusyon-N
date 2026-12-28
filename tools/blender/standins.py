@@ -4,7 +4,7 @@ Works on rest-pose mesh data in Blender axes: x to the fighter's left, -y forwar
 import bpy, bmesh, math, os
 import numpy as np
 from mathutils import Vector, Matrix
-BASE = {'Hoardencia': 'Marites', 'MayorBulsa': 'BoyBakal'}
+BASE = {'MayorBulsa': 'BoyBakal'}
 mx = 'mixamorig:'
 def ob(n): return next(o for o in bpy.data.objects if o.type == 'MESH' and o.name.split('_', 1)[1] == n)
 def drop(*names):
@@ -158,23 +158,4 @@ def mayor(art):
     A = next(o for o in bpy.data.objects if o.type == 'ARMATURE').data.bones; m.begin('Watch', 'LeftForeArm'); p, q = A[mx + 'LeftForeArm'].tail_local, A[mx + 'LeftForeArm'].head_local; v = (Vector(p) - Vector(q)).normalized(); p = Vector(p) - v * .03; m.cyl(p - v * .012, p + v * .012, .05, .05, '#d0a040'); m.end(); m.paint()
     outline(['Pants', 'Gloves', 'Boots', 'Prop_Pipe'])
 
-def hoardencia(art):
-    T = f'{art}/Marites/Textures/T_'; P = np.array([v.co for v in ob('Prop_Washboard').data.vertices]); arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE').data.bones; hand = Vector(arm[mx + 'RightHand'].tail_local)
-    drop('Clip', 'Glasses', 'Hair', 'Roller', 'Towel', 'Prop_Fan', 'Prop_Washboard', 'Prop_Whip', 'Straps', *[o.name.split('_', 1)[1] for o in list(bpy.data.objects) if '_Ink_' in o.name and 'Head' not in o.name])
-    # the top of the dress becomes a T-shirt; it narrows below the waist instead of flaring
-    D = ob('Dress'); hips = D.copy(); hips.data = D.data.copy(); hips.name = 'XX_Hips'; bpy.context.scene.collection.objects.link(hips); slice_z(hips, .86, False); slice_z(hips, .64, True); warp(hips, lambda p: Vector((p.x * (.80 - .10 * max(0, (.80 - p.z) / .16)), .02 + (p.y - .02) * .80, p.z))); dye(hips, 'Hips', '#26242b', T + 'Cloth.png', .06); slice_z(D, .715, True)
-    def shirt(p): t = max(0, min(1, (1.02 - p.z) / .26)); return Vector((p.x * (1 - .07 * t), .02 + (p.y - .02) * (1 - .10 * t), p.z))
-    warp(D, shirt); swell(D, .006); dye(D, 'Shirt', '#7a2836', T + 'Cloth.png', .06)
-    B = ob('Body'); w = bone_of(B); el = Vector(arm[mx + 'RightForeArm'].head_local); sh = Vector(arm[mx + 'RightArm'].head_local); mid = sh.z + (el.z - sh.z) * .62
-    S = B.copy(); S.data = B.data.copy(); S.name = 'XX_Sleeves'; bpy.context.scene.collection.objects.link(S); cut(S, lambda p: p.z > 1.375); slice_z(S, mid, True); swell(S, .011); dye(S, 'Shirt2', '#7a2836', T + 'Skin.png', .1)
-    L = ob('Legs'); wl = bone_of(L); foot = lambda f: all('Foot' in wl[i] or 'Toe' in wl[i] for i in f.vertices); swell(L, .006); dye(L, 'Leggings', '#26242b', T + 'Skin.png', .5); dye(L, 'Trainers', '#dcd8ce', T + 'Skin.png', .35, faces=foot); feet = {i for i, n in enumerate(wl) if 'Foot' in n or 'Toe' in n}; swell(L, .011, lambda v: v.index in feet); dye(ob('Soles'), 'Trainers2', '#f1eee6', T + 'Gear.png', .1); swell(ob('Soles'), .008)
-    hair = borrow('SugaRoll', ['Hair'], art)[0]; hair.name = 'XX_Hair'; H = ob('Head'); a = [v.co for v in H.data.vertices]; b = [v.co for v in hair.data.vertices]; top = max(p.z for p in a); wa = max(p.x for p in a if p.z > top - .12) - min(p.x for p in a if p.z > top - .12); wb = max(p.x for p in b) - min(p.x for p in b); k = 1.30 * wa / wb; cb = Vector(((max(p.x for p in b) + min(p.x for p in b)) / 2, (max(p.y for p in b) + min(p.y for p in b)) / 2, max(p.z for p in b))); ya = [p.y for p in a if p.z > top - .12]; ca = Vector((0, (max(ya) + min(ya)) / 2 + .004, top + .035)); warp(hair, lambda p: ca + (p - cb) * k); dye(hair, 'Hair', '#1a171c', f'{art}/SugaRoll/Textures/T_Hair.png', .8)
-    # the cooler bag with a cake in its dome, hanging from the hand the washboard was in
-    m = Model(); m.begin('Prop_Washboard', 'RightHand'); c = hand + Vector((-.02, 0, -.30)); N = '#262c4c'
-    m.box(c, (.15, .30, .22), N); m.box(c + Vector((0, 0, .105)), (.16, .31, .03), '#39406a')
-    for s in (-1, 1): m.cyl(c + Vector((s * .06, -.09, .1)), hand + Vector((-.02 + s * .01, -.03, .0)), .009, .009, N, n=8); m.cyl(c + Vector((s * .06, .09, .1)), hand + Vector((-.02 + s * .01, .03, .0)), .009, .009, N, n=8)
-    m.ring(c + Vector((0, 0, .135)), .062, .038, '#c9812e', squash=.95); m.ball(c + Vector((0, 0, .1)), (.07, .13, .02), '#e8e4da')
-    for i in range(9): t = i * 2.4; m.ball(c + Vector((math.cos(t) * .06, math.sin(t) * .06, .172)), .007, '#3a1c10', n=6)
-    m.end(); m.begin('Pin', 'Head'); xs = max(p.x for p in a if p.z > top - .1); m.box((xs * .92, ca.y - .055, top - .045), (.008, .034, .006), '#c8281e', rot=(.3, 0, .2)); m.end(); m.paint()
-    outline(['Dress', 'Sleeves', 'Body', 'Legs', 'Soles', 'Prop_Washboard'])
-MAKE = {'Hoardencia': hoardencia, 'MayorBulsa': mayor}
+MAKE = {'MayorBulsa': mayor}

@@ -97,7 +97,7 @@ class Show{
       if(dead){this.pose(i,'down',18);this.go(i,{x:e.x,y:0,z:0},.4,'in');this.unspin(i);this.fx(.4,()=>{this.dust(e.x,16);sound.boom();fx.shake=Math.max(fx.shake,.06)});return}
       this.go(i,{x:e.x,y:e.y,z:0},.24,'out');this.unspin(i,.02);this.face(i,s,.02);
       this.pose(i,e.y>.05?(re?'curl':'air'):re?'dizzy':m.kind==='block'&&R.beats.some(b=>b.k==='block')?(m.h==='low'?'guardlo':'guard'):'idle',16,.03);this.at(.25,()=>{const f=this.F[i];f.idle=e.y<.05?1:0;f.jit=0;f.white=0})});
-    const over=R.S.over;if(over&&over<3&&!this.ghost){const w=over-1;this.wait(.55);this.at(0,()=>{const W=this.F[w];W.idle=0;W.set('win',12);W.own(W.look.win,{lead:.45,hold:true});this.shot({a:w?-.5:.5,r:3.3,x:R.end[w].x,y:1.35,t:9})})}
+    const over=R.S.over;if(over&&over<3&&!this.ghost){const w=over-1;this.wait(.55);this.at(0,()=>{const W=this.F[w];W.idle=0;W.set('win',12);W.own(W.look.win,{lead:.45,hold:true});this.shot({a:W.face*.62,r:3.7,x:R.end[w].x-(cam.aspect<1?0:.8),y:1.3,ty:cam.aspect<1?.6:1.05,t:1e9})})}
     this.wait(over?1.5:.36);this.end=this.c;this.q.sort((a,b)=>a[0]-b[0]);return this;
   }
   // a cancel: the body flashes, a ring snaps shut around it and recovery is gone

@@ -31,6 +31,8 @@ export class Engine {
   }
   /** Hands the screen to another scene: the old picture dissolves in brush strokes while the new one is already moving. */
   swap(to: Stage, seconds = 1) { if (this.stage && this.stage !== to) { const s = this.settings.reducedMotion; this.post.hold(s); this.wipe = 0; this.wipeFor = s ? .3 : seconds; } this.stage = to; }
+  /** draws these parts of a scene once where nobody sees it, so the driver has them ready */
+  rehearse(scene: THREE.Scene, parts: THREE.Object3D[]) { const was: [THREE.Object3D, boolean, boolean][] = []; scene.children.forEach(o => { if (!(o as THREE.Light).isLight) { was.push([o, o.visible, o.frustumCulled]); o.visible = parts.includes(o); o.frustumCulled = false; } }); this.gl.setRenderTarget(this.spare); this.gl.render(scene, this.cam); this.gl.setRenderTarget(null); was.forEach(([o, v, f]) => { o.visible = v; o.frustumCulled = f; }); }
   /** builds a scene's shaders ahead of time, so its first frame doesn't stutter */
   async warm(scene: THREE.Scene) {
     this.post.aim(); const p = this.gl.compileAsync(scene, this.cam); this.gl.setRenderTarget(null); await p; const seen = new Set<THREE.Texture>(), rest = () => new Promise(r => setTimeout(r, 12));

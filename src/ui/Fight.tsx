@@ -31,8 +31,7 @@ export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => 
 
     {phase === 'intro' && <>{card && (spot === 0 || spot === 1) && <div className="intro" key={spot} data-side={spot} style={css({ '--c': b.colors[spot] })}><p>{who(spot)}</p><h2>{card.name}</h2>{card.title && <h3>{card.title}</h3>}</div>}<button className="back skip" onClick={() => b.skipIntro()}>Skip</button></>}
     {phase === 'cover' && <div className="cover" style={css({ '--c': b.colors[seat] })} role="dialog" aria-label={`Pass to Player ${seat + 1}`}><h2>Pass to Player {seat + 1}</h2><p>Player {2 - seat}, look away while {b.names[seat]} picks.</p><button ref={main} className="btn main" onClick={() => b.ready()}>I&apos;m Player {seat + 1}</button><button className="back" onClick={onMenu}>Leave the fight</button></div>}
-    {(plan || phase === 'over') && caption && <p className="caption" role="status">{caption}</p>}
-    {plan && <Deck key={`${S.turn}-${seat}`} b={b} onLeave={onMenu} />}
+    {plan && <Deck key={`${S.turn}-${seat}`} b={b} caption={caption} onLeave={onMenu} />}
     {phase === 'replay' && <button className="back skip" onClick={() => b.skipReplay()}>Skip replay</button>}
     {phase === 'over' && <div className="result" style={css({ '--c': won < 0 ? '#f3ead9' : b.colors[won] })} role="dialog" aria-label="Result"><h2>{won < 0 ? 'Double KO' : `${b.names[won]} wins`}</h2><p>{won < 0 ? 'Both of you missed the last jeep home.' : kit(S.f[won].who).win}</p>
       <div><button ref={main} className="btn main" onClick={() => b.rematch()}>Rematch</button><button className="btn" onClick={() => b.replay()}>Watch replay</button><button className="btn" onClick={onFighters}>Change fighter</button><button className="btn" onClick={onMenu}>Main menu</button></div></div>}

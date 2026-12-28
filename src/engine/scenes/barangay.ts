@@ -17,7 +17,7 @@ const stand = (o: Partial<Shape> = {}): Shape => ({ hips: .93, lean: .03, thighL
 interface Seat { x: number; z: number; turn?: number; rest?: Shape; clip?: string; pose: string; view: number; h?: number }
 const SEATS: Record<string, Seat> = {
   'marites': { x: -3.75, z: .95, clip: 'Hold', pose: 'SpreadRumor', view: .15 },
-  'hoardencia': { x: -2.95, z: -1.0, rest: stand(), turn: .25, pose: 'Victory', view: .1 },
+  'hoardencia': { x: -2.95, z: -1.0, clip: 'Hold', turn: .25, pose: 'MembersOnly', view: .1 },
   'suga-roll': { x: -1.75, z: -1.45, rest: sit(.56, { armR: [-.25, -.9, .5], foreR: [.35, .35, 1], lean: .42 }), pose: 'Victory', view: .1 },
   'lola-volta': { x: 2.05, z: -3.15, turn: .35, pose: 'Victory', view: -.3 },
   'boy-bakal': { x: .95, z: -1.75, rest: sit(.56, { lean: .34 }), pose: 'Overtime', view: -.05 },

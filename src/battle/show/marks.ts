@@ -18,6 +18,6 @@ export class Marks {
     cam.updateMatrixWorld();
     for (let i = this.all.length - 1; i >= 0; i--) { const q = this.all[i]; q.t += dt; if (q.t > q.l) { q.b.remove(); this.all.splice(i, 1); continue; } const [x, y] = this.at(cam, q.x, q.y + q.t * q.rise), k = this.still() ? 1 : 1 + Math.max(0, .09 - q.t) * 9; q.b.style.transform = `translate(${clamp(x, 70, innerWidth - 70)}px,${Math.max(130, y)}px) translate(-50%,-50%) rotate(${q.tilt}deg) scale(${k})`; q.b.style.opacity = String(clamp((q.l - q.t) * 4, 0, 1)); }
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.hits.style.opacity = '0'; if (this.shoutT > 0 && (this.shoutT -= dt) <= 0) this.call.style.opacity = '0';
-    if (planning) this.locks.forEach((b, i) => { const [x, y] = this.at(cam, F[i].x, F[i].y + 2.2); b.style.transform = `translate(${clamp(x, 90, innerWidth - 90)}px,${Math.max(150, y)}px) translate(-50%,-100%)`; });
+    if (planning) this.locks.forEach((b, i) => { const [x, y] = this.at(cam, F[i].x, F[i].y + 2.45); b.style.transform = `translate(${clamp(x, 90, innerWidth - 90)}px,${Math.max(150, y)}px) translate(-50%,-100%)`; });
   }
 }

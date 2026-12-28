@@ -36,17 +36,17 @@ export class Battle implements Stage {
     const b = new Battle(e, arena, m, all.slice(0, 2), all.slice(2)); try { await b.warm(); } catch (x) { b.dispose(); throw x; } return b;
   }
   private constructor(private e: Engine, private arena: Arena, readonly match: Match, private F: Fighter[], private G: Fighter[]) {
-    this.scene = arena.scene; this.pvp = match.mode === 'pvp'; const K = F.map(f => kit(f.who)); this.names = K.map((k, i) => k.name + (K[0] === K[1] ? ` ${i + 1}` : '')) as [string, string]; this.colors = [K[0].color, mirrored(match) ? '#6fc4ff' : K[1].color];
+    this.scene = arena.scene; this.before = new Set(this.scene.children); this.pvp = match.mode === 'pvp'; const K = F.map(f => kit(f.who)); this.names = K.map((k, i) => k.name + (K[0] === K[1] ? ` ${i + 1}` : '')) as [string, string]; this.colors = [K[0].color, mirrored(match) ? '#6fc4ff' : K[1].color];
     this.fx = new Fx(e, this.scene); const Kit = showKit(e, this.fx);
     this.show = new Kit(F, false, { hit: (a, b, d, n, p, pw) => this.onHit(a, b, d, n, p, pw), shout: (i, s, t) => this.marks?.shout(s, this.colors[i], t), note: (i, s) => this.marks?.float(s, F[i].x, F[i].y + 2.15, { big: true, color: this.colors[i] }), clash: () => this.marks?.combo(this.show.combo, 'clashes', 0), trap: (o, x, s) => this.setTrap(o, x, s), jolt: k => { this.jolt = Math.max(this.jolt, k); }, done: () => this.onDone() });
     this.gshow = new Kit(G, true); for (const f of [...F, ...G]) this.scene.add(f.root); G.forEach(f => f.show(false));
     this.beam = [0, 1].map(() => { const m = beam(); this.own.push(m.geometry, m.material as THREE.Material); m.visible = false; this.scene.add(m); return m; }); this.floor = markers(); this.floor.all.forEach(m => { this.scene.add(m); this.own.push(m.geometry, m.material as THREE.Material); });
     this.view = createStore<View>()(() => this.blank()); this.begin(false);
   }
-  private fx: Fx;
+  private fx: Fx; /** what was in the arena before the fight moved in */ private before: Set<THREE.Object3D>;
   private blank(): View { return { phase: 'intro', S: fresh(this.F[0].who, this.F[1].who, this.seed), hp: [100, 100], seat: 0, draft: [none(), none()], rumor: null, caption: '', spot: -1, replay: 0, turns: 0 }; }
-  /** builds the shaders before the first frame */
-  private async warm() { const g = this.scene; await this.e.gl.compileAsync(g, this.e.cam); }
+  /** builds every shader ahead of time, for the picture buffer the fight is drawn into, so the first big move doesn't stutter */
+  private async warm() { const { e, fx, scene } = this, some = [fx.reel(1), fx.bubble('Uy!', 1), fx.trapMesh('coin'), fx.trapMesh('soap')]; this.F.forEach(f => fx.after(f)); scene.add(...some); e.post.aim(); const p = e.gl.compileAsync(scene, e.cam); e.gl.setRenderTarget(null); await p; if (this.gone) return; e.rehearse(scene, scene.children.filter(o => !this.before.has(o))); scene.remove(...some); fx.clear(); }
   get v() { return this.view.getState(); }
   private set(p: Partial<View>) { this.view.setState(p); }
 
@@ -117,9 +117,9 @@ export class Battle implements Stage {
   /** behind and above the shoulder of whoever is picking; neutral on the cover screen */
   private aimAt(seat: number, neutral: boolean) {
     const [p, q] = this.v.S.f, m = (p.x + q.x) / 2, g = Math.abs(p.x - q.x), h = (p.y + q.y) / 2, o = this.orbit, behind = (Math.sign(q.x - p.x) || 1) * (seat ? 1 : -1); this.camK = 4.5;
-    if (neutral) this.goTo(0, 1.7, 8, m, 1, 0); else this.goTo(behind * .92 + o.a, 2.35 + h * .5 + o.y, clamp(4.6 + g * .55, 5.4, 7.8) * o.k, m + behind * -.15, .95 + h * .6, 0);
+    if (neutral) this.goTo(0, 1.7, 8, m, 1, 0); else this.goTo(behind * .92 + o.a, 2.35 + h * .5 + o.y, clamp(3.6 + g * .58, 4.7, 7.6) * o.k, m + behind * -.15, .95 + h * .6, 0);
   }
-  private goTo(a: number, y: number, r: number, x: number, ty: number, z: number) { const g = this.goal, tall = this.e.cam.aspect < 1 ? 1.35 : 1; g.a = a; g.y = y; g.r = r * tall; g.t.set(x, ty, z); }
+  private goTo(a: number, y: number, r: number, x: number, ty: number, z: number) { const g = this.goal, tall = this.e.cam.aspect < 1 ? 1.5 : 1; g.a = a; g.y = y; g.r = r * tall; g.t.set(x, ty, z); }
   private look(dt: number) {
     const { cur: c, goal: g, e, fx } = this, still = fx.still, k = dt > 0 ? 1 - Math.exp(-dt * (still ? 60 : this.camK)) : 1, cam = e.cam, sh = fx.shake * (still ? 0 : 1), rt = this.t, phase = this.v.phase, tall = cam.aspect < 1;
     c.a += (g.a - c.a) * k; c.y += (g.y - c.y) * k; c.r += (g.r - c.r) * k; c.t.lerp(g.t, k); const a = c.a + (still || phase === 'plan' ? 0 : Math.sin(rt * .22) * .04);

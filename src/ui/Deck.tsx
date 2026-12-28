@@ -33,7 +33,7 @@ function Info({ S, i, id, d, mine, rumor }: { S: State; i: number; id: string | 
   return <p className="info">{rumor && <b>Rumor: they will use {rumor}. </b>}<b>{q.name}{q.own && ` (${q.own})`}</b> {w && <em>Unavailable: {w}. </em>}{q.info}{far && <em> Out of range from here.</em>} <span>{st.join(' · ')}</span></p>;
 }
 
-export function Deck({ b, onLeave }: { b: Battle; onLeave: () => void }) {
+export function Deck({ b, caption, onLeave }: { b: Battle; /** what happened last turn */ caption: string; onLeave: () => void }) {
   const { S, seat, draft, rumor } = useStore(b.view), s = useSettings(), foe = 1 - seat, box = useRef<HTMLElement>(null);
   /** 0 your side, 1 your guess */
   const [on, setOn] = useState(0), [cat, setCat] = useState<Cat>(S.f[seat].reel ? 'Defense' : 'Attack'), [over, setOver] = useState<[number, string] | null>(null), [quit, setQuit] = useState(false), who = on ? foe : seat, cur = draft[who], adv = advOf(S, seat);
@@ -76,6 +76,7 @@ export function Deck({ b, onLeave }: { b: Battle; onLeave: () => void }) {
     {canWC(S, i) && <Toggle on={!!d.wc} title="Spend 35 Burst to erase your disadvantage. No Movement or Defense next turn" set={() => b.patch(i, { wc: !d.wc })}>Whiff Cancel</Toggle>}</div>; };
   const shown = over ?? [who, cur.id] as [number, string | null];
   return <section ref={box} className="deck" tabIndex={-1} data-on={on} aria-label="Choose your move">
+    {caption && <p className="caption" role="status">{caption}</p>}
     <nav className="tabs">{[0, 1].map(n => { const id = draft[n ? foe : seat].id, q = id ? move(S, n ? foe : seat, id) : null; return <button key={n} type="button" aria-pressed={on === n} onClick={() => look(n)}><small>{n ? 'Your guess' : 'Your move'}</small>{q?.name ?? 'Pick a skill'}</button>; })}</nav>
     <p className="adv" data-s={Math.sign(adv)}>advantage: {adv > 0 ? '+' : adv < 0 ? '−' : ''}{Math.abs(adv)}</p>
     <div className="row2">{half(0)}<div className="cores">{core(0)}{core(1)}</div>{half(1)}</div>
