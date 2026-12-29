@@ -8,6 +8,7 @@ import { fighter } from '@/battle/rules/cast';
 import { Marks } from '@/battle/show/marks';
 import { turnsPlayed } from '@/battle/rules/tally';
 import { useSettings } from '@/state/settings';
+import { victoryTheme } from '@/battle/show/victoryThemes';
 import { Deck } from './Deck';
 import { Radial } from './radial/Radial';
 import { HealthBar } from './hud/HealthBar';
@@ -63,11 +64,12 @@ function Result({ b, S, won, who, onFighters, onMenu }: { b: Battle; S: State; w
   const [T] = useState(() => b.tally()), [skip, setSkip] = useState(false), first = useRef<HTMLButtonElement>(null), draw = won < 0, name = draw ? 'Double K.O.' : b.names[won];
   useEffect(() => { first.current?.focus({ preventScroll: true }); const k = () => setSkip(true); addEventListener('pointerdown', k); addEventListener('keydown', k); return () => { removeEventListener('pointerdown', k); removeEventListener('keydown', k); }; }, []);
   const step = (e: React.KeyboardEvent<HTMLElement>) => { const d = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0; if (!d) return; e.preventDefault(); const B = [...e.currentTarget.querySelectorAll('button')], i = B.indexOf(document.activeElement as HTMLButtonElement); B[(i + d + B.length) % B.length].focus(); };
-  const rows: [string, (i: number) => React.ReactNode][] = [['Health left', i => <Count n={Math.round(S.f[i].hp)} skip={skip} />], ['Damage dealt', i => <Count n={T[i].damage} skip={skip} />], ['Best hit', i => T[i].best ? <>{T[i].best} <b>{T[i].bestDmg}</b></> : 'None']];
-  return <div className="result" data-skip={skip || undefined} data-draw={draw || undefined} data-long={name.length > 9 || undefined} data-wrap={name.length > 14 || undefined} style={css({ '--c': draw ? '#f3ead9' : b.colors[won] })} role="dialog" aria-label={draw ? name : `${name} wins`}>
-    <h2>{!draw && <small>{who(won)}</small>}{name}{!draw && <span>Wins</span>}</h2>
-    <blockquote>{draw ? 'Both of you missed the last jeep home.' : `“${kit(S.f[won].who).win}”`}</blockquote>
-    <table><thead><tr><th scope="col">{turnsPlayed(S)} {turnsPlayed(S) === 1 ? 'turn' : 'turns'}</th>{[0, 1].map(i => <th scope="col" key={i} style={css({ color: b.colors[i] })}>{b.names[i]}</th>)}</tr></thead><tbody>{rows.map(([label, cell]) => <tr key={label}><th scope="row">{label}</th><td>{cell(0)}</td><td>{cell(1)}</td></tr>)}</tbody></table>
+  const [ST] = useState(() => b.stats), th = victoryTheme(draw ? 'suga-roll' : S.f[won].who), perfect = !draw && ST.perfect, mm = Math.floor(ST.durationSec / 60), ss = Math.round(ST.durationSec % 60), fx = useSettings(x => x.particles);
+  const rows: [string, (i: number) => React.ReactNode][] = [['Health left', i => <Count n={Math.round(S.f[i].hp)} skip={skip} />], ['Damage dealt', i => <Count n={ST.damageDealt[i]} skip={skip} />], ['Hits landed', i => <Count n={ST.hitsLanded[i]} skip={skip} />], ['Best combo', i => <Count n={ST.maxCombo[i]} skip={skip} />]];
+  return <div className="result" data-winner={draw ? undefined : S.f[won].who} data-outcome={draw ? 'draw' : perfect ? 'perfect' : !b.pvp && won === 1 ? 'defeat' : 'victory'} data-fx={fx < .5 ? 'lite' : undefined} data-skip={skip || undefined} data-draw={draw || undefined} data-long={name.length > 9 || undefined} data-wrap={name.length > 14 || undefined} style={css({ '--c': draw ? '#f3ead9' : th.accent, '--c2': th.palette[0] })} role="dialog" aria-label={draw ? name : `${name} wins`}>
+    <h2>{!draw && <small>{who(won)}</small>}{name}{!draw && <span>{perfect ? 'Perfect win' : 'Wins'}</span>}</h2>
+    <blockquote>{draw ? 'Both of you missed the last jeep home.' : <>{`“${th.quote.fil}”`}<small>{th.quote.en}</small></>}</blockquote>
+    <table><thead><tr><th scope="col">{turnsPlayed(S)} {turnsPlayed(S) === 1 ? 'turn' : 'turns'} · {mm}:{String(ss).padStart(2, '0')}</th>{[0, 1].map(i => <th scope="col" key={i} style={css({ color: b.colors[i] })}>{b.names[i]}</th>)}</tr></thead><tbody>{rows.map(([label, cell]) => <tr key={label}><th scope="row">{label}</th><td>{cell(0)}</td><td>{cell(1)}</td></tr>)}</tbody></table>
     <nav onKeyDown={step} aria-label="What next"><button ref={first} className="btn main" onClick={() => b.rematch()}>Rematch</button><button className="btn" onClick={() => b.replay()}>Watch replay</button><button className="btn" onClick={onFighters}>Change fighter</button><button className="btn" onClick={onMenu}>Main menu</button></nav></div>;
 }
 
