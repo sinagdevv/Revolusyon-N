@@ -63,7 +63,7 @@ export function Select({ e, alley, cafe, town, arenas, onLeave }: { e: Engine; a
   // put the keyboard where the next choice is
   useEffect(() => { const q = m.step === 'mode' || m.step === 'game' ? '.sign' : m.step === 'arena' ? '.stagesel .tile[aria-pressed=true]' : m.step === 'ready' ? '.done .main' : '.ring button'; box.current?.querySelector<HTMLElement>(q)?.focus({ preventScroll: true }); }, [m.step]);
 
-  const open = useCallback((id: string | null) => { if (id) { sound.fighterHover(); void audio.preloadFighter(id); } setSeen(id); setOver(null); }, []);
+  const open = useCallback((id: string | null) => { if (id) { sound.fighterHover(); void audio.preloadFighter(id); void voice.prepare([id], 'select'); } setSeen(id); setOver(null); }, []);
   const step = (n: Match) => { const picked = m.step === 'p1' ? n.p1 : m.step === 'p2' ? n.p2 : null; if (picked) { sound.fighterLock(picked); voice.pick(picked); } else { sound.confirm(); sound.accent(); } setSeen(null); setOver(null); go(n); };
   const [levels, setLevels] = useState(false), [drills, setDrills] = useState(false), [gone, setGone] = useState(false), signs = useRef<Partial<Record<AlleySign, HTMLButtonElement | null>>>({});
   useEffect(() => { alley.levels(levels && m.step === 'mode'); alley.drills(drills && m.step === 'mode'); }, [alley, levels, drills, m.step]);

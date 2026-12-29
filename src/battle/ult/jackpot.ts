@@ -35,10 +35,10 @@ export class Jackpot extends Shoot {
 
   protected take(t: number) {
     const { machine: M, e, tall, fx } = this, u = e.post.u;
-    this.once('tap', .5, () => { this.sfx('ui.press'); this.sfx('m.suga-roll.coins', .5); }); this.once('wake', .95, () => this.sfx('super.charge')); this.once('rumble', S.rise, () => { this.sfx('ground.impact'); this.sfx('stage.train_far', .9); this.shake = .05; }); this.once('stand', 2.18, () => { this.sfx('hit.slam'); this.jolt(.16); }); this.once('sign', 2.3, () => this.sfx('ui.spot'));
-    this.once('lever', S.lever + .26, () => { this.sfx('miss.heavy'); this.jolt(0, 0, .2); }); this.once('clunk', S.lever + .4, () => { this.sfx('hit.heavy'); this.sfx('m.suga-roll.reel'); this.jolt(.13, .16); });
-    this.beats('tick', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => S.spin + i * .09), i => this.sfx('ui.radial_move', .8, 1 + i % 4 * .08)); this.beats('stop', STOP, i => { this.sfx('hit.medium'); this.sfx('ui.radial_confirm', .9, 1 + i * .12); if (i === 2) this.sfx('super.impact'); this.jolt(i === 2 ? .2 : .1, i === 2 ? .2 : .1); });
-    this.beats('beat', [0, .25, .5, .72, .9, 1.04].map(q => S.eyes + q), i => this.sfx('ui.radial_move', .9, .8 + i * .1)); this.once('pay', S.win, () => { this.sfx('m.suga-roll.jackpot'); this.shake = .18; }); this.beats('coin', [0, 1, 2, 3, 4].map(i => S.win + .15 + i * .26), i => this.sfx('m.suga-roll.coins', .7, 1 + i * .06)); this.once('name', S.win + .34, () => { this.sfx('ground.impact'); this.jolt(.16, .12); });
+    this.once('tap', .5, () => this.sfx('f.suga-roll.film.coin')); this.once('rumble', S.rise, () => { this.sfx('super.film.rumble'); this.shake = .05; }); this.once('stand', 2.18, () => { this.sfx('super.film.steel'); this.jolt(.16); }); this.once('sign', 2.3, () => this.sfx('super.film.neon'));
+    this.once('lever', S.lever + .26, () => this.jolt(0, 0, .2)); this.once('clunk', S.lever + .4, () => { this.sfx('f.suga-roll.film.lever'); this.jolt(.13, .16); });
+    this.once('tick', S.spin, () => this.sfx('f.suga-roll.film.reels')); this.beats('stop', STOP, i => { this.sfx('f.suga-roll.film.stop', 1, 1 + i * .06); if (i === 2) this.sfx('super.film.boom', .9); this.jolt(i === 2 ? .2 : .1, i === 2 ? .2 : .1); });
+    this.once('beat', S.eyes, () => this.sfx('f.suga-roll.film.heart')); this.once('pay', S.win, () => { this.sfx('f.suga-roll.film.pour'); this.shake = .18; }); this.once('name', S.win + .34, () => { this.sfx('super.film.title'); this.jolt(.16, .12); });
 
     // the machine: how far up it is, what is lit, where the lever and the reels are
     const up = at(t, S.rise + .12, 2.18), rise = up < 1 ? 1 - Math.pow(1 - up, 2.2) : 1 + Math.sin(at(t, 2.18, 2.5) * Math.PI * 2) * .006 * (1 - at(t, 2.18, 2.5)); M.root.position.y = mix(-11.4, 0, rise); M.root.visible = t >= S.rise;

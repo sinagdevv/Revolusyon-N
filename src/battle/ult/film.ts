@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import { music } from '@/audio';
+import { audio, music } from '@/audio';
 import type { Engine } from '@/engine/engine';
 import { voice } from '@/voice';
 import { FILM_LINES } from '@/voice/lines';
@@ -34,6 +34,6 @@ export class Cinema {
   /** false once the film is over */
   tick(dt: number) { const f = this.now; if (!f) return false; this.t += dt; if (this.t >= f.length) { this.stop(false); return false; } music.score(this.who, this.t); while (this.lines.length && this.lines[0].at <= this.t) voice.tell(this.lines.shift()!.clip); f.play(this.t, dt); return true; }
   /** `cut`: before its end */
-  stop(cut = true) { if (!this.now) return; music.endScore(cut); this.e.brush(.4); this.now = null; const u = this.e.post.u; for (const k of ['zoom', 'lines', 'radial', 'imp', 'impRed', 'flash', 'fade'] as const) u[k].value = 0; u.bloom.value = 1; u.foc.value.set(.5, .5); }
-  dispose() { if (this.now) music.endScore(true); this.now = null; this.films.forEach(f => f.dispose()); this.films.clear(); }
+  stop(cut = true) { if (!this.now) return; music.endScore(cut); if (cut) audio.hush('.film.'); this.e.brush(.4); this.now = null; const u = this.e.post.u; for (const k of ['zoom', 'lines', 'radial', 'imp', 'impRed', 'flash', 'fade'] as const) u[k].value = 0; u.bloom.value = 1; u.foc.value.set(.5, .5); }
+  dispose() { if (this.now) { music.endScore(true); audio.hush('.film.'); } this.now = null; this.films.forEach(f => f.dispose()); this.films.clear(); }
 }

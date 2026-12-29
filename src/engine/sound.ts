@@ -19,7 +19,7 @@ export const sound = {
   /** a fighter or sign in the street picked out */
   fighterHover() { audio.play('ui.fighter_hover'); },
   /** a fighter locked in: the sound, plus that fighter's own musical accent on the beat */
-  fighterLock(who?: string) { audio.play('ui.fighter_lock'); if (who) music.stinger(`confirm.${who}`, { grid: 4 }); },
+  fighterLock(who?: string) { if (who) music.stinger(`confirm.${who}`, { grid: 4 }); },
   /** a mode sign or stage chosen */
   accent(n = 1) { music.stinger(`menu_accent_${1 + (n % 3)}`, { grid: 4 }); },
   error() { audio.play('ui.error'); },
