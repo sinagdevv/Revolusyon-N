@@ -75,6 +75,6 @@ export abstract class Shoot implements Film {
   }
   dispose() {
     const seen = new Set<{ dispose(): void }>(this.own); this.man.root.removeFromParent();
-    this.scene.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh && !o.userData.shared) { seen.add(m.geometry); for (const q of [m.material].flat() as THREE.MeshStandardMaterial[]) { seen.add(q); if (q.map) seen.add(q.map); } if ((m as THREE.InstancedMesh).isInstancedMesh) seen.add(m as THREE.InstancedMesh); } }); this.key.shadow.map?.dispose(); seen.forEach(o => o.dispose()); this.man.dispose();
+    this.scene.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh && !o.userData.shared) { seen.add(m.geometry); for (const q of [m.material].flat() as THREE.MeshStandardMaterial[]) { seen.add(q); for (const v of Object.values(q)) if ((v as THREE.Texture | null)?.isTexture) seen.add(v as THREE.Texture); } if ((m as THREE.InstancedMesh).isInstancedMesh) seen.add(m as THREE.InstancedMesh); } }); this.key.shadow.map?.dispose(); seen.forEach(o => o.dispose()); this.man.dispose();
   }
 }
