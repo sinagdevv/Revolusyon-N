@@ -32,7 +32,8 @@ export function Intro({ ready, onHeld, onLeave, onDone }: { ready: boolean; onHe
       <video ref={film} className="in-film" src="/video/intro.mp4" muted autoPlay playsInline preload="auto" tabIndex={-1} />
       <i />
     </div>
-    <p className="in-title" aria-hidden="true">{[...'REVOLUSYON'].map((l, i) => <span key={i} style={{ '--i': i } as React.CSSProperties}>{l}</span>)}</p>
+    {/* the placard lands whole, then breaks along the crack; each part is a picture of its own, so only transforms move */}
+    <div className="in-title" aria-hidden="true"><div className="in-logo">{['top', 'bottom', 'chips'].map(k => <img key={k} className={`in-${k}`} src={`/logo/${k}.svg`} alt="" draggable={false} decoding="sync" />)}</div></div>
     <p className="in-load" role="status">{ready ? <span>Skip</span> : <><span>Loading</span><i aria-hidden="true" /></>}</p>
   </div>;
 }
