@@ -90,7 +90,7 @@ export class Battle implements Stage {
     if (!this.pvp) { if (S.f[0].know) this.#foe = bot(S, 1, this.match.level, Math.random); this.plan(0); }
     else this.cover(S.f[0].know && !S.f[1].know ? 1 : 0);   // whoever has read the other's mind picks second
   }
-  private cover(seat: number) { this.floor.hide(); this.G.forEach(f => f.show(false)); this.set({ phase: 'cover', seat, draft: [none(), none()], rumor: null }); this.aimAt(seat, true); }
+  private cover(seat: number) { this.floor.hide(); this.G.forEach(f => { f.banned = true; f.show(false); }); this.set({ phase: 'cover', seat, draft: [none(), none()], rumor: null }); this.aimAt(seat, true); }
   /** the player on the cover screen has the device */
   ready() { if (this.v.phase === 'cover') this.plan(this.v.seat); }
   private plan(seat: number) {
@@ -159,7 +159,7 @@ export class Battle implements Stage {
     const T = resolve(S, [this.full(0), this.full(1)]), c = this.full(seat), d = (Math.sign(S.f[1 - seat].x - S.f[seat].x) || 1) * (c.flip ? -1 : 1), aim = q.kind === 'proj' ? Math.sign(c.aim.x) || d : d;
     this.floor.show(T.moved[seat].x, isAttack(q) ? Math.min(9.2, q.range) * aim : 0, q.kind === 'trap' ? S.f[seat].x + d * c.dist : null, [0, 1].map(i => i === seat ? (s.ghosts ? T.end[i].x : T.moved[seat].x) : null),   // only the person planning sees their own predicted spot
      [this.F[0].tones[0], this.F[1].tones[0]], seat);
-    if (s.ghosts) { this.gshow.play(T); this.loop = 0; this.G.forEach((f, i) => { f.show(i === seat); f.snap('idle'); }); }   /* one translucent preview: the planner's, never the opponent's */ else { this.G.forEach(f => f.show(false)); this.gshow.done = true; }
+    if (s.ghosts) { this.gshow.play(T); this.loop = 0; this.G.forEach((f, i) => { f.banned = i !== seat; f.show(i === seat); f.snap('idle'); }); }   /* one translucent preview: the planner's, never the opponent's */ else { this.G.forEach(f => f.show(false)); this.gshow.done = true; }
   }
   /** the deck's switches changed */
   refresh() { this.preview(); }

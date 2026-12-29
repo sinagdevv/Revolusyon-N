@@ -133,7 +133,9 @@ export class Fighter {
       }
     }
   }
-  show(v: boolean) { this.root.visible = v; }
+  /** a preview ghost that is not the planner's: no animation callback may make it visible */
+  banned = false;
+  show(v: boolean) { this.root.visible = v && !this.banned; }
   dispose() { this.ghosts?.dispose(); this.model.dispose(); this.root.removeFromParent(); }
 }
 const snap = (b: THREE.Bone): Snap => ({ q: b.quaternion.clone(), p: b.position.clone(), s: b.scale.clone() });
