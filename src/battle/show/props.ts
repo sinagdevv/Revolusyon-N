@@ -6,7 +6,7 @@ import { HOT } from './looks';
 
 /** things cut out of the fighter's own model: which bones, how big, and how to turn them so they face right */
 const CUT: Partial<Record<Prop | 'wall' | 'note', [bones: RegExp, size: number, turn?: [number, number, number]]>> = {
-  pipe: [/^Pipe$/, 1.1], wheel: [/^MechWheel$/, 1], cat: [/^Cat/, 1.1, [0, Math.PI, 0]], bigcat: [/^Cat/, 4.2, [0, Math.PI, 0]], ghost: [/^Ghost/, 1.7], chair: [/^Chair$/, .95], cake: [/^CakeA$/, .75], choco: [/^CakeA$/, .85], cart: [/^Cart$/, 1.35], wall: [/^Wall\d/, 2.1], note: [/^Note2$/, .6],
+  pipe: [/^Pipe$/, 1.1], wheel: [/^MechWheel$/, 1], cat: [/^Cat/, 1.1, [0, Math.PI, 0]], bigcat: [/^Cat/, 4.2, [0, Math.PI, 0]], ghost: [/^Ghost/, 1.7], chair: [/^Chair$/, .95], cake: [/^CakeA$/, .75], choco: [/^CakeA$/, .85], cart: [/^Cart$/, 1.35], wall: [/^Wall\d/, 2.1], note: [/^Note2$/, .6], cash: [/^Env$/, .6], tape: [/^Roll$/, .62],
 };
 const FONT = '"Bebas Neue","Arial Narrow",Arial', box = (w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; };
 /** Builds the things that get thrown, rolled and dropped, once each per fighter, and hands out copies. */

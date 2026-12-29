@@ -72,6 +72,8 @@ export class FighterModel {
   }
   /** freezes the clip where it is */
   halt() { if (this.now) this.now.timeScale = 0; }
+  /** how fast the clip runs from here on, 1 as it was made */
+  pace(rate: number) { if (this.now) this.now.timeScale = rate; }
   /** Cuts something out of the body: every triangle that hangs on the named bones, as a loose mesh centred on 0 whose longest side is `size`. Null if the fighter has nothing like that. */
   piece(on: RegExp, size = 1): THREE.Group | null {
     const out = new THREE.Group(), all = new THREE.Box3(), v = new THREE.Vector3(); let ref = '';

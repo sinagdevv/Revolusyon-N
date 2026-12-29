@@ -8,13 +8,14 @@
 - `src/battle/show`: fighters, choreography, props, lasting effects, victory picture.
 - `src/suntukan`: the second game mode, real time (added 2026-12-29). `moves` turns each kit into 17 commands, `sim` is the rules at 60 steps a second, `bot`, `combos` and `pilot` (plays a written combo), `keys`, `puppet` (state to animation), `noise` (events to sounds), `stage` (rounds, camera, demonstrations).
 - `src/battle/ult`: the film of each super (7 to 8 s, a set of its own; the fight waits, Skip or Escape ends it). One file per fighter, listed in `film.ts`; `shoot.ts` is the shared camera and lights, `parts.ts` and `props.ts` the shared pieces. Not shown to someone who asked for less motion. What they say and when: `src/voice/script/film.ts`. Each has a score written to its cuts: `tools/audio/render_film_scores.py`, played by `music.score()`, which follows the film's clock.
+- `src/battle/show/flow.ts`: how bodies move. Poses and clips start early so there are frames in between, joints have weight, standing feet stay planted. Hits keep their moment. `PACE` in `battle.ts` sets how fast a turn plays.
 - `src/ui`: React on top of the canvas. `tools`: model conversion and Blender scenes.
 
 ## Rules that must hold
 - Suga-Roll and Marites must keep matching `tools/reference/filpit/rules.js` (parity tests). Don't tune those two alone.
 - Randomness only from the stored seed, or replays break.
 - In PvP a locked pick lives only in `Battle.#locked`, never in the view store.
-- `Revolusyon-U` is read-only. New model: `node tools/convert-fighters.mjs <Name>`. Only the Mayor is still a stand-in.
+- `Revolusyon-U` is read-only. New model: `node tools/convert-fighters.mjs <Name>`. All eight are the finished painterly models; `standins.py` is only for a fighter who has none yet. `tools/blender/mend.py` repairs small faults on the way (the Mayor's shoulder seams, dark marks on Tomas's arm).
 - No Exit button and no roster strip (Gab's decisions).
 
 - `Match.game` is hintayan (turns) or suntukan. The café after the alley chooses it; training skips the café and is always hintayan.

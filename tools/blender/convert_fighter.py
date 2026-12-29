@@ -9,6 +9,7 @@ bpy.ops.import_scene.fbx(filepath=src)
 arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
 if standin:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import standins; arm.data.pose_position = 'REST'; standins.MAKE[standin[0]](os.path.dirname(os.path.dirname(src))); arm.data.pose_position = 'POSE'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import mend; who = os.path.splitext(os.path.basename(src))[0]; mend.MEND.get(who, lambda: None)()
 meshes = [o for o in bpy.data.objects if o.type == 'MESH']
 
 # materials: the painted colour map, plus Vince's bump map (T_X_N) and metal/shine mask (T_X_Mask) when they exist.
@@ -22,14 +23,14 @@ for m in bpy.data.materials:
     m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     o = nt.nodes.new('ShaderNodeOutputMaterial'); b = nt.nodes.new('ShaderNodeBsdfPrincipled'); nt.links.new(b.outputs[0], o.inputs[0])
     b.inputs['Metallic'].default_value = 0; b.inputs['Roughness'].default_value = 1
-    m.use_backface_culling = kind != 'Glass'; m.name = kind
+    m.use_backface_culling = not kind.endswith('Glass'); m.name = kind
     path = os.path.join(tex, f'T_{kind}.png'); own = bpy.data.images.get(m.get('img', ''))
     if kind == 'Ink': b.inputs['Base Color'].default_value = (.01, .008, .012, 1); continue
     if own: t = nt.nodes.new('ShaderNodeTexImage'); t.image = own; nt.links.new(t.outputs[0], b.inputs['Base Color']); continue
     if not os.path.exists(path): print('MISSING TEXTURE', kind); continue
-    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path); nt.links.new(t.outputs[0], b.inputs['Base Color'])
-    if kind == 'Glass': nt.links.new(t.outputs[1], b.inputs['Alpha'])
-    if kind in ('Glass', 'Glow', 'Screen'): continue
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path); mend.touch_up(who, kind, t.image); nt.links.new(t.outputs[0], b.inputs['Base Color'])
+    if kind.endswith('Glass'): nt.links.new(t.outputs[1], b.inputs['Alpha'])
+    if kind.endswith('Glass') or kind in ('Glow', 'Screen'): continue
     n_path = os.path.join(tex, f'T_{kind}_N.png'); k_path = os.path.join(tex, f'T_{kind}_Mask.png')
     if os.path.exists(n_path):
         ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = load(n_path, False); nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 1.0
