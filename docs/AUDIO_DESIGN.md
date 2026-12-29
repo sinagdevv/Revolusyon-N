@@ -2,7 +2,7 @@
 
 How the sound of the game is built, mixed and driven. Asset inventory and replacement steps: `docs/AUDIO_ASSET_MANIFEST.md`. Format contract for the renderers: `tools/audio/CONTRACT.md`.
 
-**Honest status.** Every sound and every piece of music is *original and rendered offline by code* (Python/numpy synthesis → Ogg Opus). The system around them (buses, ducking, dynamic music, priority, variation, preload, cleanup) is complete and tested. **No one has listened to the assets yet**: they were verified by measurement only. They are a polished production draft meant to be replaced progressively by a composer and sound designer without any code change. Nothing here claims final audio quality.
+**Honest status.** Every sound effect is *original and rendered offline by code* (Python/numpy synthesis → Ogg Opus); the music is produced (see `docs/MUSIC_BRIEF.md`). The system around them (buses, ducking, dynamic music, priority, variation, preload, cleanup) is complete and tested. **No one has listened to the assets yet**: they were verified by measurement only. They are a polished production draft meant to be replaced progressively by a composer and sound designer without any code change. Nothing here claims final audio quality.
 
 ## 1. Architecture
 
@@ -29,12 +29,12 @@ src/battle/feedback/  events → sound         cues.ts (pure mapping), audio.ts 
 
 ## 2. Dynamic music
 
-Tracks (all D minor so any stem or stinger layers on any track): `menu` 98 BPM, `select` 118 BPM, `battle` 142 BPM, 16 bars each. The director starts every stem of a track on the same clock and only changes **gains**, never restarts. `battle` is a produced song in two versions, `full` and `calm` (the same band through a wall), cut from `tools/audio/masters/battle.mp3` by `tools/audio/cut_loop.py`; `menu` and `select` are still synthesis.
+Tracks (all D minor so any stem or stinger layers on any track): `menu` 98 BPM, `select` 118 BPM, `battle` 142 BPM, 16 bars each. The director starts every stem of a track on the same clock and only changes **gains**, never restarts. Each is a produced song in two versions, `full` and `calm` (the same band through a wall), cut from `tools/audio/masters/<track>.mp3` by `tools/audio/cut_loop.py`.
 
 | game moment | state | what changes |
 |---|---|---|
-| main menu | `menu` / menu | atmosphere, bass, light drums, hook; a `build` stem slowly rises while the player lingers |
-| mode signs (alley) | menu / `mode` | **same track**, percussion and the build layer fade in; no restart |
+| main menu | `menu` / menu | the menu song, a little held back |
+| mode signs (alley) | menu / `mode` | **same track** at full strength; no restart |
 | fighter select (barangay), stage | `select` | funk/hip-hop groove; `confirm.<fighter>` accent on the next 16th when a fighter is locked in |
 | spotlight intro, planning | battle / `plan` | `calm`: the battle song muffled and 3.6 LU quieter, on the same beat |
 | both players locked | `locked` | the full song starts to come through |

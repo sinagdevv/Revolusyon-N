@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import type { Engine } from '@/engine/engine';
 import { WetGround } from '@/engine/ground';
 import { paint, rng } from '@/engine/paint';
-import { music } from '@/audio';
 import type { FighterModel } from '../show/model';
 import { backdrop, beam, type Block, crack, Fall, glow, Haze, nameplate, panorama, type Puff, ring, strokes } from './parts';
 import { word } from './props';
@@ -57,7 +56,7 @@ export class Demolition extends Shoot {
     const u = this.e.post.u, tall = this.tall;
     this.once('drag', .3, () => this.sfx('m.boy-bakal.smoke', .8)); this.once('up', 1.0, () => this.sfx('super.charge')); this.beats('step', [S.site + .1, S.site + .55, S.site + 1], () => this.sfx('f.boy-bakal.step')); this.once('lift', S.lift + .05, () => { this.sfx('miss.heavy'); this.jolt(0, 0, .25); });
     this.once('hit', S.hit, () => { this.sfx('m.boy-bakal.pipe'); this.sfx('super.impact'); this.jolt(.22, .22); }); this.once('run', S.run, () => { this.sfx('stage.train_far'); this.sfx('m.boy-bakal.ground'); }); this.once('fall', S.fall, () => { this.sfx('m.boy-bakal.demo'); this.sfx('ground.impact'); this.jolt(.12); }); this.beats('floor', [.35, .62, .85].map(q => S.fall + q), () => { this.sfx('hit.slam', .8); this.jolt(.12); });
-    this.beats('spear', LAND.map(q => S.walk + q), i => { this.sfx('hit.wall', .9, .85 + i * .06); this.jolt(.1); }); this.once('name', S.walk + .5, () => { this.sfx('ground.impact'); music.stinger('confirm.boy-bakal'); this.jolt(.15, .12); });
+    this.beats('spear', LAND.map(q => S.walk + q), i => { this.sfx('hit.wall', .9, .85 + i * .06); this.jolt(.1); }); this.once('name', S.walk + .5, () => { this.sfx('ground.impact'); this.jolt(.15, .12); });
     const day = t >= S.site, down = t - S.fall; this.ground.mesh.visible = this.sky.visible = day; this.site.mesh.visible = day; this.steel.mesh.visible = this.dust.mesh.visible = down > 0; this.spears.mesh.visible = this.wall.mesh.visible = t >= S.walk; this.smoke.mesh.visible = this.ember.visible = !day; this.crack.visible = this.climb.visible = t >= S.hit && t < S.walk; this.ring.visible = t >= S.hit && t < S.fall; this.tarp.visible = day && down < 1.4;
     this.site.at(down); this.steel.at(down); const q = Math.max(0, down - .3); this.tarp.position.set(-1.6 + q, 11.2 - 8 * q * q, BACK + 5 + q * 3); this.tarp.rotation.set(-q * .8, 0, -.02 + q * .5); (this.scene.background as THREE.Color).set(day ? '#16242e' : '#04060a');
     this.impact(S.hit, .6);

@@ -1,6 +1,12 @@
 # Music brief
 
-The music was code synthesis and is being replaced by produced tracks. **Done: battle** (`tools/audio/masters/battle.mp3`, cut into the game with `python tools/audio/cut_loop.py <song> <track>`). Everything else below is still to be made. This is what to make, with an AI music service or a composer. All instrumental, no vocals that say words, no imitation of a named artist or song.
+The music was code synthesis and has been replaced by produced songs made with ElevenLabs Music. The songs are in `tools/audio/masters/`:
+
+- **Loops** `battle`, `menu`, `select`: `python tools/audio/cut_loop.py <song> <track>` makes the full version and the one heard through a wall.
+- **Supers** `film.<fighter>`: `python tools/audio/cut_score.py <cue> <fighter> ...` puts the drop on the blow of the film; the exact command of each is under `replace` in the manifest. Ask for 142 BPM and D minor, because the battle song joins in on the blow. A super plays no `confirm.*` sting.
+- **Hits** `victory`, `defeat`, `ko_break`, `menu_accent_*`, `confirm.<fighter>`: cut from the songs above by `python tools/audio/cut_stings.py`.
+
+Still synthesised but not played anywhere: `lock_tension`, `critical_in`, `return_plan`. Below is what each piece was asked to be, for whoever replaces it. All instrumental, no vocals that say words, no imitation of a named artist or song.
 
 **Sound:** Manila street fight. Hard hip-hop drums and distorted bass, live rock guitar and drum kit, with kulintang gongs, bandurria and a crowd's energy used as hooks. Loud, dirty, confident; never twinkly bells or thin synths. D minor, so tracks sit together.
 
@@ -23,6 +29,3 @@ The music was code synthesis and is being replaced by produced tracks. **Done: b
 | Hoardencia | 7.45 | 1.3, 2.87, 4.07, 5.4, 5.9 | rolling war drums, avalanche of low brass |
 | Mayor Cashiano | 7.6 | 1.8, 2.45, 3.2, 4.0, 4.73, 5.55, 6.07 | villain campaign march, brass band over trap |
 
-Also: `victory` (4.2 s), `defeat` (3.6 s), `ko_break` (1.15 s).
-
-About 4 minutes of finished music; allow two takes of each.

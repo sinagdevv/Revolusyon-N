@@ -1,5 +1,5 @@
 """Turns a produced song into a track of the game: a seamless loop at full strength, and the same loop heard through a wall
-for the quiet parts (planning a turn). Both start together, so the game fades between them without losing the beat.
+for the quiet parts (planning a turn, a menu behind a poster). Both start together, so the game fades between them without losing the beat.
 
     python tools/audio/cut_loop.py tools/audio/masters/battle.mp3 battle
 
@@ -48,12 +48,12 @@ def seam(x):
 
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument("song"); p.add_argument("track"); p.add_argument("--from", dest="at", type=float, default=0); o = p.parse_args()
+    p = argparse.ArgumentParser(); p.add_argument("song"); p.add_argument("track"); p.add_argument("--from", dest="at", type=float, default=0); p.add_argument("--full", type=float, default=FULL, help="LUFS"); p.add_argument("--calm", type=float, default=CALM); o = p.parse_args()
     mp = os.path.join(OUT, "music.manifest.json"); man = json.load(open(mp)); t = man["tracks"][o.track]; n = t["loopSamples"]
     y = loop(read(o.song), int(o.at * SR), n); a, b = seam(y); print(f"join {a:.2f}, liveliest moments of the song {b:.2f}")
     if a > b * 1.15: raise SystemExit("the join can be heard: try another --from")
     stems = {}
-    for name, z, want, role, text in (("full", y, FULL, "act", "the whole band"), ("calm", calm(y), CALM, "plan", "the same band through a wall")):
+    for name, z, want, role, text in (("full", y, o.full, "act", "the whole band"), ("calm", calm(y), o.calm, "plan", "the same band through a wall")):
         z = z * 10 ** ((want - lufs(z)) / 20); pk = np.abs(z).max()
         if pk > .87: z *= .87 / pk
         f = f"{o.track}.{name}.ogg"; subprocess.run(["ffmpeg", "-y", "-v", "error", *RAW, "-i", "-", "-c:a", "libopus", "-b:a", "128k" if name == "full" else "80k", os.path.join(OUT, f)], input=z.astype("<f4").tobytes(), check=True)
