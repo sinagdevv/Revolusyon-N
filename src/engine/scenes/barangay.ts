@@ -18,15 +18,15 @@ interface Seat { x: number; z: number; turn?: number; rest?: Shape; clip?: strin
 const SEATS: Record<string, Seat> = {
   'marites': { x: -3.75, z: .95, clip: 'Hold', pose: 'SpreadRumor', view: .15 },
   'hoardencia': { x: -2.95, z: -1.0, clip: 'Hold', turn: .25, pose: 'MembersOnly', view: .1 },
-  'suga-roll': { x: -1.75, z: -1.45, rest: sit(.56, { armR: [-.25, -.9, .5], foreR: [.35, .35, 1], lean: .42 }), pose: 'Victory', view: .1 },
-  'lola-volta': { x: 2.05, z: -3.15, turn: .35, pose: 'Victory', view: -.3 },
+  'suga-roll': { x: -1.75, z: -1.45, rest: sit(.56, { armR: [-.25, -.9, .5], foreR: [.35, .35, 1], lean: .42 }), pose: 'Jackpot777', view: .1 },
+  'lola-volta': { x: 2.05, z: -3.15, turn: .35, pose: 'HornBlast', view: -.3 },
   'boy-bakal': { x: .95, z: -1.75, rest: sit(.56, { lean: .34 }), pose: 'Overtime', view: -.05 },
   'promptita': { x: -.72, z: -2.35, clip: 'Hold', pose: 'Generate', view: -.62 },
   'mayor-bulsa': { x: 2.72, z: -.52, rest: sit(.66, { lean: .02, thighL: [.6, -.1, 1], thighR: [-.6, -.1, 1], armL: [.75, -.8, .45], armR: [-.75, -.8, .45] }), pose: 'Approved', view: -.1 },
   'tomas-tagay': { x: 3.45, z: .7, turn: .55, pose: 'BottomsUp', view: -.15 },
 };
 /** short hover reactions (played ~1s, then back to idle) */
-const REACT: Record<string, string> = { 'marites': 'FanGust', 'promptita': 'PhoneFlash', 'lola-volta': 'MechaIdle', 'mayor-bulsa': 'Approved', 'boy-bakal': 'Overtime', 'tomas-tagay': 'BottomsUp', 'hoardencia': 'MembersOnly', 'suga-roll': 'Victory' };
+const REACT: Record<string, string> = { 'marites': 'FanGust', 'promptita': 'PhoneFlash', 'lola-volta': 'MechaIdle', 'mayor-bulsa': 'Approved', 'boy-bakal': 'Overtime', 'tomas-tagay': 'BottomsUp', 'hoardencia': 'MembersOnly', 'suga-roll': 'LuckySlip' };
 interface Who { id: string; m: FighterModel; seat: Seat; rest?: Rest; sit: Spring; turn: Spring; lit: Spring; home: number; posing: number; shade: THREE.Mesh; tall: number }
 
 /** Character select: everyone round an ihawan in the barangay at night. */
@@ -94,7 +94,7 @@ export class Barangay implements Stage {
     // camera
     this.lean.lerp(still ? v.set(0, 0, 0) as unknown as THREE.Vector2 : this.pointer, Math.min(1, dt * 2.4)); this.wide(cam); let fov = clamp(40 * (1 + (1.6 / cam.aspect - 1) * .28), 38, 58);
     if (sel) {
-      const p = sel.seat, big = sel.tall > 2 ? sel.tall / 1.95 : 1, a = p.view, wide = cam.aspect > 1.05, half = Math.tan(19 / 57.3), D = (wide ? 3.5 : 5.0) * big, dx = Math.sin(a), dz = Math.cos(a), side = wide ? half * D * cam.aspect * .4 : 0, drop = wide ? .1 : half * D * .5; fov = 38 - this.punch * 5;
+      const p = sel.seat, big = sel.tall > 2 ? sel.tall / 1.95 : 1, a = p.view, wide = cam.aspect > 1.05, half = Math.tan(19 / 57.3), D = (wide ? 3.5 : 5.0) * big, dx = Math.sin(a), dz = Math.cos(a), side = wide ? half * D * cam.aspect * .3 : 0, drop = wide ? .1 : half * D * .5; fov = 38 - this.punch * 5;
       this.goal.set(p.x + dx * D + dz * side, .98 * big - drop + .12, p.z + dz * D - dx * side); this.goalLook.set(p.x + dz * side, .92 * big - drop, p.z - dx * side);
     }
     this.goal.x += (Math.sin(t * .21) * .16 + this.lean.x * (sel ? .1 : .45)) * m; this.goal.y -= this.lean.y * (sel ? .05 : .16) * m; const T = still ? .01 : this.intro < 1 && !sel ? 2.4 : 1.15; this.pos.to(this.goal, T, dt); this.look.to(this.goalLook, T, dt); cam.position.copy(this.pos.at); cam.position.y = Math.max(.25, cam.position.y); this.punch = Math.max(0, this.punch - dt * 1.2); cam.fov = this.fov.to(fov, T, dt); cam.lookAt(this.look.at); cam.updateProjectionMatrix();

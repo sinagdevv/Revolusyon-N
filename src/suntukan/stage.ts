@@ -195,5 +195,5 @@ export class Suntukan implements Stage {
     // the list of moves covers the left of the window (the bottom on a phone), so the lesson moves out of its way
     const want = this.demo && cam.aspect >= 1 ? -.23 : 0; this.shift = this.cut ? want : this.shift + (want - this.shift) * (1 - Math.exp(-dt * 9)); this.cut = false; const w = innerWidth, h = innerHeight; const up = this.demo && cam.aspect < 1 ? h * .29 : 0; if (Math.abs(this.shift) > .002 || up) cam.setViewOffset(w, h, w * this.shift, up, w, h); else if (cam.view?.enabled) cam.clearViewOffset(); cam.updateProjectionMatrix();
   }
-  dispose() { if (this.gone) return; this.gone = true; this.keys.dispose(); voice.stopAll(); music.resetHealth(); this.marks?.clear(); this.ents.forEach(o => this.scene.remove(o)); this.ents.clear(); this.fx.dispose(); this.F.forEach(f => f.dispose()); this.own.forEach(o => o.dispose()); this.e.post.u.inkFar.value = 60; this.e.cam.clearViewOffset(); this.e.cam.up.set(0, 1, 0); }
+  dispose() { if (this.gone) return; this.gone = true; this.keys.dispose(); voice.stopAll(); voice.release(); music.resetHealth(); this.marks?.clear(); this.ents.forEach(o => this.scene.remove(o)); this.ents.clear(); this.fx.dispose(); this.F.forEach(f => f.dispose()); this.own.forEach(o => o.dispose()); this.e.post.u.inkFar.value = 60; this.e.cam.clearViewOffset(); this.e.cam.up.set(0, 1, 0); }
 }
