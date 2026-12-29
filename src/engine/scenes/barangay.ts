@@ -43,6 +43,8 @@ const SIG: Record<string, { clips: string[]; c: [string, string]; y: number; spr
   'tomas-tagay': { clips: ['ChairSwing', 'BottomsUp'], c: ['#ffb02e', '#ffe08a'], y: 1.0, spread: 1, rise: -.6, size: .07 },
 };
 const NB = 40;
+/** the clip a skill's hover demo plays: the one the fight itself plays (so the preview is the move), else the stand-in */
+export const selectClip = (who: string, moveId: string) => LOOKS[who]?.clips[moveId]?.[0] ?? demoClip(who, moveId);
 interface Who { free: number; id: string; m: FighterModel; seat: Seat; rest?: Rest; sit: Spring; turn: Spring; lit: Spring; home: number; posing: number; bg: boolean; gap: number; shade: THREE.Mesh; tall: number }
 
 /** Character select: everyone round an ihawan in the barangay at night. */
@@ -88,14 +90,14 @@ export class Barangay implements Stage {
   private settle() { this.bt = 0; this.burst.visible = false; for (const w of this.who) { w.m.tint(false); w.sit.set(1); w.turn.set(0); w.posing = 0; w.bg = false; w.gap = gestureGap(w.id); w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random() }); } }
   /** Glides to a fighter, who gets up, turns round and shows off; null goes back to the whole ring. */
   choose(id: string | null) {
-    const old = this.who.find(w => w.id === this.chosen), w = this.who.find(w => w.id === id); this.bt = 0; this.pinch = 0; this.burst.visible = false; if (old && old !== w) { old.m.play(old.seat.clip ?? 'Idle', { loop: true, fade: .4 }); old.posing = 0; old.bg = false; old.m.tint(false); }
+    const old = this.who.find(w => w.id === this.chosen), w = this.who.find(w => w.id === id), keep = !w && !!old && old.id === this.sent && old.posing > 0; if (w) this.sent = null; if (!keep) { this.bt = 0; this.pinch = 0; this.burst.visible = false; } if (old && old !== w && !keep) { old.m.play(old.seat.clip ?? 'Idle', { loop: true, fade: .4 }); old.posing = 0; old.bg = false; old.m.tint(false); }
     this.chosen = w ? w.id : null; this.hover = null; if (w && w !== old) this.punch = 1; if (w && w !== old) { w.bg = false; w.posing = w.m.play(w.seat.pose, { fade: .35 }) + .5; }
   }
   /** pick flourish plus a quick camera punch-in; returns how long it lasts (s). Later calls cancel earlier ones: the countdown lives in `posing`, no timers. */
   confirm(id: string) {
     const w = this.who.find(w => w.id === id), sg = SIG[id]; if (!w || !sg) return 0; this.bt = 0; this.burst.visible = false;
     let d = 0; for (const c of [...sg.clips, w.seat.pose, LOOKS[id]?.win]) if (c && (d = w.m.play(c, { fade: .2 })) > 0) break;   // a clip the GLB lacks plays nothing: fall back to the pick pose
-    if (d <= 0) return 0; w.bg = false; w.posing = d + .2; this.pinch = 1;
+    if (d <= 0) return 0; w.bg = false; w.posing = d + .2; this.pinch = 1; this.sent = id;
     if (!this.e.settings.reducedMotion) {
       const a = this.burst.geometry.attributes.color as THREE.BufferAttribute, k = [new THREE.Color(sg.c[0]), new THREE.Color(sg.c[1])], f = w.m.root.rotation.y, r = w.m.root.position, bv = this.bv;
       const P = (this.burst.geometry.attributes.position as THREE.BufferAttribute).array as Float32Array;
@@ -106,8 +108,10 @@ export class Barangay implements Stage {
     return d;
   }
   private demoing = false;
+  /** the fighter whose pick flourish is still playing after the step moved on: they stay up and facing us until it ends */
+  private sent: string | null = null;
   /** shows a skill with its clip (cap 2.6 s, supers 3 s), then the expiry in update() blends back to idle; a newer call just replaces it (no timers). '' = pointer left the list: back to idle in .3 s */
-  demo(moveId: string) { const w = this.who.find(w => w.id === this.chosen); if (!w) return; if (!moveId) { if (this.demoing && w.posing > .3) w.posing = .3; return; } const c = demoClip(w.id, moveId), d = c ? w.m.play(c, { fade: .12 }) : 0; if (!d) return; this.demoing = true; w.bg = false; w.posing = Math.min(d, by(w.id)[moveId]?.kind === 'super' ? 3 : 2.6) + .1; }
+  demo(moveId: string) { const w = this.who.find(w => w.id === this.chosen); if (!w) return; if (!moveId) { if (this.demoing && w.posing > .3) w.posing = .3; return; } const c = selectClip(w.id, moveId), d = c ? w.m.play(c, { fade: .12 }) : 0; if (!d) return; this.demoing = true; w.bg = false; w.posing = Math.min(d, by(w.id)[moveId]?.kind === 'super' ? 3 : 2.6) + .1; }
   tint(id: string, on: boolean) { this.who.find(w => w.id === id)?.m.tint(on); }
   /** the fighter under a point of the window, given as -1..1 */
   at(x: number, y: number): string | null {
@@ -128,8 +132,8 @@ export class Barangay implements Stage {
   update(dt: number, t: number, through?: THREE.PerspectiveCamera) {
     const { e, v } = this, cam = through ?? e.cam, set = e.settings, still = set.reducedMotion, u = e.post.u, m = still ? 0 : 1; if (!through) this.intro = Math.min(1, this.intro + dt / 2.6); const sel = this.who.find(w => w.id === this.chosen), nk = this.near.to(sel ? 1 : 0, still ? .01 : 1.1, dt);
     for (const w of this.who) {
-      const on = w === sel, a = this.intro > .3 && (on || w.id === this.hover); const d = Math.atan2(cam.position.x - w.seat.x, cam.position.z - w.seat.z) - w.home, face = Math.atan2(Math.sin(d), Math.cos(d));
-      w.turn.to(on ? face * .92 : 0, .8, dt); w.m.root.rotation.y = w.home + w.turn.x; const s = clamp(w.sit.to(on ? 0 : 1, .75, dt), 0, 1); w.lit.to(a ? 1 : sel ? -.2 : 0, .3, dt); w.m.light(clamp(w.lit.x, -.25, 1));
+      const on = w === sel, up = on || (w.id === this.sent && w.posing > 0), a = this.intro > .3 && (on || w.id === this.hover); const d = Math.atan2(cam.position.x - w.seat.x, cam.position.z - w.seat.z) - w.home, face = Math.atan2(Math.sin(d), Math.cos(d));
+      w.turn.to(up ? face * .92 : 0, .8, dt); w.m.root.rotation.y = w.home + w.turn.x; const s = clamp(w.sit.to(up ? 0 : 1, .75, dt), 0, 1); w.lit.to(a ? 1 : sel ? -.2 : 0, .3, dt); w.m.light(clamp(w.lit.x, -.25, 1));
       // whoever was sitting steps clear of the seat
       const f = w.rest && w.seat.rest!.hips < .8 ? (1 - s) * .42 : 0; w.m.root.position.set(w.seat.x + Math.sin(w.m.root.rotation.y) * f, 0, w.seat.z + Math.cos(w.m.root.rotation.y) * f);
       if (this.hover !== this.prevHover && w.id === this.hover && !this.chosen && REACT[w.id] && (w.posing <= 0 || w.bg)) { const d = w.m.play(REACT[w.id], { fade: .15 }); w.posing = Math.min(3.2, Math.max(.9, d)); w.bg = false; w.gap = gestureGap(w.id) + 3; }   // the reaction runs for the clip's own length, and a background gesture never blocks it
