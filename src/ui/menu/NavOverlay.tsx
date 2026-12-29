@@ -18,7 +18,7 @@ export function NavOverlay() {
   const crumbs = m.mode === 'training' ? CRUMBS.filter(([s]) => !s.includes('game')) : CRUMBS, info = GAME_INFO[m.game];
   const hint: [string, string][] = [['Arrows / D-pad', 'Move'], ['Enter / A', 'Confirm'], ['Esc / B', m.step === 'mode' ? 'Main menu' : 'Back']];
   const labels = ['Main menu', ...crumbs.map(c => c[1])];
-  return <div className="nav-ov" aria-hidden={false}>
+  return <div className="nav-ov" data-step={m.step} aria-hidden={false}>
     <div className="nav-top">
       <ol className="nav-crumbs" aria-label="Progress" style={{ '--n': labels.length } as React.CSSProperties}>{labels.map((t, i) => { const cur = i === 0 ? -1 : CRUMBS.findIndex(c => c[1] === t), now = cur === at, done = cur >= 0 && cur < at || i === 0; return <li key={t} aria-current={now ? 'step' : undefined} data-done={done || undefined}><i aria-hidden="true">{done ? '✓' : i}</i><span>{t}</span></li>; })}</ol>
       {later && m.mode !== 'training' && <p className="nav-chip" data-game={m.game} title={`${info.name}: ${info.text}`}><b>{info.name}</b> {info.tag} · {WHO[m.mode]}{m.mode === 'bot' ? `, ${m.level}` : ''}</p>}

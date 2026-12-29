@@ -25,6 +25,8 @@
 .nav-games section svg{color:var(--accent-2)}
 .nav-games svg{flex:none;margin-top:2px}.nav-games h3{margin:0;font-size:24px;font-weight:400;color:var(--ink);letter-spacing:.06em}.nav-games h3 small{margin-left:8px;font-size:14px;color:var(--accent-2);letter-spacing:.12em;text-transform:uppercase}
 .nav-games p{margin:2px 0 0;font-size:16px;line-height:1.25}.nav-games .best{font-size:15px}.nav-games .best b{color:var(--ink);font-weight:400}
+/* the arena step has no title row (its name is big, top left): the rail rides above it, and the chip is dropped */
+.nav-ov:is([data-step=arena],[data-step=ready]) .nav-top{top:8px}.nav-ov:is([data-step=arena],[data-step=ready]) .nav-chip{display:none}
 @media(any-pointer:fine){.nav-touch{display:none}}
 @media(max-width:900px){.nav-crumbs{grid-template-columns:repeat(var(--n),38px)}.nav-crumbs li:not([aria-current=step]) span{display:none}.nav-crumbs li[aria-current=step] span{position:absolute;top:34px;white-space:nowrap}.nav-top{padding-bottom:20px}}
 @media(max-width:760px){.key-hint{display:none}.nav-games{flex-direction:column;bottom:8px;gap:6px}.nav-games .best{display:none}}
