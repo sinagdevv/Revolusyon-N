@@ -7,8 +7,10 @@ const out = process.argv[2] ?? 'fight.json', base = process.argv[3] ?? 'http://l
 const b = await chromium.launch({ executablePath: CHROME, headless: false, args: ARGS });
 const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 } }), p = await ctx.newPage(); p.setDefaultTimeout(30000);
 const errors = []; p.on('pageerror', e => errors.push(String(e).slice(0, 200))); p.on('console', m => m.type() === 'error' && errors.push(m.text().slice(0, 200)));
-const R = { when: new Date().toISOString(), url: base, preset: process.env.PRESET ?? 'default', phases: {}, rematches: [], errors };
-const sleep = ms => p.waitForTimeout(ms), log = (...a) => process.stderr.write(a.join(' ') + '\n');
+// NETLOG=1: every /models/fighters* download with its wire bytes and the stage it happened in (mark = last log() label)
+const net = []; let mark = 'boot'; if (process.env.NETLOG) p.on('requestfinished', async r => { if (/\/models\/fighters/.test(r.url())) net.push({ mark, url: r.url().split('/models/')[1], wire: (await r.sizes().catch(() => ({ responseBodySize: 0 }))).responseBodySize }); });
+const R = { net, when: new Date().toISOString(), url: base, preset: process.env.PRESET ?? 'default', phases: {}, rematches: [], errors };
+const sleep = ms => p.waitForTimeout(ms), log = (...a) => { mark = a.join(' '); process.stderr.write(a.join(' ') + '\n'); };
 if (process.env.PRESET) await ctx.addInitScript(v => { try { localStorage.setItem('revolusyon-settings', JSON.stringify({ state: JSON.parse(v), version: 2 })); } catch { /* none */ } }, process.env.PRESET);
 const click = async (loc, what) => { for (let i = 0; i < 40; i++) { try { await loc.first().click({ timeout: 1500, force: true }); log('clicked', what); return; } catch { await sleep(500); } } throw new Error('stuck: ' + what); };
 const btn = (n, o) => p.getByRole('button', { name: n, ...o });
@@ -36,12 +38,15 @@ await p.evaluate(() => {
   window.__wait = (name, ms = 20000) => new Promise(res => { const t0 = performance.now(), f = () => B().v.phase === name || performance.now() - t0 > ms ? res(B().v.phase) : setTimeout(f, 30); f(); });
   window.__turn = async () => { const b = B(); await window.__wait('plan'); for (const id of ['mid', 'light', 'guard', 'wait']) { try { if (b.choose(0, id)) break; } catch { /* this fighter has no such move */ } } b.lock(); };
 });
-if (process.env.LOAF) await p.evaluate(() => { window.__loaf = []; new PerformanceObserver(l => { for (const e of l.getEntries()) window.__loaf.push({ t: Math.round(e.startTime), d: Math.round(e.duration), block: Math.round(e.blockingDuration), scripts: e.scripts.map(x => `${x.invoker}|${x.sourceFunctionName}|${x.sourceURL.split('/').pop()}:${x.sourceCharPosition}|${Math.round(x.duration)}`) }); }).observe({ type: 'long-animation-frame', buffered: true }); });
+if (process.env.LOAF) await p.evaluate(() => { window.__loaf = []; new PerformanceObserver(l => { for (const e of l.getEntries()) window.__loaf.push({ t: Math.round(e.startTime), d: Math.round(e.duration), block: Math.round(e.blockingDuration), rs: Math.round(e.renderStart - e.startTime), sl: Math.round(e.styleAndLayoutStart - e.startTime), fsl: Math.round(e.scripts.reduce((a, x) => a + x.forcedStyleAndLayoutDuration, 0)), pause: Math.round(e.scripts.reduce((a, x) => a + x.pauseDuration, 0)), scripts: e.scripts.map(x => `${x.invoker}|${x.sourceFunctionName}|${x.sourceURL.split('/').pop()}:${x.sourceCharPosition}|${Math.round(x.duration)}`) }); }).observe({ type: 'long-animation-frame', buffered: true }); });
 R.phases.intro = await p.evaluate(() => window.__phase('intro', 15000)); log('intro', JSON.stringify(R.phases.intro));
 await p.evaluate(() => window.__wait('plan')); await sleep(300);
 // first plan: worst frames while the skill wheel opens (the documented first-open hitch)
-R.phases.plan = await p.evaluate(() => window.__phase('plan', 4000)); log('plan', JSON.stringify(R.phases.plan));
-if (process.env.LOAF) await p.evaluate(() => { window.__loaf.length = 0; }); await p.evaluate(() => window.__turn()); R.phases.act = await p.evaluate(() => window.__phase('act', 20000)); log('act', JSON.stringify(R.phases.act));
+if (process.env.TRACEPLAN) await b.startTracing(p, { categories: ['devtools.timeline', 'v8', 'v8.execute', 'blink', 'cc', 'gpu', 'disabled-by-default-v8.gc'] });
+R.phases.plan = await p.evaluate(() => window.__phase('plan', 4000)); if (process.env.TRACEPLAN) writeFileSync(process.env.TRACEPLAN, await b.stopTracing()); log('plan', JSON.stringify(R.phases.plan));
+if (process.env.LOAF) await p.evaluate(() => { window.__loaf.length = 0; }); if (process.env.TRACE) await b.startTracing(p, { categories: ['devtools.timeline', 'v8', 'v8.execute', 'blink', 'cc', 'gpu', 'disabled-by-default-v8.gc'] });
+await p.evaluate(() => window.__turn()); R.phases.act = await p.evaluate(() => window.__phase('act', 20000));
+if (process.env.TRACE) { const buf = await b.stopTracing(); writeFileSync(process.env.TRACE, buf); } log('act', JSON.stringify(R.phases.act));
 await p.evaluate(() => window.__wait('plan')); R.phases.plan2 = await p.evaluate(() => window.__phase('plan', 3000)); await p.evaluate(() => window.__turn()); R.phases.act2 = await p.evaluate(() => window.__phase('act', 20000));
 R.afterFirstTurns = await snap(); R.slow = await p.evaluate(() => window.__slow); if (process.env.LOAF) R.loaf = await p.evaluate(() => window.__loaf);
 for (let i = 1; i <= N; i++) {
@@ -53,7 +58,7 @@ for (let i = 1; i <= N; i++) {
 R.cycles = [];
 for (let i = 1; i <= +(process.env.CYCLES ?? 4); i++) {   // leave to the menu and start a whole new fight: Battle.dispose + arena trim
   await p.evaluate(() => window.__wait('plan', 30000)); await sleep(500); await click(p.locator('.rquit button'), 'leave'); await sleep(300); await click(p.locator('.rquit button').first(), 'leave-confirm'); await sleep(4000);
-  await toSelect(); await pickFight(i % 2 ? 1 : 6, i % 2 ? 6 : 1); await p.waitForFunction(() => window.__perf.engine.stage?.v?.phase, null, { timeout: 120000 }); await sleep(3000); await p.evaluate(() => window.gc?.()); await sleep(1000);
+  log("tex@leave", (await snap()).tex); await toSelect(); log("tex@select", (await snap()).tex); await pickFight(i % 2 ? 1 : 6, i % 2 ? 6 : 1); await p.waitForFunction(() => window.__perf.engine.stage?.v?.phase, null, { timeout: 120000 }); await sleep(3000); await p.evaluate(() => window.gc?.()); await sleep(1000);
   const s = await snap(); R.cycles.push({ n: i, ...s }); log('cycle', i, JSON.stringify(s)); writeFileSync(out, JSON.stringify(R, null, 1));
 }
 R.gpu = await p.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(x.UNMASKED_RENDERER_WEBGL); });

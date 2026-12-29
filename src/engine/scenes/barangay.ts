@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Engine, Stage } from '../engine';
-import { loadModel } from '../assets';
+import { loadModel, inSelectTier } from '../assets';
+import { loadFighter, releaseFighter } from '../loader/fighters';
 import { brushSheet, rng, tex } from '../paint';
 import { GLOW, WetGround } from '../ground';
 import { fontsReady } from '../sheets';
@@ -45,7 +46,7 @@ const SIG: Record<string, { clips: string[]; c: [string, string]; y: number; spr
 const NB = 40;
 /** the clip a skill's hover demo plays: the one the fight itself plays (so the preview is the move), else the stand-in */
 export const selectClip = (who: string, moveId: string) => LOOKS[who]?.clips[moveId]?.[0] ?? demoClip(who, moveId);
-interface Who { free: number; id: string; m: FighterModel; seat: Seat; rest?: Rest; sit: Spring; turn: Spring; lit: Spring; home: number; posing: number; bg: boolean; gap: number; shade: THREE.Mesh; tall: number }
+interface Who { free: number; id: string; m: FighterModel; seat: Seat; rest?: Rest; sit: Spring; turn: Spring; lit: Spring; home: number; posing: number; bg: boolean; full: Promise<void> | null; gap: number; shade: THREE.Mesh; tall: number }
 
 /** Character select: everyone round an ihawan in the barangay at night. */
 export class Barangay implements Stage {
@@ -56,7 +57,7 @@ export class Barangay implements Stage {
   private burst: THREE.Points; private bv = new Float32Array(NB * 3); private bt = 0; private bs = { g: 0, size: .08 };
 
   static async load(e: Engine) {
-    const [set, ...ms] = await Promise.all([loadModel('/models/scenes/barangay.glb'), ...CAST.map(f => FighterModel.load(f.id)), fontsReady()] as const) as unknown as [Awaited<ReturnType<typeof loadModel>>, ...FighterModel[]];
+    const [set, ...ms] = await Promise.all([loadModel('/models/scenes/barangay.glb'), ...inSelectTier(() => CAST.map(f => FighterModel.load(f.id))), fontsReady()] as const) as unknown as [Awaited<ReturnType<typeof loadModel>>, ...FighterModel[]];
     const b = new Barangay(e, set.scene, ms.slice(0, CAST.length)); b.update(.001, 0); await e.warm(b.scene); return b;   // one update first: it colours the smoke, which changes its shader
   }
   private constructor(private e: Engine, set: THREE.Group, models: FighterModel[]) {
@@ -70,7 +71,7 @@ export class Barangay implements Stage {
       const seat = SEATS[m.id], home = Math.atan2(FIRE.x - seat.x, FIRE.z - seat.z) + (seat.turn ?? 0); m.root.position.set(seat.x, 0, seat.z); m.root.rotation.y = home; m.light(0);
       const shade = new THREE.Mesh(shadeGeo, shadeMat); shade.position.set(seat.x, .015, seat.z); shade.rotation.y = Math.atan2(FIRE.x - seat.x, FIRE.z - seat.z); shade.renderOrder = 1; s.add(shade, m.root);
       const rest = seat.rest && new Rest(m, seat.rest); m.play(seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random() }); m.update(.01); m.root.updateMatrixWorld(true); const tall = m.bones.get('Head')!.getWorldPosition(new THREE.Vector3()).y + .3;
-      this.who.push({ free: 0, id: m.id, m, seat, rest, sit: new Spring(1), turn: new Spring(0), lit: new Spring(0), home, posing: 0, bg: false, gap: gestureGap(m.id), shade, tall });
+      this.who.push({ free: 0, id: m.id, m, seat, rest, sit: new Spring(1), turn: new Spring(0), lit: new Spring(0), home, posing: 0, bg: false, full: null, gap: gestureGap(m.id), shade, tall });
     }
     // the fire: painted tongues that climb through a hard-edged ramp of colours
     const fm = new THREE.ShaderMaterial({ uniforms: this.fu, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vUv;varying float vS;void main(){vUv=uv;vS=modelMatrix[3].z*3.7+modelMatrix[3].x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform sampler2D br;uniform float tm;varying vec2 vUv;varying float vS;void main(){vec2 u=vUv;float a=texture2D(br,vec2(u.x*.16+vS,u.y*.13-tm*.33)).r,b=texture2D(br,vec2(u.x*.3-vS,u.y*.24-tm*.61)).g;float x=(u.x-.5)+(a-.5)*.55*u.y;float w=.34*(1.-pow(u.y,1.25))*smoothstep(-.12,.1,u.y);float d=1.-abs(x)/max(w,.001);d+=(b-.5)*1.1*u.y;float k=d-u.y*.35;if(k<.05)discard;vec3 c=k>.74?vec3(4.2,2.9,1.3):k>.42?vec3(3.4,1.35,.28):k>.2?vec3(2.3,.55,.1):vec3(1.1,.16,.05);gl_FragColor=vec4(c,k<.2?.75:.95);}` }); this.own.push(fm);
@@ -96,7 +97,7 @@ export class Barangay implements Stage {
   /** pick flourish plus a quick camera punch-in; returns how long it lasts (s). Later calls cancel earlier ones: the countdown lives in `posing`, no timers. */
   confirm(id: string) {
     const w = this.who.find(w => w.id === id), sg = SIG[id]; if (!w || !sg) return 0; this.bt = 0; this.burst.visible = false;
-    let d = 0; for (const c of [...sg.clips, w.seat.pose, LOOKS[id]?.win]) if (c && (d = w.m.play(c, { fade: .2 })) > 0) break;   // a clip the GLB lacks plays nothing: fall back to the pick pose
+    void this.combat(w); let d = 0; for (const c of [...sg.clips, w.seat.pose, LOOKS[id]?.win]) if (c && (d = w.m.play(c, { fade: .2 })) > 0) break;   // a clip the GLB lacks plays nothing: fall back to the pick pose
     if (d <= 0) return 0; w.bg = false; w.posing = d + .2; this.pinch = 1; this.sent = id;
     if (!this.e.settings.reducedMotion) {
       const a = this.burst.geometry.attributes.color as THREE.BufferAttribute, k = [new THREE.Color(sg.c[0]), new THREE.Color(sg.c[1])], f = w.m.root.rotation.y, r = w.m.root.position, bv = this.bv;
@@ -107,11 +108,13 @@ export class Barangay implements Stage {
     }
     return d;
   }
-  private demoing = false;
+  private demoing = false; private want = '';
+  /** the select tier has only the idle/pose/gesture clips; the move demos come from the combat GLB, fetched once (the fight reuses that download) and its clips added to the same rig */
+  private combat(w: Who) { return w.full ??= loadFighter(w.id, 'combat').then(g => { for (const c of g.animations) if (!w.m.clips.has(c.name)) w.m.clips.set(c.name, c); }).catch(() => { /* demos stay idle */ }); }
   /** the fighter whose pick flourish is still playing after the step moved on: they stay up and facing us until it ends */
   private sent: string | null = null;
   /** shows a skill with its clip (cap 2.6 s, supers 3 s), then the expiry in update() blends back to idle; a newer call just replaces it (no timers). '' = pointer left the list: back to idle in .3 s */
-  demo(moveId: string) { const w = this.who.find(w => w.id === this.chosen); if (!w) return; if (!moveId) { if (this.demoing && w.posing > .3) w.posing = .3; return; } const c = selectClip(w.id, moveId), d = c ? w.m.play(c, { fade: .12 }) : 0; if (!d) return; this.demoing = true; w.bg = false; w.posing = Math.min(d, by(w.id)[moveId]?.kind === 'super' ? 3 : 2.6) + .1; }
+  demo(moveId: string) { const w = this.who.find(w => w.id === this.chosen); this.want = moveId; if (!w) return; if (!moveId) { if (this.demoing && w.posing > .3) w.posing = .3; return; } const c = selectClip(w.id, moveId); if (c && !w.m.clips.has(c) && !w.full) { void this.combat(w).then(() => { if (this.want === moveId && this.chosen === w.id) this.demo(moveId); }); return; } const d = c ? w.m.play(c, { fade: .12 }) : 0; if (!d) return; this.demoing = true; w.bg = false; w.posing = Math.min(d, by(w.id)[moveId]?.kind === 'super' ? 3 : 2.6) + .1; }
   tint(id: string, on: boolean) { this.who.find(w => w.id === id)?.m.tint(on); }
   /** the fighter under a point of the window, given as -1..1 */
   at(x: number, y: number): string | null {
@@ -157,7 +160,7 @@ export class Barangay implements Stage {
     this.goal.x += (Math.sin(t * .21) * .16 + this.lean.x * (sel ? .1 : .45)) * m; this.goal.y -= this.lean.y * (sel ? .05 : .16) * m; const T = still ? .01 : this.intro < 1 && !sel ? 2.4 : 1.15; this.pos.to(this.goal, T, dt); this.look.to(this.goalLook, T, dt); cam.position.copy(this.pos.at); cam.position.y = Math.max(.25, cam.position.y); this.punch = Math.max(0, this.punch - dt * 1.2); this.pinch = Math.max(0, this.pinch - dt * 2.5); cam.fov = this.fov.to(fov, T, dt); cam.lookAt(this.look.at); cam.updateProjectionMatrix();
     u.zoom.value = set.screenFx && !still ? clamp(-this.pos.speed.z * .004 - .012, 0, .05) : 0; this.ground.on = set.quality !== 'low'; this.ground.reflect(e.gl, this.scene, cam);
   }
-  dispose() { if (this.dead) return; this.dead = true; removeEventListener('pointermove', this.onMove); this.who.forEach(w => w.m.dispose()); this.ground.dispose(); this.smoke.dispose(); this.embers.dispose(); this.own.forEach(o => o.dispose()); }
+  dispose() { if (this.dead) return; this.dead = true; removeEventListener('pointermove', this.onMove); this.who.forEach(w => { w.m.dispose(); releaseFighter(w.id, 'select'); }); this.ground.dispose(); this.smoke.dispose(); this.embers.dispose(); this.own.forEach(o => o.dispose()); }
 }
 /** is c standing between a and b, or right in front of a? */
 const _v = new THREE.Vector3();
