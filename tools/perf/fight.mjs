@@ -58,7 +58,7 @@ for (let i = 1; i <= N; i++) {
 R.cycles = [];
 for (let i = 1; i <= +(process.env.CYCLES ?? 4); i++) {   // leave to the menu and start a whole new fight: Battle.dispose + arena trim
   await p.evaluate(() => window.__wait('plan', 30000)); await sleep(500); await click(p.locator('.rquit button'), 'leave'); await sleep(300); await click(p.locator('.rquit button').first(), 'leave-confirm'); await sleep(4000);
-  await toSelect(); await pickFight(i % 2 ? 1 : 6, i % 2 ? 6 : 1); await p.waitForFunction(() => window.__perf.engine.stage?.v?.phase, null, { timeout: 120000 }); await sleep(3000); await p.evaluate(() => window.gc?.()); await sleep(1000);
+  log("tex@leave", (await snap()).tex); await toSelect(); log("tex@select", (await snap()).tex); await pickFight(i % 2 ? 1 : 6, i % 2 ? 6 : 1); await p.waitForFunction(() => window.__perf.engine.stage?.v?.phase, null, { timeout: 120000 }); await sleep(3000); await p.evaluate(() => window.gc?.()); await sleep(1000);
   const s = await snap(); R.cycles.push({ n: i, ...s }); log('cycle', i, JSON.stringify(s)); writeFileSync(out, JSON.stringify(R, null, 1));
 }
 R.gpu = await p.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(x.UNMASKED_RENDERER_WEBGL); });
