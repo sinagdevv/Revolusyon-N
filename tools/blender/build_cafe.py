@@ -1,4 +1,4 @@
-"""The front of a small coffee shop at night, between the eskinita and the barangay. The camera comes in from +z and stops before the shop front at z = 0. The two neon signs in its windows are the menu; it leaves through the door in the middle."""
+"""The front of a small coffee shop at night, between the eskinita and the barangay. The camera comes in from +z and stops before the shop front at z = 0. The two neon signs in its windows are the menu; it leaves by turning right and walking down the street, towards +x."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from street import *
 start(); S = Street(); K, G, W = S.solid, S.glow, S.wires
@@ -70,6 +70,16 @@ A = S.pole(-6.1, 3.0, 8.6); B = S.pole(6.6, 3.0, 8.6); S.tangle(A, B, .7); C = S
 for (a, b, n) in (((-6.1, 5.0, 3.0), (0, 4.0, 1.05), 12), ((0, 4.0, 1.05), (6.6, 5.0, 3.0), 12)):
     W.wire(a, b, .45, r=.012); [G.ball(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 1.8 * t * (1 - t) - .09, a[2] + (b[2] - a[2]) * t, .055, '#ffcf7a', n=8, m=5, k=2.3) for t in [(k + .5) / n for k in range(n)]]
 S.bunting((-6.1, 7.0, 3.0), (6.6, 7.0, 3.0), .8, 20)
+# --- the street to the right: the camera turns and walks along it, so it needs both sides and an end
+K.box(24, .0, 1.2, 32, .16, 3.4, '#6f726e', grad=0); K.box(24, .0, 2.94, 32, .2, .12, '#9a9c94', grad=0); K.box(25, .0, 12.2, 32, .16, 2.4, '#6f726e', grad=0); K.box(25, .0, 11.0, 32, .2, .12, '#9a9c94', grad=0)
+for x, w, h in ((21.6, 6.6, 9), (28.6, 6.8, 12), (35.8, 7, 10)):
+    with at(x, 0, -1.0): S.building(w, 6, h, lit=.6)
+for x, w, h in ((12.5, 7, 10), (19.8, 7, 12.5), (27, 6.8, 9), (34.4, 7.4, 11)):
+    with at(x, 0, 13.2, math.pi): S.building(w, 6, h, lit=.6)
+with at(43, 0, 6.5, -math.pi / 2): S.building(16, 6, 12, lit=.75)
+S.stall(13.2, 2.0, .15); S.stall(20.5, 2.1, -.1); S.stall(17, 11.7, math.pi); S.stall(27.5, 2.1, .1); S.tree(24.2, 2.2, 5, 1.7); S.tree(11.2, 12, 5, 1.7)
+D = S.pole(16.5, 2.8, 8.6); F = S.pole(26.5, 2.8, 8.6); S.tangle(B, D, .8); S.tangle(D, F, .8); S.lamp(22.6, 11.6, math.pi); S.lamp(31.5, 2.6)
+for x in (11.5, 17.5, 23.5, 30): S.bunting((x, 6.6, -.6), (x + 1.2, 6.9, 12.8), .75, 22)
 # --- the two signs: neon tubing on a dark board hung in each window
 def blunt(k, word, x, y, z, size, tube, spacing, res):
     """bent tubing runs to long spikes at sharp corners (the A, the N): pull those points back to the line of the letter"""
