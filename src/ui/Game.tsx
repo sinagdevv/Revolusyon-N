@@ -16,6 +16,7 @@ import { useProgress } from '@/training/progress';
 import { TUTORIAL } from '@/training/scenario';
 import { last as lastStage } from './stages/last';
 import { Fight } from './Fight';
+import { Intro } from './Intro';
 import { Options } from './Options';
 import { Select } from './Select';
 import { Subtitles } from './Subtitles';
@@ -26,7 +27,7 @@ const SIGNS: [SignId, string][] = [['options', 'Options'], ['start', 'Huss it ou
 
 export function Game() {
   const root = useRef<HTMLElement>(null), closing = useRef(false), done = useRef(() => {}), host = useRef<HTMLDivElement>(null), eng = useRef<Engine | null>(null), city = useRef<Crossing | null>(null), btns = useRef<Partial<Record<SignId, HTMLButtonElement | null>>>({});
-  const [screen, setScreen] = useState<Screen>('loading'), [open, setOpen] = useState(false), [tries, setTries] = useState(0), [alley, setAlley] = useState<Alley | null>(null), [cafe, setCafe] = useState<Cafe | null>(null), [town, setTown] = useState<Barangay | null>(null), [arenas, setArenas] = useState<Arenas | null>(null), [engine, setEngine] = useState<Engine | null>(null), ready = useRef(false), broken = useRef(false), step = useMatch(m => m.step), [fight, setFight] = useState<Battle | Brawl | null>(null), bout = useRef<Battle | Brawl | null>(null);
+  const [screen, setScreen] = useState<Screen>('loading'), [intro, setIntro] = useState<'on' | 'leaving' | 'done'>('on'), [open, setOpen] = useState(false), [tries, setTries] = useState(0), [alley, setAlley] = useState<Alley | null>(null), [cafe, setCafe] = useState<Cafe | null>(null), [town, setTown] = useState<Barangay | null>(null), [arenas, setArenas] = useState<Arenas | null>(null), [engine, setEngine] = useState<Engine | null>(null), ready = useRef(false), broken = useRef(false), step = useMatch(m => m.step), [fight, setFight] = useState<Battle | Brawl | null>(null), bout = useRef<Battle | Brawl | null>(null);
 
   useEffect(() => {
     let live = true, raf = 0, later = 0, l: Alley | undefined, k: Cafe | undefined, b: Barangay | undefined, a: Arenas | undefined; broken.current = ready.current = false; useMatch.getState().go(START); void useSettings.persist.rehydrate(); void useProgress.persist.rehydrate(); let e: Engine;
@@ -68,10 +69,11 @@ export function Game() {
   return <main ref={root} data-open={open || undefined}>
     <h1 className="sr">Revolusyon</h1>
     <div ref={host} className="view" aria-hidden="true" data-off={screen === 'loading' || undefined} />
-    {screen === 'menu' && <nav aria-label="Main menu">{SIGNS.map(([id, label], i) => <button key={id} ref={b => { btns.current[id] = b; }} className="sign" aria-label={label} onPointerEnter={() => hover(id)} onPointerLeave={() => hover(null)} onFocus={() => hover(id)} onBlur={() => hover(null)} onKeyDown={e => arrows(e, i)} onClick={() => press(id)}><span aria-hidden="true">{label}</span></button>)}</nav>}
+    {screen === 'menu' && intro !== 'on' && <nav aria-label="Main menu">{SIGNS.map(([id, label], i) => <button key={id} ref={b => { btns.current[id] = b; }} className="sign" aria-label={label} onPointerEnter={() => hover(id)} onPointerLeave={() => hover(null)} onFocus={() => hover(id)} onBlur={() => hover(null)} onKeyDown={e => arrows(e, i)} onClick={() => press(id)}><span aria-hidden="true">{label}</span></button>)}</nav>}
     {open && <Options onReplay={replay} onLeave={() => { closing.current = true; city.current?.focusOptions(false); }} />}
-    {screen === 'loading' && <p className="center" role="status">Loading</p>}
-    {screen === 'error' && <div className="center" role="alert"><h2>The street didn&apos;t load</h2><p>Check your connection, and that this browser has 3D graphics (WebGL) turned on.</p><button className="btn main" onClick={() => { setScreen('loading'); setAlley(null); setCafe(null); setTown(null); setArenas(null); setTries(t => t + 1); }}>Try again</button></div>}
+    {/* the camera comes down over the crossing as the intro flies out of the fire */}
+    {intro !== 'done' && screen !== 'error' && <Intro key={tries} ready={screen === 'menu'} onLeave={() => { city.current?.reset(); setIntro('leaving'); }} onDone={() => setIntro('done')} />}
+    {screen === 'error' && <div className="center" role="alert"><h2>The street didn&apos;t load</h2><p>Check your connection, and that this browser has 3D graphics (WebGL) turned on.</p><button className="btn main" onClick={() => { setScreen('loading'); setIntro('on'); setAlley(null); setCafe(null); setTown(null); setArenas(null); setTries(t => t + 1); }}>Try again</button></div>}
     {screen === 'select' && engine && alley && <Select e={engine} alley={alley} cafe={cafe} town={town} arenas={arenas} onLeave={back} />}
     {screen === 'fight' && fight && (fight instanceof Brawl ? <Suntukan b={fight} onFighters={toFighters} onMenu={toMenu} /> : <Fight b={fight} onFighters={toFighters} onMenu={toMenu} />)}
     <Subtitles />

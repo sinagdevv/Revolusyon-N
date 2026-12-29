@@ -38,11 +38,12 @@ export class Barangay implements Stage {
 
   static async load(e: Engine) {
     const [set, ...ms] = await Promise.all([loadModel('/models/scenes/barangay.glb'), ...CAST.map(f => FighterModel.load(f.id)), fontsReady()] as const) as unknown as [Awaited<ReturnType<typeof loadModel>>, ...FighterModel[]];
-    const b = new Barangay(e, set.scene, ms.slice(0, CAST.length)); await e.warm(b.scene); return b;
+    const b = new Barangay(e, set.scene, ms.slice(0, CAST.length)); b.update(.001, 0); await e.warm(b.scene); return b;   // one update first: it colours the smoke, which changes its shader
   }
   private constructor(private e: Engine, set: THREE.Group, models: FighterModel[]) {
     const s = this.scene; s.background = new THREE.Color('#0d2029'); s.fog = new THREE.FogExp2('#123039', .024); const sky = nightSky(); this.own.push(sky.geometry, sky.material as THREE.Material, (sky.material as THREE.MeshBasicMaterial).map!); s.add(sky, dress(set, this.own, { glow: 1.25 }));
     this.ground = new WetGround(new THREE.PlaneGeometry(60, 50).rotateX(-Math.PI / 2).translate(0, 0, -8), yard(), .55); s.add(this.ground.mesh);
+    { const g = new THREE.PlaneGeometry(60, 14).rotateX(-Math.PI / 2).translate(0, -.02, 23), m = new THREE.MeshStandardMaterial({ color: '#1b252b', roughness: .95 }); this.own.push(g, m); s.add(new THREE.Mesh(g, m)); }   // the way in, which only a tall screen sees
     // light: a cold night, one ember at the centre, small warm and blue pools at the edges
     s.add(new THREE.HemisphereLight('#3f8a9e', '#141a22', .8)); const moon = keyLight('#5fb4cc', 1.7, [9, 14, -9], 13); s.add(moon, this.fireLight, lamp('#ffb45e', 16, 9, [-1.6, 2.1, -4.9]), lamp('#4fa8ff', 9, 6, [-5.1, 1.5, -2.1]), this.spot, this.spot.target);
     const shadeMap = tex(64, 128, (g, w, h) => { const q = g.createRadialGradient(w / 2, h * .8, 2, w / 2, h * .62, h * .6); q.addColorStop(0, 'rgba(0,0,0,.92)'); q.addColorStop(.45, 'rgba(0,0,0,.6)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); }), shadeMat = new THREE.MeshBasicMaterial({ map: shadeMap, color: '#06090d', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), shadeGeo = new THREE.PlaneGeometry(1.15, 3).rotateX(-Math.PI / 2).translate(0, 0, -1.1); this.own.push(shadeMap, shadeMat, shadeGeo);
@@ -61,7 +62,9 @@ export class Barangay implements Stage {
   }
   private onMove = (e: PointerEvent) => { this.pointer.set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); };
   /** call when this becomes the screen. `arrive` comes out of the alley at a run */
-  enter(arrive: boolean) { this.e.post.reset(.1, 160, 34, this.e.cam); this.intro = arrive && !this.e.settings.reducedMotion ? 0 : 1; this.hover = null; this.chosen = null; this.near.set(0); this.wide(this.e.cam); if (this.intro === 0) { this.goal.set(.1, 1.8, 19); this.goalLook.y += .5; } this.pos.set(this.goal); this.look.set(this.goalLook); if (this.intro === 0) this.pos.push(0, 0, -11); for (const w of this.who) { w.m.tint(false); w.sit.set(1); w.turn.set(0); w.posing = 0; w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random() }); } }
+  enter(arrive: boolean) { this.e.post.reset(.1, 160, 34, this.e.cam); this.intro = arrive && !this.e.settings.reducedMotion ? 0 : 1; this.hover = null; this.chosen = null; this.near.set(0); this.wide(this.e.cam); if (this.intro === 0) { this.goal.set(.1, 1.8, 19); this.goalLook.y += .5; } this.pos.set(this.goal); this.look.set(this.goalLook); if (this.intro === 0) this.pos.push(0, 0, -11); this.settle(); }
+  /** everyone back to their seat */
+  private settle() { for (const w of this.who) { w.m.tint(false); w.sit.set(1); w.turn.set(0); w.posing = 0; w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random() }); } }
   /** Glides to a fighter, who gets up, turns round and shows off; null goes back to the whole ring. */
   choose(id: string | null) {
     const old = this.who.find(w => w.id === this.chosen), w = this.who.find(w => w.id === id); if (old && old !== w) { old.m.play(old.seat.clip ?? 'Idle', { loop: true, fade: .4 }); old.posing = 0; old.m.tint(false); }
@@ -76,8 +79,16 @@ export class Barangay implements Stage {
   /** where to hang a fighter's name, in CSS pixels */
   label(id: string, W: number, H: number) { const w = this.who.find(w => w.id === id), r = w && this.box(w); return r ? { x: (r.x0 + r.x1 + 2) / 4 * W, y: (1 - r.y1) / 2 * H } : null; }
   private wide(c: THREE.PerspectiveCamera) { const k = clamp(1.6 / c.aspect, 1, 2.75), z = 7.4 + (k - 1) * 5.2; this.goal.set(0, 1.75 + (k - 1) * .9, z); this.goalLook.set(0, 1.02 + (c.aspect < 1 ? -.2 : -.12), -.6); }
-  update(dt: number, t: number) {
-    const { e, v } = this, cam = e.cam, set = e.settings, still = set.reducedMotion, u = e.post.u, m = still ? 0 : 1; this.intro = Math.min(1, this.intro + dt / 2.6); const sel = this.who.find(w => w.id === this.chosen), nk = this.near.to(sel ? 1 : 0, still ? .01 : 1.1, dt);
+  /** where a walk into the barangay starts: just inside its arch */
+  get gate() { this.wide(this.e.cam); return this.goal.z + 6; }
+  lens(aspect: number) { return clamp(40 * (1 + (1.6 / aspect - 1) * .28), 38, 58); }
+  /** gets the place ready to be seen from outside, through the arch */
+  before() { this.hover = this.prevHover = this.chosen = null; this.near.set(0); this.settle(); }
+  /** carries on a walk that began outside, from the same spot, looking the same way at the same speed */
+  walkIn(at: THREE.Vector3, dir: THREE.Vector3, speed: number) { const c = this.e.cam; this.e.post.reset(.1, 160, 34, c); this.intro = 0; this.pos.set(at); this.look.set(this.v.copy(dir).multiplyScalar(at.z + .6).add(at)); this.pos.push(0, 0, -speed); this.look.push(0, 0, 0); this.fov.set(c.fov); c.position.copy(at); c.lookAt(this.look.at); c.updateMatrixWorld(); }
+  /** `through`: only move the people and the fire, for someone looking in with that camera */
+  update(dt: number, t: number, through?: THREE.PerspectiveCamera) {
+    const { e, v } = this, cam = through ?? e.cam, set = e.settings, still = set.reducedMotion, u = e.post.u, m = still ? 0 : 1; if (!through) this.intro = Math.min(1, this.intro + dt / 2.6); const sel = this.who.find(w => w.id === this.chosen), nk = this.near.to(sel ? 1 : 0, still ? .01 : 1.1, dt);
     for (const w of this.who) {
       const on = w === sel, a = this.intro > .3 && (on || w.id === this.hover); const d = Math.atan2(cam.position.x - w.seat.x, cam.position.z - w.seat.z) - w.home, face = Math.atan2(Math.sin(d), Math.cos(d));
       w.turn.to(on ? face * .92 : 0, .8, dt); w.m.root.rotation.y = w.home + w.turn.x; const s = clamp(w.sit.to(on ? 0 : 1, .75, dt), 0, 1); w.lit.to(a ? 1 : sel ? -.2 : 0, .3, dt); w.m.light(clamp(w.lit.x, -.25, 1));
@@ -91,8 +102,9 @@ export class Barangay implements Stage {
     if (!still) this.fu.tm.value = t % 600; const fl = still ? 1 : .9 + .1 * Math.sin(t * 11) * Math.sin(t * 7.3) + .06 * Math.sin(t * 23); this.fireLight.intensity = 46 * fl * (1 - nk * .35); this.fireLight.position.x = Math.sin(t * 9) * .04 * m; const yaw = Math.atan2(cam.position.x, cam.position.z - .35); for (const f of this.flames) { f.rotation.y = yaw; f.scale.set(1 - nk * .25, 1 - nk * .5, 1); }
     const { o, col } = this, N = Math.ceil(this.sparks.length * set.particles); this.embers.count = still ? 0 : N; this.sparks.forEach((p, i) => { p.a = (p.a + dt * (.16 + p.s * .2)) % 1; o.position.set(p.x * .4 + Math.sin(p.a * 9 + i) * .22 * p.a + p.a * p.a * .7, .75 + p.a * 3.4, .35 + p.z * .8); o.quaternion.copy(cam.quaternion); o.rotateZ(i + t); o.scale.set(.028, .012, 1).multiplyScalar((1 - p.a) * (.7 + p.s)); o.updateMatrix(); this.embers.setMatrixAt(i, o.matrix); }); this.embers.instanceMatrix.needsUpdate = true;
     this.smoke.count = set.particles > .05 ? Math.ceil(26 * set.particles) : 0; this.puffs.forEach((a, i) => { a = this.puffs[i] = (a + dt * .075 * (still ? .3 : 1)) % 1; o.position.set(a * a * 1.7 + Math.sin(a * 6 + i) * .22, 1.35 + a * 5.6, .2 - a * .9); o.quaternion.copy(cam.quaternion); o.rotateZ(i * 1.7); o.scale.setScalar((.55 + a * 2.7) * Math.min(1, a * 7, (1 - a) * 3)); o.updateMatrix(); this.smoke.setMatrixAt(i, o.matrix); const h = Math.exp(-a * 3) * (1 - nk * .7); this.smoke.setColorAt(i, col.setRGB(.025 + 1.5 * h, .06 + .42 * h, .07 + .08 * h)); }); this.smoke.instanceMatrix.needsUpdate = true; if (this.smoke.instanceColor) this.smoke.instanceColor.needsUpdate = true;
+    if (through) { this.ground.on = set.quality !== 'low'; return this.ground.reflect(e.gl, this.scene, cam); }
     // camera
-    this.lean.lerp(still ? v.set(0, 0, 0) as unknown as THREE.Vector2 : this.pointer, Math.min(1, dt * 2.4)); this.wide(cam); let fov = clamp(40 * (1 + (1.6 / cam.aspect - 1) * .28), 38, 58);
+    this.lean.lerp(still ? v.set(0, 0, 0) as unknown as THREE.Vector2 : this.pointer, Math.min(1, dt * 2.4)); this.wide(cam); let fov = this.lens(cam.aspect);
     if (sel) {
       const p = sel.seat, big = sel.tall > 2 ? sel.tall / 1.95 : 1, a = p.view, wide = cam.aspect > 1.05, half = Math.tan(19 / 57.3), D = (wide ? 3.5 : 5.0) * big, dx = Math.sin(a), dz = Math.cos(a), side = wide ? half * D * cam.aspect * .4 : 0, drop = wide ? .1 : half * D * .5; fov = 38 - this.punch * 5;
       this.goal.set(p.x + dx * D + dz * side, .98 * big - drop + .12, p.z + dz * D - dx * side); this.goalLook.set(p.x + dz * side, .92 * big - drop, p.z - dx * side);

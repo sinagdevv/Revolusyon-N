@@ -2,3 +2,6 @@
 .cafe-says{position:absolute;left:0;right:0;bottom:max(6vh,env(safe-area-inset-bottom));margin:0;padding-inline:var(--pad);text-align:center;font-size:clamp(24px,2.6vw,40px);line-height:1.05;color:var(--ink);text-shadow:0 0 14px #05090e,0 3px 0 #05060b;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .22s cubic-bezier(.16,1,.3,1)}
 .cafe-says[data-on]{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.cafe-says{transition:none}}
+/* the portraits rise once the barangay is in view, not on top of the change of scene */
+.roster{animation:rosterin .5s cubic-bezier(.16,1,.3,1) .55s both}@keyframes rosterin{from{opacity:0;transform:translateY(24px)}}
+@media(prefers-reduced-motion:reduce){.roster{animation:none}}
