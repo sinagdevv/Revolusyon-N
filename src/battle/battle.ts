@@ -18,6 +18,8 @@ import { FighterModel } from './show/model';
 import { Fx } from './show/fx';
 import { TWIN } from './show/looks';
 import { Poster } from './show/poster';
+import { Victory } from './show/victory';
+import { passiveFx } from './feedback/passiveFx';
 import { tally } from './rules/tally';
 import { matchStats, type MatchStats } from './stats';
 import { Marks } from './show/marks';
@@ -60,15 +62,15 @@ export class Battle implements Stage {
   }
   private constructor(private e: Engine, private arena: Arena, readonly match: Match, private F: Fighter[], private G: Fighter[]) {
     this.cinema = new Cinema(e); this.street = arena.scene; this.before = new Set(this.street.children); this.pvp = match.mode === 'pvp'; this.afb = new AudioFeedback(this.feedback, !this.pvp); this.feedback.on(e => voice.onEvent(e, !!this.cinema.now)); voice.room(String(match.arena ?? '')); FighterModel.light(String(match.arena ?? '')); this.feedback.on(e => this.environment(e)); const K = F.map(f => kit(f.who)); this.names = K.map((k, i) => k.name + (K[0] === K[1] ? ` ${i + 1}` : '')) as [string, string]; this.colors = [K[0].color, mirrored(match) ? '#6fc4ff' : K[1].color];
-    this.fx = new Fx(e, this.street); const Kit = showKit(e, this.fx);
+    this.fx = new Fx(e, this.street); const Kit = showKit(e, this.fx); { const T = F.map(f => f.tones.map(c => c.clone().multiplyScalar(2))); passiveFx(this.feedback, this.fx, i => this.F[i].root.position, i => T[i]); }
     this.show = new Kit(F, false, { hit: (a, b, d, n, p, pw) => this.onHit(a, b, d, n, p, pw), shout: (i, s, t) => this.marks?.shout(s, this.colors[i], t), note: (i, s) => this.marks?.float(s, F[i].x, F[i].y + 2.15, { big: true, color: this.colors[i] }), clash: () => this.marks?.combo(this.show.combo, 'clashes', 0), trap: (o, x, s) => this.setTrap(o, x, s), jolt: k => { this.jolt = Math.max(this.jolt, k); }, event: e => { this.feedback.emit(e); }, guard: i => this.auras[i].guarded(false), done: () => this.onDone(), ko: () => { this.marks?.clear(); this.marks?.shout('K.O.!', '#ff3b30', .95); }, crown: i => this.crown(i), film: (i, id) => this.cinema.has(F[i].who, id), roll: (i, id) => this.roll(i, id) });
     this.gshow = new Kit(G, true); this.gshow.rate = PACE; for (const f of [...F, ...G]) this.street.add(f.root); G.forEach(f => f.show(false));
     this.auras = F.map((f, i) => { const a = new Aura(f, i, this.fx, this.colors[i]); this.street.add(a.root); this.own.push(a); return a; });
     this.beam = [0, 1].map(() => { const m = beam(); this.own.push(m.geometry, m.material as THREE.Material); m.visible = false; this.street.add(m); return m; }); this.floor = markers(); this.floor.all.forEach(m => { this.street.add(m); this.own.push(m.geometry, m.material as THREE.Material); });
-    this.street.add(this.poster.mesh); this.own.push(this.poster);
+    this.street.add(this.poster.mesh); this.own.push(this.poster, this.win);
     this.view = createStore<View>()(() => this.blank()); this.begin(false);
   }
-  /** every confirmed combat result; sound, the arena and the HUD listen here */ readonly feedback = new FeedbackBus(); private afb: AudioFeedback; private mus = false; private auras: Aura[]; private fx: Fx; private poster = new Poster(); private cinema: Cinema; private winner = 0; private cut = false; /** what was in the arena before the fight moved in */ private before: Set<THREE.Object3D>;
+  /** every confirmed combat result; sound, the arena and the HUD listen here */ readonly feedback = new FeedbackBus(); private afb: AudioFeedback; private mus = false; private auras: Aura[]; private fx: Fx; private poster = new Poster(); private win = new Victory(() => this.e.settings); private cinema: Cinema; private winner = 0; private cut = false; /** what was in the arena before the fight moved in */ private before: Set<THREE.Object3D>;
   private blank(): View { return { phase: 'intro', S: fresh(this.F[0].who, this.F[1].who, this.seed), hp: [100, 100], seat: 0, draft: [none(), none()], rumor: null, caption: '', spot: -1, replay: 0, turns: 0, film: -1 }; }
   /** builds every shader ahead of time, for the picture buffer the fight is drawn into, so the first big move doesn't stutter */
   private async warm() { const { e, fx, street: scene } = this, some = [fx.reel(1), fx.bubble('Uy!', 1), fx.trapMesh('coin'), fx.trapMesh('soap'), ...this.F.flatMap(f => { const ps = kit(f.who).moves.flatMap(m => m.prop ? [m.prop] : []); return [...ps, ...(ps.includes('notes') ? ['note' as const] : []), ...(ps.includes('bigcat') ? ['wall' as const] : []), ...(f.who === 'mayor-bulsa' ? ['guard' as const] : []), ...(f.who === 'lola-volta' ? ['wire' as const] : [])].map(p => fx.things.get(f, p)).concat(['veg', 'boxes'].flatMap(k => ps.includes(k as 'veg') ? [1, 2, 3, 4, 5].map(n => fx.things.get(f, k as 'veg', n)) : [])); })]; this.F.forEach(f => fx.after(f)); scene.add(...some); e.post.aim(); const p = e.gl.compileAsync(scene, e.cam); e.gl.setRenderTarget(null); await p; if (this.gone) return; e.rehearse(scene, scene.children.filter(o => !this.before.has(o))); scene.remove(...some); fx.clear();
@@ -150,11 +152,11 @@ export class Battle implements Stage {
   }
   /** the winner alone, facing the camera, in front of the broken street */
   private crown(w: number) {
-    const W = this.F[w], still = this.fx.still; this.winner = w; this.fx.clear(); this.marks?.clear(); [0, 1].forEach(i => this.setTrap(i, null)); this.F[1 - w].show(false); W.show(true); W.white = 0; W.idle = 0; W.jit = 0; W.free(); W.place(W.x, 0); /* a last blow in the air must not leave them up there */ W.snap('win'); const [clip, at] = W.look.pose; W.own(clip, { lead: .5, hit: at, hold: true, stop: true });
+    const W = this.F[w], still = this.fx.still; this.winner = w; this.fx.clear(); this.marks?.clear(); [0, 1].forEach(i => this.setTrap(i, null)); this.F[1 - w].show(false); W.show(true); W.white = 0; W.idle = 0; W.jit = 0; W.free(); W.place(W.x, 0); /* a last blow in the air must not leave them up there */ W.snap('win'); const [clip, at] = W.look.pose, lead = Math.max(.45, W.lasts(clip) * at); W.own(clip, { lead, hit: at, hold: true }); this.win.show(W); this.win.arm(lead);   // plays to its peak at the clip's own speed, then creeps on (Victory.tick)
     this.poster.show(this.colors[w], W.tones[1], still); this.pose(); Object.assign(this.cur, { a: this.goal.a, y: this.goal.y, r: this.goal.r * (still ? 1 : 1.35) }); this.cur.t.copy(this.goal.t); if (!still) this.show.impT = .07;
   }
   /** back to the street, with a cut: the camera must not sweep round from the victory picture */
-  private unCrown() { if (!this.poster.on) return; this.poster.hide(); this.F.forEach(f => f.show(true)); this.cut = true; }
+  private unCrown() { if (!this.poster.on) return; this.poster.hide(); this.win.hide(); this.F.forEach(f => f.show(true)); this.cut = true; }
   /** the camera for the victory picture: the winner to the right of the words, or above them on a tall screen */
   private pose() { const W = this.F[this.winner], tall = this.e.cam.aspect < 1, a = W.face * (W.look.pose[2] * W.face > 0 ? Math.PI - .95 : .95), off = tall ? 0 : Math.min(.86, this.e.cam.aspect * .48); this.camK = 7; this.goTo(a, tall ? 1.2 : 1.0, tall ? 2.5 : 2.5, W.x - Math.cos(a) * off, tall ? .7 : 1.24, Math.sin(a) * off); }
   /** the match in numbers, for the result */
@@ -218,7 +220,7 @@ export class Battle implements Stage {
       const s = this.e.settings; if (slow && s.ghosts && this.v.draft[this.v.seat].id) { if (this.gshow.done) { this.loop += dt; if (this.loop > .55 && !s.freeze) { this.gshow.play(this.gshow.R); this.loop = 0; this.G.forEach(f => f.snap('idle')); } } else this.gshow.tick(dt * (s.slow ? .25 : 1)); }
     }
     this.clock += dt * pace; fx.tick(show, dt, d); this.e.post.u.inkFar.value = this.poster.on ? 5 : 60 - 51 * fx.dark; const showing = phase !== 'intro' && !this.poster.on; this.auras.forEach(a => a.tick(dt, showing, phase === 'plan')); for (const t of this.traps) if (t?.userData.spin) t.rotation.y += dt * 2.4;
-    if (this.poster.on) { this.pose(); this.poster.tick(dt, this.e.cam.aspect, fx.still); }
+    if (this.poster.on) { this.pose(); this.poster.tick(dt, this.e.cam.aspect, fx.still); this.win.tick(dt, this.e.cam); }
     this.look(dt); this.floor.tick(this.t); this.marks?.tick(dt, this.e.cam, F, phase === 'plan'); if (this.jolt) this.arena.jolt(this.jolt); this.jolt = 0; this.arena.update(this.e, this.clock, dt);
   }
   /** development only: makes the bot's next move this one */
