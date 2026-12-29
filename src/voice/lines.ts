@@ -1,5 +1,6 @@
 import { TOMAS, PROMPTITA, HOARDENCIA, MAYOR } from './script/a';
 import { MARITES, SUGA, BOY, LOLA } from './script/b';
+import { FILM } from './script/film';
 import type { Clip, PoolSlot, Script, Slot } from './types';
 
 export const SCRIPTS: Record<string, Script> = { 'tomas-tagay': TOMAS, promptita: PROMPTITA, hoardencia: HOARDENCIA, 'mayor-bulsa': MAYOR, marites: MARITES, 'suga-roll': SUGA, 'boy-bakal': BOY, 'lola-volta': LOLA };
@@ -13,6 +14,7 @@ export const SLOT: Record<Slot, { priority: number; chance: number; cooldownMs: 
   heavy: { priority: 2, chance: .75, cooldownMs: 1800, emotion: 'big effort', dir: 'Committed full-body effort. Louder, longer exhale.' },
   skill: { priority: 5, chance: .7, cooldownMs: 2500, emotion: 'signature', dir: 'The character\'s own move: say it the way they would in life, with the attitude of the skill.' },
   super: { priority: 7, chance: 1, cooldownMs: 0, emotion: 'triumphant', dir: 'Peak of the character. Big, but still a person: no anime shouting.' },
+  film: { priority: 7, chance: 1, cooldownMs: 0, emotion: 'on stage', dir: 'Said to the picture, in the film of the super. Close to the microphone, acted, unhurried: the shot is timed to it.' },
   guard: { priority: 3, chance: .6, cooldownMs: 1500, emotion: 'defensive', dir: 'Quick reaction while bracing. Clipped.' },
   parry: { priority: 3, chance: .9, cooldownMs: 1500, emotion: 'smug', dir: 'Confident, almost smug: they saw it coming.' },
   dodge: { priority: 3, chance: .7, cooldownMs: 1500, emotion: 'cheeky', dir: 'Light and quick; a half-laugh is fine.' },
@@ -72,7 +74,9 @@ function build(): Clip[] {
   for (const [k, v] of Object.entries(ANNOUNCER)) v.forEach((r, i) => out.push(make('announcer', 'announcer', k, r, i + 1)));
   return out;
 }
-export const CLIPS: Clip[] = build();
+/** the lines of each super's film, in order, with the second each one starts */
+export const FILM_LINES = new Map(Object.entries(FILM).map(([k, l]) => { const [who, move] = k.split('/'); return [k, l.map(([at, raw], i) => ({ at, clip: make(who, 'film', move, raw, i + 1) }))] as const; }));
+export const CLIPS: Clip[] = [...build(), ...[...FILM_LINES.values()].flatMap(l => l.map(x => x.clip))];
 export const BY_ID = new Map(CLIPS.map(c => [c.id, c]));
 export const poolKey = (who: string, slot: Slot, key?: string) => `${who}|${slot}|${key ?? ''}`;
 export const POOLS = new Map<string, Clip[]>();

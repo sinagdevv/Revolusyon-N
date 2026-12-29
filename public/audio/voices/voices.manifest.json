@@ -1,4 +1,205 @@
 {
-  "note": "Delivered recordings only. Add an entry per clip id once its file exists under public/audio/voices/. See docs/VOICE_RECORDING_GUIDE.md.",
-  "clips": {}
+  "note": "Delivered recordings only. Add an entry per clip id once its file exists under public/audio/voices/. See docs/VOICE_RECORDING_GUIDE.md. The film lines are TEMPORARY AI placeholders.",
+  "clips": {
+    "tomas-tagay.film.karaoke.1": {
+      "file": "voices/tomas-tagay/film.karaoke.1.ogg",
+      "dur": 2.58,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Paolo - Friendly and Laid-back\""
+    },
+    "tomas-tagay.film.karaoke.2": {
+      "file": "voices/tomas-tagay/film.karaoke.2.ogg",
+      "dur": 2.44,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Paolo - Friendly and Laid-back\""
+    },
+    "tomas-tagay.film.karaoke.3": {
+      "file": "voices/tomas-tagay/film.karaoke.3.ogg",
+      "dur": 1.68,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Paolo - Friendly and Laid-back\""
+    },
+    "promptita.film.master.1": {
+      "file": "voices/promptita/film.master.1.ogg",
+      "dur": 2.72,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Teacher Tere - Caring and Sweet Teacher\""
+    },
+    "promptita.film.master.2": {
+      "file": "voices/promptita/film.master.2.ogg",
+      "dur": 1.71,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Teacher Tere - Caring and Sweet Teacher\""
+    },
+    "promptita.film.master.3": {
+      "file": "voices/promptita/film.master.3.ogg",
+      "dur": 2.06,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Teacher Tere - Caring and Sweet Teacher\""
+    },
+    "hoardencia.film.avalanche.1": {
+      "file": "voices/hoardencia/film.avalanche.1.ogg",
+      "dur": 2.16,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Trisha - Conversational & Confident\""
+    },
+    "hoardencia.film.avalanche.2": {
+      "file": "voices/hoardencia/film.avalanche.2.ogg",
+      "dur": 0.8,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Trisha - Conversational & Confident\""
+    },
+    "hoardencia.film.avalanche.3": {
+      "file": "voices/hoardencia/film.avalanche.3.ogg",
+      "dur": 2.11,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Trisha - Conversational & Confident\""
+    },
+    "mayor-bulsa.film.approved.1": {
+      "file": "voices/mayor-bulsa/film.approved.1.ogg",
+      "dur": 1.14,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Mike - Podcast Host\""
+    },
+    "mayor-bulsa.film.approved.2": {
+      "file": "voices/mayor-bulsa/film.approved.2.ogg",
+      "dur": 1.78,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Mike - Podcast Host\""
+    },
+    "mayor-bulsa.film.approved.3": {
+      "file": "voices/mayor-bulsa/film.approved.3.ogg",
+      "dur": 2.21,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Mike - Podcast Host\""
+    },
+    "marites.film.town.1": {
+      "file": "voices/marites/film.town.1.ogg",
+      "dur": 0.76,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Esther - Natural, Clear, and Balanced\""
+    },
+    "marites.film.town.2": {
+      "file": "voices/marites/film.town.2.ogg",
+      "dur": 1.74,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Esther - Natural, Clear, and Balanced\""
+    },
+    "marites.film.town.3": {
+      "file": "voices/marites/film.town.3.ogg",
+      "dur": 1.38,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Esther - Natural, Clear, and Balanced\""
+    },
+    "marites.film.town.4": {
+      "file": "voices/marites/film.town.4.ogg",
+      "dur": 1.96,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Esther - Natural, Clear, and Balanced\""
+    },
+    "suga-roll.film.jackpot.1": {
+      "file": "voices/suga-roll/film.jackpot.1.ogg",
+      "dur": 1.74,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Luigi - Conversational & Expressive\""
+    },
+    "suga-roll.film.jackpot.2": {
+      "file": "voices/suga-roll/film.jackpot.2.ogg",
+      "dur": 1.94,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Luigi - Conversational & Expressive\""
+    },
+    "suga-roll.film.jackpot.3": {
+      "file": "voices/suga-roll/film.jackpot.3.ogg",
+      "dur": 1.54,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Luigi - Conversational & Expressive\""
+    },
+    "boy-bakal.film.demo.1": {
+      "file": "voices/boy-bakal/film.demo.1.ogg",
+      "dur": 1.62,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Ramon - Steady and Heartfelt\""
+    },
+    "boy-bakal.film.demo.2": {
+      "file": "voices/boy-bakal/film.demo.2.ogg",
+      "dur": 1.94,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Ramon - Steady and Heartfelt\""
+    },
+    "boy-bakal.film.demo.3": {
+      "file": "voices/boy-bakal/film.demo.3.ogg",
+      "dur": 1.94,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Ramon - Steady and Heartfelt\""
+    },
+    "lola-volta.film.mecha.1": {
+      "file": "voices/lola-volta/film.mecha.1.ogg",
+      "dur": 2.48,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Aling Loleng - Confident\""
+    },
+    "lola-volta.film.mecha.2": {
+      "file": "voices/lola-volta/film.mecha.2.ogg",
+      "dur": 1.76,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Aling Loleng - Confident\""
+    },
+    "lola-volta.film.mecha.3": {
+      "file": "voices/lola-volta/film.mecha.3.ogg",
+      "dur": 1.16,
+      "gainDb": 0,
+      "status": "TEMPORARY",
+      "license": "AI placeholder made with ElevenLabs on the project account: not for release; check the plan's terms and replace with a recording",
+      "by": "ElevenLabs eleven_v4, voice \"Aling Loleng - Confident\""
+    }
+  }
 }

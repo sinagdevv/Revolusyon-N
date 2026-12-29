@@ -1,8 +1,8 @@
 # Filipino Voice Script
 
-Generated from `src/voice/script/`. **Every line is SCRIPTED: none has been recorded.** Wording is original and written as everyday Metro Manila speech, but it has **not been reviewed by a native-speaker editor yet**; do that before recording. `Filipino | English`: the English is only the subtitle gloss.
+Generated from `src/voice/script/`. **No line has been recorded by an actor.** 25 have a TEMPORARY AI placeholder (the films of the supers); the rest are SCRIPTED only. Wording is original and written as everyday Metro Manila speech, but it has **not been reviewed by a native-speaker editor yet**; do that before recording. `Filipino | English`: the English is only the subtitle gloss.
 
-Total scripted lines: **635** (121 short efforts/one-word remarks, 514 sentences).
+Total scripted lines: **660** (121 short efforts/one-word remarks, 539 sentences).
 
 ## Announcer (11 lines)
 
@@ -48,7 +48,7 @@ Total scripted lines: **635** (121 short efforts/one-word remarks, 514 sentences
 
 - `announcer.announcer.rematch.1` ISA PA? *(ONE MORE?)*
 
-## Suga-Roll (78 lines)
+## Suga-Roll (81 lines)
 
 
 **hover**
@@ -219,7 +219,13 @@ Total scripted lines: **635** (121 short efforts/one-word remarks, 514 sentences
 
 - `suga-roll.matchup.promptita.1` Tita, may sure win ba 'yan? *(Tita, is that a sure win?)*
 
-## Boy Bakal (78 lines)
+**film · Jackpot 777**
+
+- `suga-roll.film.jackpot.1` Isang ikot na lang... *(Just one more spin...)*
+- `suga-roll.film.jackpot.2` Sige na, sige na! *(Come on, come on!)*
+- `suga-roll.film.jackpot.3` JACKPOT, PRE! *(JACKPOT, BRO!)*
+
+## Boy Bakal (81 lines)
 
 
 **hover**
@@ -390,7 +396,13 @@ Total scripted lines: **635** (121 short efforts/one-word remarks, 514 sentences
 
 - `boy-bakal.matchup.hoardencia.2` Sige po, ma'am. Teka lang. *(Sure, ma'am. One moment.)*
 
-## Marites (78 lines)
+**film · Demolition Day**
+
+- `boy-bakal.film.demo.1` Tapos na ang break. *(Break's over.)*
+- `boy-bakal.film.demo.2` Walang permit? Giba. *(No permit? Tear it down.)*
+- `boy-bakal.film.demo.3` Pulido. Uwian na. *(Clean work. Time to go home.)*
+
+## Marites (82 lines)
 
 
 **hover**
@@ -561,7 +573,14 @@ Total scripted lines: **635** (121 short efforts/one-word remarks, 514 sentences
 
 - `marites.matchup.promptita.2` Ay, fake news 'yan, mare. *(Oh, that's fake news, mare.)*
 
-## Lola Volta (78 lines)
+**film · Talk of the Town**
+
+- `marites.film.town.1` Ano raw? *(They said what?)*
+- `marites.film.town.2` 'Wag mong ipagkakalat, ha? *(Don't go spreading this, okay?)*
+- `marites.film.town.3` Alam na ng lahat! *(Everybody knows!)*
+- `marites.film.town.4` Hindi sa akin galing 'yan! *(You didn't hear it from me!)*
+
+## Lola Volta (81 lines)
 
 
 **hover**
@@ -732,7 +751,13 @@ Total scripted lines: **635** (121 short efforts/one-word remarks, 514 sentences
 
 - `lola-volta.matchup.mayor-bulsa.1` Hijo, saan na 'yung ayuda ko? *(Hijo, where's my aid?)*
 
-## Promptita (75 lines)
+**film · Mecha Lola**
+
+- `lola-volta.film.mecha.1` Akala mo, mahina na si Lola? *(You think Lola's gone weak?)*
+- `lola-volta.film.mecha.2` Kapit lang, mga apo! *(Hold on tight, kids!)*
+- `lola-volta.film.mecha.3` Ako naman ngayon! *(Now it's my turn!)*
+
+## Promptita (78 lines)
 
 
 **hover**
@@ -897,7 +922,13 @@ Total scripted lines: **635** (121 short efforts/one-word remarks, 514 sentences
 
 - `promptita.matchup.suga-roll.2` May napanood akong ganyan, anak! *(I watched a video about that, dear!)*
 
-## Tomas Tagay (78 lines)
+**film · Masterpiece**
+
+- `promptita.film.master.1` Pusa. May pakpak. Enter! *(A cat. With wings. Enter!)*
+- `promptita.film.master.2` Ay, nag-hang? *(Oh no, did it freeze?)*
+- `promptita.film.master.3` Obra maestra 'to, 'nak! *(It's a masterpiece, dear!)*
+
+## Tomas Tagay (81 lines)
 
 
 **hover**
@@ -1065,7 +1096,13 @@ Total scripted lines: **635** (121 short efforts/one-word remarks, 514 sentences
 
 - `tomas-tagay.matchup.mayor-bulsa.1` Mayor, nasaan 'yung covered court? *(Mayor, where's the covered court?)*
 
-## Hoardencia (78 lines)
+**film · Karaoke Night**
+
+- `tomas-tagay.film.karaoke.1` Ahh... akin na 'yang mic. *(Ahh... hand me that mic.)*
+- `tomas-tagay.film.karaoke.2` MAHAAAL KITAAA! *(I LOOOVE YOU!)*
+- `tomas-tagay.film.karaoke.3` Isa pa! Isa pa! *(One more! One more!)*
+
+## Hoardencia (81 lines)
 
 
 **hover**
@@ -1236,7 +1273,13 @@ Total scripted lines: **635** (121 short efforts/one-word remarks, 514 sentences
 
 - `hoardencia.matchup.boy-bakal.1` Kuya, pakiabot 'yung nasa itaas. *(Kuya, please reach the one on top.)*
 
-## Mayor Cashiano Bulsa (81 lines)
+**film · Warehouse Avalanche**
+
+- `hoardencia.film.avalanche.1` Last stock? Akin 'to. *(Last stock? It's mine.)*
+- `hoardencia.film.avalanche.2` Hala... *(Uh-oh...)*
+- `hoardencia.film.avalanche.3` Sulit! Libre pa ang delivery! *(Worth it! Free delivery, too!)*
+
+## Mayor Cashiano Bulsa (84 lines)
 
 
 **hover**
@@ -1418,4 +1461,10 @@ Total scripted lines: **635** (121 short efforts/one-word remarks, 514 sentences
 **matchup · vs Lola Volta**
 
 - `mayor-bulsa.matchup.lola-volta.2` Nasa proseso po, Lola. *(It's being processed, Lola.)*
+
+**film · APPROVED!**
+
+- `mayor-bulsa.film.approved.1` Para sa bayan... *(For the people...)*
+- `mayor-bulsa.film.approved.2` ...at para sa akin! *(...and for me!)*
+- `mayor-bulsa.film.approved.3` Aprubado! Walang tanong-tanong! *(Approved! No questions asked!)*
 

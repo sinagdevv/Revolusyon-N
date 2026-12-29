@@ -55,16 +55,19 @@ export class VoiceSystem {
     if (!this.play(r.clip)) { this.dir.settle(r.clip.id, 0); return false; }
     return true;
   }
-  private play(c: Clip): boolean {
+  /** a line of a film: said when its moment comes, over whatever was being said. Without a recording it is still shown, for as long as it would take to say. */
+  tell(c: Clip) { for (const id of [...this.h.keys()]) this.stop(id); this.play(c, true); }
+  private play(c: Clip, film = false): boolean {
     const s = useSettings.getState(), t = this.take(c); let dur = c.dur;
-    if (t) {
-      const hnd = audio.speak(t.file, { gainDb: t.gainDb ?? c.gainDb, announcer: c.who === 'announcer', onEnd: () => this.done(c.id) });
-      if (!hnd) return false; this.h.set(c.id, hnd); dur = hnd.dur; this.dir.settle(c.id, performance.now() + dur * 1000);
-    } else if (this.dry) { const tm = window.setTimeout(() => { this.timers.delete(tm); this.done(c.id); }, dur * 1000); this.timers.add(tm); this.h.set(c.id, { stop: () => { clearTimeout(tm); this.timers.delete(tm); this.done(c.id); } }); }
+    const hnd = t && (!film || audio.loaded(t.file)) ? audio.speak(t.file, { gainDb: (t.gainDb ?? c.gainDb ?? 0) + (film ? 2.5 : 0), announcer: c.who === 'announcer', onEnd: () => this.done(c.id) }) : null;
+    if (t && !hnd && !film) return false;
+    if (hnd) {
+      this.h.set(c.id, hnd); dur = hnd.dur; this.dir.settle(c.id, performance.now() + dur * 1000);
+    } else if (this.dry || film) { const tm = window.setTimeout(() => { this.timers.delete(tm); this.done(c.id); }, dur * 1000); this.timers.add(tm); this.h.set(c.id, { stop: () => { clearTimeout(tm); this.timers.delete(tm); this.done(c.id); } }); }
     else return false;
     this.log.push({ id: c.id, t: performance.now() }); if (this.log.length > 300) this.log.splice(0, 150);
-    if (c.priority >= 6 && !c.effort) audio.duck(4, Math.min(dur, 2.5), .5);
-    if (s.subtitles && !muted(s) && (!c.effort || s.subtitleEfforts)) useSubs.getState().push({ id: c.id, who: c.who, name: nameOf(c.who), text: c.text, en: c.en, effort: c.effort });
+    if (c.priority >= 6 && !c.effort && (hnd || !film)) film ? audio.duck(8, dur, .5) : audio.duck(4, Math.min(dur, 2.5), .5);
+    if (s.subtitles && (film || !muted(s)) && (!c.effort || s.subtitleEfforts)) useSubs.getState().push({ id: c.id, who: c.who, name: nameOf(c.who), text: c.text, en: c.en, effort: c.effort });
     return true;
   }
   private done(id: string) { this.h.delete(id); useSubs.getState().drop(id); }
@@ -94,14 +97,14 @@ export class VoiceSystem {
   /** sets the room the voices sound in: open air, a street, a hall */
   room(stage: string) { audio.setRoom(stage); }
   /** the confirmed-event stream: everything here is already public */
-  onEvent(e: FeedbackEvent) {
+  onEvent(e: FeedbackEvent, /** a film is on and has lines of its own */ film = false) {
     const A = e.fighters[e.a], B = e.fighters[e.b], m = e.move, k = e.kind;
     switch (k) {
       case 'planStart': clearTimeout(this.idleT); this.idleT = window.setTimeout(() => { this.say({ who: e.fighters[Math.random() < .5 ? 0 : 1], slot: 'idle' }); }, 20000); break;
       case 'revealed': clearTimeout(this.idleT); break;
       case 'swing': case 'release': case 'boost': case 'superStart': case 'dash': {
         if (!A || !m) break; if (k === 'dash' && m.id !== 'dash') break;
-        const once = `${e.turn}:${e.beat}:${e.a}`; if (this.seen.has(once) && k !== 'superStart') break; this.seen.add(once); if (this.seen.size > 80) this.seen.clear();
+        const once = `${e.turn}:${e.beat}:${e.a}`; if (this.seen.has(once) && k !== 'superStart') break; this.seen.add(once); if (this.seen.size > 80) this.seen.clear(); if (film) break;
         const cat = String(m.cat).toLowerCase(), big = m.kind === 'super' || POOLS.has(poolKey(A, 'super', m.id));
         if (big) { if (this.say({ who: A, slot: 'super', key: m.id })) break; }
         else if (POOLS.has(poolKey(A, 'skill', m.id))) { const ch = k === 'dash' ? .35 : cat === 'special' ? SKILL_CHANCE.special : m.heavy ? SKILL_CHANCE.heavy : cat === 'attack' ? SKILL_CHANCE.attack : SKILL_CHANCE.other; if (this.say({ who: A, slot: 'skill', key: m.id, chance: ch })) break; }

@@ -6,6 +6,7 @@ import { Arena } from '@/engine/scenes/arenas';
 import { START, type ArenaId, type Level, type Mode } from '@/state/match';
 import { useSettings } from '@/state/settings';
 import { Fight } from '@/ui/Fight';
+import { Subtitles } from '@/ui/Subtitles';
 
 /** /lab?fight=suga-roll,marites,kanto,bot,normal goes straight into a fight. */
 export default function Bout({ q }: { q: string }) {
@@ -15,5 +16,5 @@ export default function Bout({ q }: { q: string }) {
     (async () => { a = await Arena.load(arena as ArenaId); if (!live) return a.dispose(); x = await Battle.load(e, a, { ...START, step: 'ready', mode: mode as Mode, level: level as Level, p1, p2, arena: arena as ArenaId }); if (!live) return x.dispose(); e.stage = x; setB(x); Object.assign(window, { rev: { e }, fight: x }); })().catch(y => { console.error(y); if (live) setErr(String(y)); });
     return () => { live = false; e.stage = null; x?.dispose(); a?.dispose(); e.dispose(); };
   }, [q]);
-  return <main><canvas ref={cv} className="stage" />{err && <p className="center" role="alert">{err}</p>}{b && <Fight b={b} onFighters={() => location.reload()} onMenu={() => location.reload()} />}</main>;
+  return <main><canvas ref={cv} className="stage" />{err && <p className="center" role="alert">{err}</p>}{b && <Fight b={b} onFighters={() => location.reload()} onMenu={() => location.reload()} />}<Subtitles /></main>;
 }
