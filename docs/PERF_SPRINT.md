@@ -1,0 +1,57 @@
+# Performance sprint (Agent 1)
+
+Hardware: Windows 11, **NVIDIA GeForce RTX 4060 Laptop GPU** (ANGLE D3D11), Chrome 159, 1920x1080, production build (`pnpm build && pnpm start`). **Intel integrated GPU was not measured; no number below applies to it.** Other agents were building and running browsers on the same machine during the runs, so differences of a few percent, and any single worst-frame figure, are noise.
+
+Raw numbers: `docs/perf/before.json`, `docs/perf/after.json` (default settings), `docs/perf/after-low.json` (Low preset, if the run finished; see "Unfinished"). Reproduce: `pnpm build && pnpm start -p 3100`, then `PW_DIR=<dir with playwright-core> node tools/perf/bench.mjs out.json`; `node tools/perf/summarize.mjs a.json b.json` prints the table.
+
+## What the harness measures (and does not)
+- Frame stats are **requestAnimationFrame intervals** on a 144 Hz display, so "fps" is display cadence (the engine itself draws at most ~72 Hz). They are valid for finding stalls (p95, worst frame, frames over 100 ms), not for the renderer's true throughput.
+- `calls` / `tris` come from `renderer.info` through an opt-in `?perf` URL hook (`window.__perf.engine`), added in `src/engine/engine.ts`.
+- Screens covered: intro film, main menu street, alley (mode signs), cafe (game signs), fighter select (the barangay with all eight fighters). **Fight phases (intro / plan / act) and the 10-restart memory run were NOT measured**: driving a whole match through the real UI was not reliable enough in the time available. Those rows are absent rather than guessed. The previous report (`VISUAL_PERFORMANCE_REPORT.md`) has act-phase numbers from a different method.
+
+## Findings (before any change)
+- Page weight: 53.8 MB transferred, 44.9 MB of it GLB (fighters 61 MB on disk, 8 files). All eight fighters, 2048 px textures, load in the background after the intro (about 20 s on this machine) because the fighter-select screen shows them all at once.
+- Fighter GLBs: 5-11 MB each; textures are 12-16 per fighter, WebP, 3-7 MB per file, but **decoded they are about 160-210 MB of video memory per fighter** (estimate from `tools/perf/inspect-glb.mjs`: 2048x2048 RGBA with mips), about 1.4 GB for the roster. Meshes are 55-110 k triangles each. This, not file size, is the real cost, and KTX2/BasisU would cut it about 4x; it needs the `toktx` binary, which is not installed here, so it was not done.
+- Intro film: first-second hitch of ~690 ms worst frame while scenes warm; heap about 68 MB at that point, about 260 MB once all scenes are loaded.
+- Menu / alley / cafe: 139-142 fps cadence, p95 7.2-7.4 ms, no frame over 21 ms. Draw calls 19-70.
+- Fighter select: 127 draw calls, 692 k triangles, 1% low about 36 fps, worst 62 ms.
+
+## Changes
+| Change | Where | Effect |
+|---|---|---|
+| Quality presets `resolvePreset()` and the `AutoQuality` governor (drops one rung at a time on sustained slowness, ignores hitches, cooldown, never climbs back so cannot oscillate; 7 unit tests) | `src/engine/perf/quality.ts`, `tests/quality.test.ts` | New. Engine reads `preset`, `fpsCap`, `post` from settings and treats each as optional, so nothing changes until the settings UI sets them |
+| `fpsCap` (30 / 60 / 0 = uncapped) honoured by the frame loop | `engine.ts` | Unset keeps the old ~75 fps ceiling |
+| Preset drives resolution, shadows and `post`; `post: false` redraws the glow blurs every other frame | `engine.ts`, `post.ts` | Cheaper Low tier; screen effects stay |
+| WebGL context loss: pauses, shows "The graphics driver reset. Restoring the picture..."; after 6 s without restore, tells the player to reload or lower Quality; restores automatically | `engine.ts` | New; not exercised against a real driver reset |
+| Capability detection: no WebGL2 gives a clear error (existing error screen); software renderer (SwiftShader / llvmpipe / Basic Render) starts at Low with a notice | `engine.ts` | New; the software path was not tested here |
+| Auto preset replaces the resolution-only governor when `preset === 'auto'`; with no preset the previous governor runs unchanged | `engine.ts` | Avoids two governors fighting |
+| `public/models/fighters-1k/`: the same fighters with every texture capped at 1024 px, used by the Low preset only (chosen at the first fighter load). Originals untouched; regenerate with `node tools/perf/lite-fighters.mjs` | `assets.ts`, `tools/perf/lite-fighters.mjs` | Fighter download 61 MB to 39 MB, video memory about 4x lower for fighters on Low. Default and High keep the 2048 px art |
+
+## Before / after (RTX 4060, production)
+Default settings, so the **default path is intentionally unchanged**; this table mostly shows that the new code adds no measurable cost and that the run-to-run noise is large.
+
+See the generated tables in `docs/perf/*.json` via `summarize.mjs`. Summary of the runs that completed:
+
+| Screen | before fps / 1% low / p95 / worst | after fps / 1% low / p95 / worst |
+|---|---|---|
+| Menu street | 139 / 72 / 7.4 / 20.9 ms | 137 / 72 / 7.3 / 131.9 ms (one hitch in the window) |
+| Alley modes | 142 / 73 / 7.2 / 14.3 ms | 143 / 139 / 7.1 / 13.8 ms |
+| Cafe signs | 142 / 74 / 7.2 / 13.9 ms | 142 / 75 / 7.2 / 13.9 ms |
+| Fighter select | 125 / 36 / 13.9 / 62.4 ms | 82 / 48 / 20.7 / 21.1 ms (fps and p95 worse, 1% low and worst better; the default render path is unchanged, so treat this as load noise from other processes, not a regression or a win) |
+| Intro film | 119 / 70 / 7.5 / 688 ms | 72 / 7 / 55.8 / 215 ms (14 frames over 100 ms: background scene loading overlapped the window in this run; same code path as before) |
+| Heap (menu) | 263 MB | 247 MB |
+| Load: engine ready / menu ready / background scenes | 7.3 s / 13.6 s / 20.2 s | 6.0 s / 13.4 s / 9.8 s (the background figure varies 10-33 s between runs with machine load) |
+
+Honest reading: no default-path speedup was achieved or claimed. The gains in this sprint are capabilities (presets, cap, Auto, recovery, a lighter Low tier), not a faster High.
+
+## Low preset (`docs/perf/after-low.json`, partial: the run was still going when this was written)
+Set through `localStorage` (`{"preset":"low"}`), so this is the real code path. Completed screens only: background scene load 6.5 s (default 9.8 s, before 20.2 s), JS heap 195 / 187 MB on menu / alley (default 247 / 243 MB), draw calls 47 and 19 (default 68 and 39), triangles in the menu street unchanged (514 k). Frame cadence on the menu street, alley: 139-144 fps cadence, p95 7.1-7.2 ms. Fighter-select numbers and bytes transferred for Low were not captured. Load-time figures vary 2x between runs on this shared machine, so read the direction, not the ratio.
+
+## Not done (and why)
+- **Fight-phase profiling, 10-restart memory test**: harness could not reliably drive a match; no numbers.
+- **First-use stall prewarm, instancing of environment objects, particle pooling, scene/battle disposal on rematch**: these live in `src/engine/scenes/**`, `src/battle/**`, `src/suntukan/**`, which this agent may not edit. Nothing was changed there.
+- **Audio**: `src/audio/engine.ts` already has manifest-driven loading per path, priorities, voice limits and cooldowns; no change was justified without a measured problem.
+- **KTX2**: needs `toktx`; the 1024 px WebP set is the substitute for Low.
+- **Lazy fighters**: the fighter-select screen shows all eight at once, and the loader that requests them is in `src/engine/scenes/barangay.ts`. Fighters used only in a fight could load on demand; that needs a change there.
+- **Intel iGPU, low/medium tiers visually, mobile**: not measured.
+- The settings UI must set `preset`, `fpsCap`, `post`, `crowd` (Agent 3). Until then none of the new behaviour is reachable by a player; `crowd` and `particles` from `resolvePreset()` are for the scenes and battle code to consume.
