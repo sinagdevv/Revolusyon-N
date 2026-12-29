@@ -1,6 +1,6 @@
 import type { Fighter } from '@/battle/show/fighter';
 import type { PoseName } from '@/battle/show/poses';
-import { mv } from './moves';
+import { leadOf, mv } from './moves';
 import { now, type Body, type Sim } from './sim';
 
 /** how each fighter dashes, hops back and sidesteps */
@@ -39,7 +39,7 @@ export class Puppet {
     f.update(this.wait ? real : still ? dt * .05 : dt); return cut;
   }
   private start(b: Body) {
-    const f = this.f, id = b.mv!, q = now(b), c = this.clipOf(id), lead = Math.max(.05, (q.up + 1) / 60), follow = (q.on + q.off) / 60, sup = q.act === 'super';
+    const f = this.f, id = b.mv!, q = now(b), c = this.clipOf(id), lead = leadOf(q), follow = (q.on + q.off) / 60, sup = q.act === 'super';
     // the string alternates between the fighter's own jab and plain blows, so four presses don't look like one
     if (id === 'quick2' || id === 'quick3' || id === 'airlight' || id === 'airheavy') { const jab = this.clipOf('quick'); if (f.look.ride && jab) f.own(jab[0], { lead, hit: jab[1], from: .2, follow }); else { f.free(); this.pose = 1; f.set(POSED[id][0], 60); } return; }
     if (id === 'hustle') { f.own(f.look.pose[0], { lead, hit: f.look.pose[1], follow }); return; }

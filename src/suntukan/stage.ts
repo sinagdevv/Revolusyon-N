@@ -48,7 +48,7 @@ export class Suntukan implements Stage {
   private constructor(private e: Engine, private arena: Arena, readonly match: Match, private F: [Fighter, Fighter]) {
     this.scene = arena.scene; this.before = new Set(this.scene.children); this.pvp = match.mode === 'pvp'; const K = F.map(f => kit(f.who)); this.names = K.map((k, i) => k.name + (K[0] === K[1] ? ` ${i + 1}` : '')) as [string, string]; this.colors = [K[0].color, mirrored(match) ? '#6fc4ff' : K[1].color];
     this.fx = new Fx(e, this.scene); F.forEach(f => this.scene.add(f.root)); this.P = [new Puppet(F[0]), new Puppet(F[1])]; this.auras = F.map((f, i) => { const a = new Aura(f, i, this.fx, this.colors[i]); this.scene.add(a.root); this.own.push(a); return a; }); this.scene.add(this.poster.mesh); this.own.push(this.poster);
-    this.keys = new Keys(!this.pvp); this.bot = this.pvp ? null : new Bot(1, match.level, Date.now() % 9973 + 1); this.S = fresh(F[0].who, F[1].who, SECONDS); this.view = createStore<View>()(() => ({ phase: 'call', round: 1, wins: [0, 0], paused: false, won: null, demo: false })); this.begin(1);
+    this.keys = new Keys(!this.pvp); this.keys.onPause = () => this.pause(true);this.bot = this.pvp ? null : new Bot(1, match.level, Date.now() % 9973 + 1); this.S = fresh(F[0].who, F[1].who, SECONDS); this.view = createStore<View>()(() => ({ phase: 'call', round: 1, wins: [0, 0], paused: false, won: null, demo: false })); this.begin(1);
   }
   private async warm() {
     const { e, fx, scene } = this, some = [fx.reel(1), fx.bubble('Uy!', 1), fx.trapMesh('coin'), fx.trapMesh('soap'), ...this.F.flatMap(f => { const ps = kit(f.who).moves.flatMap(m => m.prop ? [m.prop] : []); return [...ps, ...(ps.includes('bigcat') ? ['wall' as const] : []), ...(f.who === 'mayor-bulsa' ? ['guard' as const] : []), ...(f.who === 'lola-volta' ? ['wire' as const] : [])].map(p => fx.things.get(f, p)).concat(['veg', 'boxes'].flatMap(k => ps.includes(k as 'veg') ? [1, 2, 3, 4, 5].map(n => fx.things.get(f, k as 'veg', n)) : [])); })];
@@ -95,7 +95,7 @@ export class Suntukan implements Stage {
     if (this.demo) S = this.practise(d);
     else if (d && this.v.phase !== 'over') {
       if (this.v.phase === 'call') this.count(raw); const ev: Ev[] = []; this.acc += d;
-      while (this.acc >= F1 - 1e-6) { this.acc -= F1; const on = this.v.phase === 'fight', k = this.keys.read(); if (on && this.bot) k[1] = this.bot.tick(S); step(S, on ? k : [0, 0], ev); if (this.v.phase === 'call') S.time = SECONDS * 60; }
+      while (this.acc >= F1 - 1e-6) { this.acc -= F1; const on = this.v.phase === 'fight', k = this.keys.read([S.f[0].face, S.f[1].face]); if (on && this.bot) k[1] = this.bot.tick(S); step(S, on ? k : [0, 0], ev); if (this.v.phase === 'call') S.time = SECONDS * 60; }
       this.play(ev, S); if (this.v.phase === 'end' && (this.wait -= raw) <= 0) { this.endRound(); S = this.S; d = Math.min(d, F1); }
     }
     if (this.poster.on) { this.F[this.winner].update(raw); this.poster.tick(raw, this.e.cam.aspect, still); }

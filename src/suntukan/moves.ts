@@ -71,3 +71,5 @@ export const PASSIVE: Record<string, [name: string, text: string]> = {
   hoardencia: ['Stock', 'Grabs and taunts add one. Use a Special that is still waiting to spend one. At 3, Heavies deal 4 more.'],
   'mayor-bulsa': ['Fund', 'Every move that lands or is blocked adds one. Spend 3 to use a Special that is still waiting.'],
 };
+/** seconds from the start of a move to the frame it connects (the sim fires on t = up + 1); the puppet retimes the clip so its contact lands here */
+export const leadOf = (q: Pick<Mv, 'up'>) => Math.max(.05, (q.up + 1) / 60);
