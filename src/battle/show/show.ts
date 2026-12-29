@@ -62,7 +62,7 @@ class Show{
   punch(z: number,shake: number,x?: number,y=0){if(this.ghost)return;this.zoom=Math.max(this.zoom||0,z);fx.shake=Math.max(fx.shake,shake);fx.fov=Math.max(-13,fx.fov-z*34);if(x!==undefined){vA.set(x,y,0).project(cam);post.u.foc.value.set(clamp(vA.x*.5+.5,.1,.9),clamp(vA.y*.5+.5,.1,.9))}}
   dim(v: number,t: number){this.dimV=v;this.dimT=t}
   lines(v: number,t: number,dx=1,dy=0,radial=0){if(fx.still)return;this.lineV=v;this.lineT=t;post.u.ldir.value.set(dx,dy).normalize();post.u.radial.value=radial}
-  impact(t: number){if(fx.still||this.t-(this.lastImp??-9)<1.1)return;this.lastImp=this.t;this.impT=t;this.dimV=.93;this.dimT=Math.max(this.dimT||0,t+.03)}
+  impact(t: number){if(fx.still||fx.calm||this.t-(this.lastImp??-9)<1.1)return;this.lastImp=this.t;this.impT=t;this.dimV=.93;this.dimT=Math.max(this.dimT||0,t+.03)}
 
   /* ---------- building blocks ---------- */
   // burst dash: crescent and shards where you left, afterimages on the way

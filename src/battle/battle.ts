@@ -185,7 +185,7 @@ export class Battle implements Stage {
   }
   private goTo(a: number, y: number, r: number, x: number, ty: number, z: number) { const g = this.goal, tall = this.e.cam.aspect < 1 ? 1.5 : 1; g.a = a; g.y = y; g.r = r * tall; g.t.set(x, ty, z); }
   private look(dt: number) {
-    const { cur: c, goal: g, e, fx } = this, still = fx.still, k = dt > 0 && !this.cut ? 1 - Math.exp(-dt * (still ? 60 : this.camK)) : 1, cam = e.cam, sh = fx.shake * (still ? 0 : 1), rt = this.t, phase = this.v.phase, tall = cam.aspect < 1;
+    const { cur: c, goal: g, e, fx } = this, still = fx.still, k = dt > 0 && !this.cut ? 1 - Math.exp(-dt * (still ? 60 : this.camK)) : 1, cam = e.cam, sh = fx.shake * fx.gain, rt = this.t, phase = this.v.phase, tall = cam.aspect < 1;
     this.cut = false; c.a += (g.a - c.a) * k; c.y += (g.y - c.y) * k; c.r += (g.r - c.r) * k; c.t.lerp(g.t, k); const a = c.a + (still || phase === 'plan' ? 0 : Math.sin(rt * .22) * .04);
     cam.position.set(c.t.x + Math.sin(a) * c.r + sh * Math.sin(rt * 71), Math.max(.35, c.y + sh * Math.sin(rt * 83)), c.t.z + Math.cos(a) * c.r); cam.up.set(0, 1, 0); cam.lookAt(c.t); cam.rotateZ((fx.roll + sh * .25 * Math.sin(rt * 57)) * (still ? 0 : 1)); cam.fov = (tall ? 54 : 42) + (still ? 0 : fx.fov);
     // the deck covers the bottom of the window, so the picture moves up out of its way

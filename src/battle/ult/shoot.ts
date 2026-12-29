@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { audio, music } from '@/audio';
 import type { Engine } from '@/engine/engine';
 import { fontsReady } from '@/engine/sheets';
+import { shakeGain } from '../show/fx';
 import { SIZE } from '../show/fighter';
 import { FighterModel } from '../show/model';
 import type { Film } from './film';
@@ -59,7 +60,7 @@ export abstract class Shoot implements Film {
   /** the fighter isn't in this shot */
   protected away() { this.man.root.visible = false; }
   protected shot(x: number, y: number, z: number, tx: number, ty: number, tz: number, fov: number, roll = 0, low = .12) {
-    const c = this.e.cam, k = this.shake, t = this.t; c.position.set(x + Math.sin(t * 71) * k, Math.max(low, y + Math.sin(t * 83) * k), z); c.lookAt(this.to.set(tx + Math.sin(t * 47) * k * .6, ty + Math.sin(t * 61) * k * .6, tz)); c.rotateZ(roll + Math.sin(t * 57) * k * .25); c.fov = this.tall ? Math.min(100, fov * 1.6) : fov; c.updateProjectionMatrix(); c.updateMatrixWorld();
+    const c = this.e.cam, k = this.shake * shakeGain(this.e.settings), t = this.t; c.position.set(x + Math.sin(t * 71) * k, Math.max(low, y + Math.sin(t * 83) * k), z); c.lookAt(this.to.set(tx + Math.sin(t * 47) * k * .6, ty + Math.sin(t * 61) * k * .6, tz)); c.rotateZ(roll + Math.sin(t * 57) * k * .25); c.fov = this.tall ? Math.min(100, fov * 1.6) : fov; c.updateProjectionMatrix(); c.updateMatrixWorld();
   }
   /** every lamp for this moment; what isn't named is off */
   protected light({ hemi = [.3, '#4d7488', '#2a1420'], key, rim, lamp, front }: Lights) {

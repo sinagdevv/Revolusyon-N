@@ -6,6 +6,8 @@ import type { Fighter, Joint } from './fighter';
 import { HOT, type Tones } from './looks';
 import { Props } from './props';
 
+/** how much camera shake gets through: 0 under reduced motion, else the player's slider (read defensively) */
+export const shakeGain = (s: { reducedMotion?: boolean; shake?: number }) => s.reducedMotion ? 0 : Math.min(1, Math.max(0, s.shake ?? 1));
 const V = THREE.Vector3, rnd = (a: number, b: number) => a + Math.random() * (b - a), FONT = '"Bebas Neue","Arial Narrow",Arial';
 type Uni = Record<string, THREE.IUniform>; type FxMesh = THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
 export interface PutOpt { size?: number; ang?: number; a0?: number; sweep?: number; thick?: number; sq?: number; flip?: number; flat?: number; life?: number; wait?: number; col?: THREE.Color; col2?: THREE.Color }
@@ -87,6 +89,8 @@ export class Fx {
     this.reelG = new THREE.CylinderGeometry(1, 1, 1.05, 28, 1); this.reelG.rotateX(Math.PI / 2); const lit = (map: THREE.Texture) => new THREE.MeshBasicMaterial({ map, color: new THREE.Color(1.2, 1.2, 1.2), fog: false, transparent: true }), cap = lit(cp); this.reelM = [lit(rt), cap, cap]; this.own.push(rt, cp, this.reelG, this.reelM[0], cap, this.coinG, this.soapG, this.coinM, this.soapM);
   }
   get still() { return this.e.settings.reducedMotion; }
+  /** reducedFlash: no full-screen impact frames or dimming blinks */ get calm() { return !!this.e.settings.reducedFlash; }
+  /** camera shake multiplier from the settings */ get gain() { return shakeGain(this.e.settings); }
   get much() { return (.35 + .65 * this.e.settings.particles) * (this.still ? .34 : 1); }
 
   put(pool: Pool, pos: THREE.Vector3, o: PutOpt) { const m = pool.get(), u = m.material.uniforms; m.position.copy(pos); m.userData.t = -(o.wait || 0); m.userData.life = o.life || .35; u.p.value = 0; u.size.value = o.size || 1; u.ang.value = o.ang || 0; u.flat_.value = o.flat ? 1 : 0; u.flip.value = o.flip || 1; u.dz.value = pool === this.slashes ? .3 : -.55; u.col.value.copy(o.col || HOT.gold); u.col2.value.copy(o.col2 || o.col || HOT.fire); u.a0.value = o.a0 ?? -1; u.sweep.value = o.sweep ?? 3.6; u.thick.value = o.thick ?? .42; u.sq.value = o.sq ?? 1; return m; }
@@ -119,7 +123,7 @@ export class Fx {
     for (const m of this.cracks) if (m.visible) { m.userData.t -= dt; m.material.opacity = Math.min(.95, m.userData.t * .6); if (m.userData.t <= 0) m.visible = false; }
     s.dimT -= dt; const dv = Math.max(this.dark, s.dimT > 0 ? s.dimV * (still ? .5 : 1) : 0), k = this.sheet.material.uniforms.k; k.value += (dv - k.value) * (1 - Math.exp(-dt * (s.impT > 0 ? 200 : dv ? 30 : 11))); this.sheet.visible = k.value > .01;
     s.zoom *= Math.exp(-dt * 9); u.zoom.value = still || !fx ? 0 : s.zoom; s.lineT -= dt; u.lines.value += ((s.lineT > 0 && fx && !still ? s.lineV * .55 : 0) - u.lines.value) * (1 - Math.exp(-dt * 22));
-    s.impT -= dt; u.imp.value = s.impT > 0 && fx && !still ? 1 : 0; u.impRed.value = s.impT < .035 ? 1 : 0; this.shake *= Math.exp(-dt * 9); if (this.shake < .002) this.shake = 0; this.fov *= Math.exp(-dt * 7);
+    s.impT -= dt; u.imp.value = s.impT > 0 && fx && !still && !this.calm ? 1 : 0; u.impRed.value = s.impT < .035 ? 1 : 0; this.shake *= Math.exp(-dt * 9); if (this.shake < .002) this.shake = 0; this.fov *= Math.exp(-dt * 7);
   }
   private fly(dt: number) {
     const { a, b, c, S, e, shards } = this; if (dt <= 0) return;
