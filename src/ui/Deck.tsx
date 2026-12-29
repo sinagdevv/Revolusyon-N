@@ -34,10 +34,10 @@ function Info({ S, i, id, d, mine, rumor }: { S: State; i: number; id: string | 
 }
 
 export function Deck({ b, caption, onLeave }: { b: Battle; /** what happened last turn */ caption: string; onLeave: () => void }) {
-  const { seat, draft, rumor } = useStore(b.view), S = b.eyes(), s = useSettings(), foe = 1 - seat, box = useRef<HTMLElement>(null);
+  const { seat, draft, rumor } = useStore(b.view), coach = useStore(b.coach), S = b.eyes(), s = useSettings(), foe = 1 - seat, box = useRef<HTMLElement>(null);
   /** 0 your side, 1 your guess */
   const [on, setOn] = useState(0), [cat, setCat] = useState<Cat>(S.f[seat].reel ? 'Defense' : 'Attack'), [over, setOver] = useState<[number, string] | null>(null), [quit, setQuit] = useState(false), who = on ? foe : seat, cur = draft[who], adv = advOf(S, seat);
-  const pick = (i: number, id: string) => { const q = move(S, i, id); if (q.cat !== 'Control') setCat(q.cat); setOn(i === seat ? 0 : 1); if (!b.choose(i, id)) setOver([i, id]); else setOver(null); };
+  const pick = (i: number, id: string) => { const q = move(S, i, id); if (q.cat !== 'Control') setCat(q.cat); setOn(i === seat ? 0 : 1); if (!b.choose(i, id)) { setOver([i, id]); if (i === seat) b.ui?.({ kind: 'denied', id }); } else { setOver(null); if (i === seat) b.ui?.({ kind: 'skill', id }); } };
   const look = (n: number) => { setOn(n); setOver(null); const id = draft[n ? foe : seat].id, c = id && move(S, n ? foe : seat, id).cat; if (c && c !== 'Control') setCat(c); };
   const change = (p: Partial<typeof s>) => { s.set(p); b.refresh(); };
 
@@ -66,11 +66,11 @@ export function Deck({ b, caption, onLeave }: { b: Battle; /** what happened las
         {q?.dist && <label className="dist"><span>Distance {full.dist.toFixed(1)} m</span><input type="range" min={q.dist[0]} max={q.dist[1]} step={.1} value={full.dist} onChange={e => b.patch(i, { dist: +e.target.value })} /></label>}</div>
       <div className="cats">{CATS.map((c, k) => <div key={c} data-cat={c} data-on={on === n && cat === c || undefined}>
         <h3 data-hot={q?.cat === c || undefined}><button type="button" tabIndex={-1} onClick={() => { setOn(n); setCat(c); }}>{on === n && <kbd>{k + 1}</kbd>}{q?.cat === c ? q.name : c}</button></h3>
-        <div className="grid">{lineup(S, i, c).map((m, j) => <Tile key={m.id} S={S} i={i} m={m} d={d} hint={on === n && cat === c ? KEYS[j] : ''} press={() => pick(i, m.id)} over={x => setOver(x ? [i, m.id] : null)} />)}</div></div>)}</div>
+        <div className="grid">{lineup(S, i, c).map((m, j) => <Tile key={m.id} S={S} i={i} m={m} d={d} coach={n === 0 && coach.hint?.skill === m.id} dim={n === 0 && !!coach.only && !coach.only.includes(m.id)} hint={on === n && cat === c ? KEYS[j] : ''} press={() => pick(i, m.id)} over={x => setOver(x ? [i, m.id] : null)} />)}</div></div>)}</div>
     </section>;
   };
   const core = (n: number) => { const i = n ? foe : seat, f = S.f[i], d = draft[i], q = d.id ? move(S, i, d.id) : null; return <div className="core" key={n} data-n={n} data-on={on === n || undefined}>
-    <h3>{n ? 'Guess' : b.pvp ? `Player ${seat + 1}` : 'You'}</h3>{n === 0 && <button type="button" className="lock" disabled={!d.id} onClick={() => b.lock()}>Lock In<kbd>Space</kbd></button>}
+    <h3>{n ? 'Guess' : b.pvp ? `Player ${seat + 1}` : 'You'}</h3>{n === 0 && <button type="button" className="lock" data-hint={coach.hint?.lock || undefined} disabled={!d.id || !!coach.hold} onClick={() => b.lock()}>Lock In<kbd>Space</kbd></button>}
     <button type="button" className="hold" aria-pressed={d.id === 'hold'} onClick={() => pick(i, 'hold')} onPointerEnter={() => setOver([i, 'hold'])} onPointerLeave={() => setOver(null)}>Hold</button>
     <Toggle on={!!d.flip} off={!q?.flip} title="Reverse the direction of this skill" set={() => b.patch(i, { flip: !d.flip })}>Flip</Toggle><Toggle on={!!d.fc} off={!f.fc || !q || !isAttack(q)} title="If this attack leaves you behind, cancel its recovery" set={() => b.patch(i, { fc: !d.fc })}>Free Cancel {f.fc}</Toggle>
     {kit(f.who).passive === 'stock' && <Toggle on={!!d.spend && f.stack > 0} off={!f.stack || q?.cat !== 'Special'} title="Spend 1 Stock so this Special doesn't lock, even if it misses" set={() => b.patch(i, { spend: !d.spend })}>Spend Stock</Toggle>}
@@ -86,8 +86,8 @@ export function Deck({ b, caption, onLeave }: { b: Battle; /** what happened las
       <span className="end">{quit ? <>Leave the fight? <button type="button" onClick={onLeave}>Leave</button><button type="button" autoFocus onClick={() => setQuit(false)}>Stay</button></> : <button type="button" onClick={() => setQuit(true)}>Leave</button>}</span></div>
   </section>;
 }
-function Tile({ S, i, m, d, hint, press, over }: { S: State; i: number; m: Move; d: Draft; hint: string; press: () => void; over: (on: boolean) => void }) {
+function Tile({ S, i, m, d, hint, coach, dim, press, over }: { S: State; i: number; m: Move; d: Draft; hint: string; coach: boolean; dim: boolean; press: () => void; over: (on: boolean) => void }) {
   const pay = bail(S, i, m.id), w = why(S, i, m.id, d), f = S.f[i], lk = w && (f.locks[m.id] || m.cat === 'Special' && f.locks.allsp);
-  return <button type="button" className="tile" aria-label={m.name + (w ? `, unavailable: ${w}` : '')} aria-disabled={!!w && !pay} data-pay={d.pay === m.id || undefined} aria-pressed={m.kind === 'mod' ? !!d.ic : d.id === m.id} onClick={press} onPointerEnter={e => { if (e.pointerType !== 'touch') over(true); }} onPointerLeave={() => over(false)} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) over(true); }} onBlur={() => over(false)}>
+  return <button type="button" className="tile" data-hint={coach || undefined} data-dim={dim || undefined} aria-label={m.name + (w ? `, unavailable: ${w}` : '')} aria-disabled={!!w && !pay} data-pay={d.pay === m.id || undefined} aria-pressed={m.kind === 'mod' ? !!d.ic : d.id === m.id} onClick={press} onPointerEnter={e => { if (e.pointerType !== 'touch') over(true); }} onPointerLeave={() => over(false)} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) over(true); }} onBlur={() => over(false)}>
     <img src={icon(m.id, m.cat)} alt="" width={32} height={32} /><span>{m.name}</span>{lk ? <em>{d.pay === m.id && pay ? pay.left : lk}</em> : !w && hint && <kbd>{hint}</kbd>}</button>;
 }

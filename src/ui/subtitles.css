@@ -1,0 +1,10 @@
+.subs { position: fixed; left: 50%; top: clamp(150px, 19vh, 260px); transform: translateX(-50%); z-index: 40; width: min(46vw, 780px); display: grid; gap: 6px; pointer-events: none; font-size: 22px; }
+.subs[data-size="m"] { font-size: 18px; }
+.subs[data-size="xl"] { font-size: 28px; }
+.sub { margin: 0; padding: 7px 16px 8px; display: grid; gap: 1px; text-align: center; color: #f3ead9; background: rgba(10, 12, 18, calc(var(--bg, .6) * 1)); border-left: 3px solid #f2b21c; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); animation: subIn .14s ease-out; }
+.sub b { font-size: .6em; letter-spacing: .14em; text-transform: uppercase; color: #f2b21c; font-weight: 700; }
+.sub span { line-height: 1.2; }
+.sub i { font-style: normal; font-size: .72em; color: rgba(243, 234, 217, .82); }
+@keyframes subIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sub { animation: none; } }
+@media (max-width: 900px) { .subs { width: 86vw; top: clamp(120px, 17vh, 200px); } }

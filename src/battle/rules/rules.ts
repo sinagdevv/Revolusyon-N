@@ -9,6 +9,8 @@ import { promptita } from './fighters/promptita';
 import { tomasTagay } from './fighters/tomas-tagay';
 
 /** The simultaneous turn: both choices go in, the next state and a list of beats to perform come out. No drawing, and no chance beyond the state's own seed, so a match replays exactly. */
+/** closer than OVERLAP is "inside each other"; a leaper that would end there is put LAND away */
+export const OVERLAP = .3, LAND = .9;
 export const X = 4.6; /** arena half-width; past this is a wall splat */
 export const BAR = 100, BARS = 3; /** Burst spent by a Whiff Cancel */ export const WC = 35;
 export const CATS: Cat[] = ['Defense', 'Super', 'Special', 'Attack', 'Movement'];
@@ -204,7 +206,7 @@ export function resolve(S0: State, ids: Choice[]): Turn {
     const b = 1 - a, A = f[a], B = f[b], s = dir(a), c = contact(a, q, d), by0 = B.y; if ((c === 'hit' || c === 'block') && shield(a, q)) { A.whiff = 1; gain(a, q.adv![1]); settle(); return; } gain(a, c === 'block' ? q.adv![1] : q.adv![2]); if (c !== 'hit' && c !== 'block') A.whiff = 1;
     if (c === 'hit') { if (d.kind === 'block' && q.kind !== 'grab') say.push(height(a, q) === 'low' ? 'Low hit under a High Block.' : 'Overhead through a Low Block.'); hit(a, q); return; }
     let dmg = 0; const phys = q.kind === 'strike' || q.style === 'rush';
-    if (c === 'block') { B.meter += 10; dmg = q.kind === 'super' ? Math.round(q.dmg * .3) : Math.round(q.dmg * .12); hurt(a, b, dmg); landed[a] = false; blocked[b] = true; if (kit(A.who).passive === 'fund' && q.cat !== 'Super') stackUp(a, 1); B.x = clamp(B.x + s * (q.kind === 'super' ? 1.4 : .7), -X, X); if (phys) A.x = B.x - s * 1.9; say.push(`${d.name} holds. ${dmg} chip damage.`); if (B.hp <= 0) ended = true; }
+    if (c === 'block') { B.meter += 10; dmg = q.kind === 'super' ? Math.round(q.dmg * .3) : Math.round(q.dmg * .12); hurt(a, b, dmg); landed[a] = false; blocked[b] = true; if (kit(A.who).passive === 'fund' && q.cat !== 'Super') stackUp(a, 1); B.x = clamp(B.x + s * (q.kind === 'super' ? 1.4 : .7), -X, X); if (phys) A.x = B.x - s * 1.9; say.push(dmg ? `${d.name} holds. ${dmg} chip damage.` : `${d.name} holds.`); if (B.hp <= 0) ended = true; }
     if (c === 'parry') {
       landed[b] = true; reel[a] = q.kind === 'proj' ? 0 : 1; B.meter += 30; gain(a, -14); let best: string | null = null; for (const k in B.locks) if (k !== 'allsp' && (!best || B.locks[k] > B.locks[best])) best = k;
       if (best) delete B.locks[best]; if (phys) A.x = B.x - s * 2.4; say.push(`${d.name}! ${nm(a)} is ${reel[a] ? 'reeling' : 'denied'}.`);
@@ -271,6 +273,11 @@ export function resolve(S0: State, ids: Choice[]): Turn {
     if (q.kind === 'hold') { if (hitBy[i]) { beat({ k: 'type', a: i, b: o, m: q, by: 'fail' }); say.push(`${q.name} glitches and fails.`); } else if (!ended) { landed[i] = true; f[i].typing = q.copy ? { id: q.id, copy: S0.f[o].dealt } : { id: q.id }; beat({ k: 'type', a: i, b: o, m: q, by: 'set' }); say.push(`${nm(i)} types ${q.name}. It appears next turn.`); } }
   });
   if (!(f[0].y > .9 || f[1].y > .9)) settle();
+  // Nobody ends a turn standing inside the other. A leaper that would come down on top of the foe is set down beside them, on the side it came from. (FilPit let them share a spot; this is a deliberate, tested divergence.)
+  if (Math.abs(f[0].x - f[1].x) < OVERLAP) {
+    const d0 = Math.abs(f[0].x - start[0].x), d1 = Math.abs(f[1].x - start[1].x), j = d0 > d1 || d0 === d1 && f[0].y >= f[1].y ? 0 : 1, o = 1 - j;
+    let s = Math.sign(start[j].x - f[o].x) || Math.sign(start[j].x - f[j].x) || (j ? 1 : -1); if (Math.abs(f[o].x + s * LAND) > X) s = -s; f[j].x = clamp(f[o].x + s * LAND, -X, X);
+  }
   // Free Cancel: skip the recovery of an attack that left you behind
   ch.forEach((c, i) => { const mine = i ? -adv : adv; if (c.fc && mine < 0) { adv = 0; f[i].fc--; f[i].whiff = 0; mods[i].fc = true; say.push(`${nm(i)} free cancels.`); } });
   if (!O.length || BU.length) f.forEach(q => { q.fc = 2; });

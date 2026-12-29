@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "tracks": {
+    "select": {
+      "bpm": 118,
+      "beatsPerBar": 4,
+      "bars": 16,
+      "key": "D minor",
+      "loopSeconds": 32.5424,
+      "loopSamples": 1562034,
+      "stems": {
+        "drums": {
+          "file": "music/select.drums.ogg",
+          "role": "core",
+          "description": "hip-hop/funk kit"
+        },
+        "bass": {
+          "file": "music/select.bass.ogg",
+          "role": "core",
+          "description": "funk bass"
+        },
+        "keys": {
+          "file": "music/select.keys.ogg",
+          "role": "select",
+          "description": "clav funk stabs"
+        },
+        "perc": {
+          "file": "music/select.perc.ogg",
+          "role": "select",
+          "description": "tambourine/congas/gong"
+        },
+        "hook": {
+          "file": "music/select.hook.ogg",
+          "role": "select",
+          "description": "playful pentatonic hook"
+        },
+        "street": {
+          "file": "music/select.street.ogg",
+          "role": "select",
+          "description": "neighbourhood gathering ambience"
+        }
+      },
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop files with the same names in public/audio/music; keep loopSeconds, bpm and the 16-bar grid, stems phase-aligned, seamless loop"
+    },
+    "battle": {
+      "bpm": 142,
+      "beatsPerBar": 4,
+      "bars": 16,
+      "key": "D minor",
+      "loopSeconds": 27.0422,
+      "loopSamples": 1298028,
+      "stems": {
+        "groove": {
+          "file": "music/battle.groove.ogg",
+          "role": "core",
+          "description": "shaker/hats/rim + sub pulse"
+        },
+        "pad": {
+          "file": "music/battle.pad.ogg",
+          "role": "plan",
+          "description": "planning pad bed"
+        },
+        "bass": {
+          "file": "music/battle.bass.ogg",
+          "role": "act",
+          "description": "aggressive bass"
+        },
+        "drums": {
+          "file": "music/battle.drums.ogg",
+          "role": "act",
+          "description": "full kit"
+        },
+        "guitar": {
+          "file": "music/battle.guitar.ogg",
+          "role": "act",
+          "description": "distorted power-chord riffs"
+        },
+        "perc": {
+          "file": "music/battle.perc.ogg",
+          "role": "act",
+          "description": "kulintang gongs + hand percussion"
+        },
+        "lead": {
+          "file": "music/battle.lead.ogg",
+          "role": "act",
+          "description": "hook lead"
+        },
+        "arp": {
+          "file": "music/battle.arp.ogg",
+          "role": "critical",
+          "description": "synced synth arp"
+        },
+        "drums2": {
+          "file": "music/battle.drums2.ogg",
+          "role": "critical",
+          "description": "double-time hats, fills"
+        }
+      },
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop files with the same names in public/audio/music; keep loopSeconds, bpm and the 16-bar grid, stems phase-aligned, seamless loop"
+    },
+    "menu": {
+      "bpm": 98,
+      "beatsPerBar": 4,
+      "bars": 16,
+      "key": "D minor",
+      "loopSeconds": 39.1837,
+      "loopSamples": 1880816,
+      "stems": {
+        "atmos": {
+          "file": "music/menu.atmos.ogg",
+          "role": "menu",
+          "description": "distant neighbourhood night + pad"
+        },
+        "bass": {
+          "file": "music/menu.bass.ogg",
+          "role": "menu",
+          "description": "groovy sub bass"
+        },
+        "drums": {
+          "file": "music/menu.drums.ogg",
+          "role": "menu",
+          "description": "restrained soft kick/rim/shaker"
+        },
+        "hook": {
+          "file": "music/menu.hook.ogg",
+          "role": "menu",
+          "description": "bandurria-style plucked hook"
+        },
+        "perc": {
+          "file": "music/menu.perc.ogg",
+          "role": "select",
+          "description": "kulintang gongs + congas (mode selection)"
+        },
+        "build": {
+          "file": "music/menu.build.ogg",
+          "role": "build",
+          "description": "slow rising energy layer"
+        }
+      },
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop files with the same names in public/audio/music; keep loopSeconds, bpm and the 16-bar grid, stems phase-aligned, seamless loop"
+    }
+  },
+  "stingers": {
+    "victory": {
+      "file": "music/victory.ogg",
+      "duration": 4.2,
+      "usage": "win screen",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "defeat": {
+      "file": "music/defeat.ogg",
+      "duration": 3.6,
+      "usage": "lose screen (wry)",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "ko_break": {
+      "file": "music/ko_break.ogg",
+      "duration": 1.15,
+      "usage": "right after the final blow: music breathes",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "lock_tension": {
+      "file": "music/lock_tension.ogg",
+      "duration": 1.4,
+      "usage": "both players locked in",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "critical_in": {
+      "file": "music/critical_in.ogg",
+      "duration": 1.3,
+      "usage": "a fighter enters critical health",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "return_plan": {
+      "file": "music/return_plan.ogg",
+      "duration": 1.0,
+      "usage": "back to planning phase",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "menu_accent_1": {
+      "file": "music/menu_accent_1.ogg",
+      "duration": 0.85,
+      "usage": "mode selection interaction 1",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "menu_accent_2": {
+      "file": "music/menu_accent_2.ogg",
+      "duration": 0.8,
+      "usage": "mode selection interaction 2",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "menu_accent_3": {
+      "file": "music/menu_accent_3.ogg",
+      "duration": 0.75,
+      "usage": "mode selection interaction 3",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "confirm.suga-roll": {
+      "file": "music/confirm.suga-roll.ogg",
+      "duration": 1.25,
+      "usage": "Suga-Roll confirm: coin/slot-reel arp",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "confirm.boy-bakal": {
+      "file": "music/confirm.boy-bakal.ogg",
+      "duration": 1.3,
+      "usage": "Boy Bakal confirm: anvil + low brass",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "confirm.marites": {
+      "file": "music/confirm.marites.ogg",
+      "duration": 1.2,
+      "usage": "Marites confirm: gossip pluck lick",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "confirm.lola-volta": {
+      "file": "music/confirm.lola-volta.ogg",
+      "duration": 1.3,
+      "usage": "Lola Volta confirm: zap + e-bike rise",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "confirm.promptita": {
+      "file": "music/confirm.promptita.ogg",
+      "duration": 1.2,
+      "usage": "Promptita confirm: digital arp + glitch",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "confirm.tomas-tagay": {
+      "file": "music/confirm.tomas-tagay.ogg",
+      "duration": 1.3,
+      "usage": "Tomas Tagay confirm: wobbly bass + bottle",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "confirm.hoardencia": {
+      "file": "music/confirm.hoardencia.ogg",
+      "duration": 1.2,
+      "usage": "Hoardencia confirm: cake-box pluck + rattle",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    },
+    "confirm.mayor-bulsa": {
+      "file": "music/confirm.mayor-bulsa.ogg",
+      "duration": 1.4,
+      "usage": "Mayor Bulsa confirm: pompous brass + stamp",
+      "source": "original synthesis, tools/audio/render_music.py",
+      "license": "original work for REVOLUSYON (project-owned)",
+      "replace": "drop a file with the same name into public/audio/music; D minor compatible, same duration +-0.2s"
+    }
+  }
+}

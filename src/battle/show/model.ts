@@ -2,10 +2,13 @@ import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { loadModel } from '@/engine/assets';
 import { paint } from '@/engine/paint';
+import { LOOKS } from '@/engine/look';
 
 const INK = new THREE.MeshBasicMaterial({ color: new THREE.Color(.012, .009, .014), fog: true });
 
 type Num = { value: number };
+/** the arena's character light, shared by every fighter: an additive rim in the arena's rim colour, strongest on edges facing up and away from the camera. Authored maps stay untouched underneath. */
+const RIM = { value: new THREE.Color(0, 0, 0) }, RIM_SCALE = .16;
 const PARTS = ['none', 'handR', 'handL', 'extra', 'armR', 'armL', 'legs', 'head'] as const;
 export type Part = typeof PARTS[number];
 /** which part a bone belongs to: what each hand holds, other gear, or a limb */
@@ -16,13 +19,14 @@ function markParts(m: THREE.SkinnedMesh) {
   for (let i = 0; i < n; i++) { let best = 0, w = -1; for (let k = 0; k < 4; k++) { const v = sw.getComponent(i, k); if (v > w) { w = v; best = si.getComponent(i, k); } } out[i] = of[best] ?? 0; } g.setAttribute('part', new THREE.BufferAttribute(out, 1));
 }
 /** Adds three things a fight needs to a painted material: clothes that turn blue for the second player (their light and dark stay, their own colours go), a body that flashes white when hit, and a shade that hides it in the dark. */
+/** Everything a fight adds to a painted material, by uniform; nothing here changes the authored textures. */
 function battleReady(m: THREE.MeshStandardMaterial, twin: Num | null, white: Num, shade: Num, dull: { value: number[] }) {
   const base = m.onBeforeCompile, key = m.customProgramCacheKey(), blue = (v: string) => twin ? `{ float l = dot(${v}, vec3(.3, .59, .11)); ${v} = mix(${v}, mix(vec3(.012, .06, .3), vec3(.42, .8, 1.), smoothstep(0., .85, l)), uTwin * .92); }` : '';
   m.onBeforeCompile = (s, r) => {
-    base.call(m, s, r); s.uniforms.uTwin = twin ?? { value: 0 }; s.uniforms.uWhite = white; s.uniforms.uShade = shade; s.uniforms.uDull = dull;
+    base.call(m, s, r); s.uniforms.uTwin = twin ?? { value: 0 }; s.uniforms.uWhite = white; s.uniforms.uShade = shade; s.uniforms.uDull = dull; s.uniforms.uRim = RIM;
     s.vertexShader = `attribute float part;uniform float uDull[${PARTS.length}];varying float vDull;\n` + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDull = uDull[int(part + .5)];');
-    s.fragmentShader = 'uniform float uTwin, uWhite, uShade;varying float vDull;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n${blue('diffuseColor.rgb')}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${blue('totalEmissiveRadiance')}`)
-      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(dot(gl_FragColor.rgb, vec3(.3, .59, .11))) * vec3(.2, .24, .3), vDull);\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.5, 1.45, 1.35), uWhite) * uShade;');
+    s.fragmentShader = 'uniform float uTwin, uWhite, uShade;uniform vec3 uRim;varying float vDull;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n${blue('diffuseColor.rgb')}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${blue('totalEmissiveRadiance')}`)
+      .replace('#include <opaque_fragment>', 'float rimF = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 2.6) * (.45 + .55 * clamp(normal.y * .5 + .5, 0., 1.));\noutgoingLight += uRim * rimF;\n#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(dot(gl_FragColor.rgb, vec3(.3, .59, .11))) * vec3(.2, .24, .3), vDull);\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.5, 1.45, 1.35), uWhite) * uShade;');
   };
   m.customProgramCacheKey = () => key + (twin ? 'twin' : 'body');
 }
@@ -33,6 +37,10 @@ export class FighterModel {
   readonly bones = new Map<string, THREE.Bone>(); readonly meshes: THREE.SkinnedMesh[] = []; readonly mats: THREE.MeshStandardMaterial[] = [];
   private twin = { value: 0 }; /** 0 to 1: flashing white */ readonly white = { value: 0 }; /** 1 normal, 0 unlit */ readonly shade = { value: 1 }; private dulls = { value: PARTS.map(() => 0) }; private ink?: THREE.MeshBasicMaterial; private now: THREE.AnimationAction | null = null; private bind = new Map<THREE.Bone, [THREE.Quaternion, THREE.Vector3]>();
 
+  /** development comparison: the authored glTF materials as plain physically based shading, or the game's painted shading */
+  authored(on: boolean) { for (const m of this.meshes) { const s = m.userData.src as THREE.Material | undefined, g = m.userData.game as THREE.Material | undefined; if (s && g && g !== INK) m.material = on ? s : g; } }
+  /** sets the character light for an arena (see look.ts); unknown arenas get none */
+  static light(arena: string) { const l = LOOKS[arena]; RIM.value.set(l ? l.rim : '#000000').multiplyScalar(l ? l.rimI * RIM_SCALE : 0); }
   static async load(id: string) { return new FighterModel(id, await loadModel(`/models/fighters/${id}.glb`)); }
   private constructor(readonly id: string, gltf: Awaited<ReturnType<typeof loadModel>>) {
     this.root = SkeletonUtils.clone(gltf.scene) as THREE.Group; const made = new Map<string, THREE.Material>();
@@ -45,13 +53,13 @@ export class FighterModel {
         if (kind === 'Ink') mat = INK;
         else {
           const glass = kind === 'Glass', lit = kind === 'Screen' || kind === 'Glow';
-          const p = paint({ map: src.map, color: lit ? '#fff' : new THREE.Color(.8, .8, .8), emissive: '#fff', emissiveMap: src.map, emissiveIntensity: lit ? 1.4 : .3, roughness: .88, transparent: glass || kind === 'Glow', alphaTest: kind === 'Glow' ? .3 : 0, depthWrite: !glass, side: glass ? THREE.DoubleSide : THREE.FrontSide }, { strength: .22, steps: .45 });
+          const p = paint({ map: src.map, color: lit ? '#fff' : glass && !src.map ? src.color.clone().multiplyScalar(.9) : new THREE.Color(.8, .8, .8), opacity: glass && !src.map ? src.opacity : 1, emissive: '#fff', emissiveMap: src.map, emissiveIntensity: lit ? 1.4 : .3, roughness: src.roughnessMap ? 1 : .88, metalness: src.metalnessMap ? 1 : 0, normalMap: src.normalMap, metalnessMap: src.metalnessMap, roughnessMap: src.roughnessMap, transparent: glass || kind === 'Glow', alphaTest: kind === 'Glow' ? .3 : 0, depthWrite: !glass, side: glass ? THREE.DoubleSide : THREE.FrontSide }, { strength: .12, steps: .18 });   // a light touch: Vince's smooth sculpting and painted skin must read; strong stepping turned cheeks and brows into flat planes
           battleReady(p, /Cloth|Shirt|Barong|Slacks|Leggings|Bike|Mech/.test(kind) ? this.twin : null, this.white, this.shade, this.dulls);
           p.name = kind; this.mats.push(p); mat = p;
         }
         made.set(kind, mat);
       }
-      m.material = mat; m.castShadow = kind !== 'Ink' && kind !== 'Glass'; m.receiveShadow = m.castShadow; this.meshes.push(m);
+      m.userData.src = src; m.userData.game = mat; m.material = mat; m.castShadow = kind !== 'Ink' && kind !== 'Glass'; m.receiveShadow = m.castShadow; this.meshes.push(m);
     });
     this.bones.forEach(b => this.bind.set(b, [b.quaternion.clone(), b.position.clone()]));
     this.mixer = new THREE.AnimationMixer(this.root); for (const c of gltf.animations) this.clips.set(c.name, c);

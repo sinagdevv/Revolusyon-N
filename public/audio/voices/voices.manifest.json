@@ -1,0 +1,4 @@
+{
+  "note": "Delivered recordings only. Add an entry per clip id once its file exists under public/audio/voices/. See docs/VOICE_RECORDING_GUIDE.md.",
+  "clips": {}
+}

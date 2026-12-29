@@ -53,14 +53,19 @@ vec3 bt=texture2D(uB,vWp.zy*.5).rgb*bw.x+texture2D(uB,vWp.xz*.3).rgb*bw.y+textur
 vec3 bs=texture2D(uB,vWp.zy*1.6+.3).rgb*bw.x+texture2D(uB,vWp.xz*1.1+.3).rgb*bw.y+texture2D(uB,vWp.xy*1.6+.3).rgb*bw.z;
 bt=mix(vec3(.5),mix(bt,bs,.2),uS.x);
 diffuseColor.rgb*=.66+.68*bt.r;
-diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.82,1.,1.1),vec3(1.2,.97,.86),smoothstep(.3,.7,bt.g)),uS.x);`)
+diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.82,1.,1.1),vec3(1.2,.97,.86),smoothstep(.3,.7,bt.g)),uS.x);
+// grime climbs walls from the ground, broken up by the strokes (sets only: strength-squared keeps painted characters clean)
+float gr=smoothstep(1.4,0.,vWp.y)*(1.-abs(vWn.y))*uS.x*uS.x*(.55+.9*bt.b);
+diffuseColor.rgb*=1.-gr*.4*vec3(.85,.95,1.1);`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(bt-.5,0.)).xyz*.6);')
       .replace('#include <opaque_fragment>', `
 float pl=dot(outgoingLight,vec3(.3,.59,.11))+1e-4;
 float pq=log2(pl)*1.5+(bt.b-.5)*.6,pf=floor(pq);
 outgoingLight*=mix(1.,exp2((pf+smoothstep(.45,.55,pq-pf))/1.5)/pl,uS.y);
+// shadows lean cool and saturated instead of going grey
+outgoingLight*=mix(vec3(1.),vec3(.88,.92,1.1),(1.-smoothstep(.02,.3,pl))*uS.y*uS.x*.7);
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'paint4';
+  m.customProgramCacheKey = () => 'paint5';
   return m;
 }

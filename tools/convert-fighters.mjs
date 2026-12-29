@@ -14,10 +14,10 @@ const art = process.env.REVOLUSYON_ART ?? path.resolve(root, '../Revolusyon-U/As
 const blender = process.env.BLENDER ?? 'C:/Program Files/Blender Foundation/Blender 4.5/blender.exe';
 const cache = path.join(root, '.cache'), out = path.join(root, 'public/models/fighters');
 mkdirSync(cache, { recursive: true }); mkdirSync(out, { recursive: true });
-const slug = n => n.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+const slug = n => GAME_ID[n] ?? n.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
 const all = readdirSync(art).filter(n => existsSync(path.join(art, n, n + '.fbx')));
-const STANDINS = { MayorBulsa: 'BoyBakal' };   // until Revolusyon-U has the real one
-for (const n of Object.keys(STANDINS)) if (!all.includes(n)) all.push(n);
+// Revolusyon-U names the folders after the artist's files; the game's fighter ids differ for the Mayor
+const GAME_ID = { MayorCashiano: 'mayor-bulsa' };
 const force = process.argv.includes('--force'), asked = process.argv.slice(2).filter(a => !a.startsWith('--')), names = asked.length ? asked : all;
 const newest = (...f) => Math.max(...f.map(q => statSync(q).mtimeMs));
 
@@ -30,14 +30,18 @@ const io = new NodeIO().setLogger(new Logger(Logger.Verbosity.WARN)).registerExt
 
 async function convert(n) {
   const raw = path.join(cache, n + '.glb'), dst = path.join(out, slug(n) + '.glb');
-  const from = existsSync(path.join(art, n, n + '.fbx')) ? n : STANDINS[n], extra = from === n ? [] : [n], tex = path.join(art, from, 'Textures');
-  const src = newest(path.join(art, from, from + '.fbx'), ...readdirSync(tex).map(f => path.join(tex, f)), path.join(root, 'tools/blender/convert_fighter.py'), ...(extra.length ? [path.join(root, 'tools/blender/standins.py')] : []));
+  const tex = path.join(art, n, 'Textures');
+  const src = newest(path.join(art, n, n + '.fbx'), ...readdirSync(tex).map(f => path.join(tex, f)), path.join(root, 'tools/blender/convert_fighter.py'));
   if (!force && existsSync(dst) && newest(dst) > src) return console.log(`${slug(n)}: up to date`);
-  const log = await run(['-b', '--factory-startup', '-P', path.join(root, 'tools/blender/convert_fighter.py'), '--', path.join(art, from, from + '.fbx'), tex, raw, ...extra]);
+  const log = await run(['-b', '--factory-startup', '-P', path.join(root, 'tools/blender/convert_fighter.py'), '--', path.join(art, n, n + '.fbx'), tex, raw]);
   for (const m of log.match(/^MISSING.*$/gm) ?? []) console.warn(n, m);
   const doc = await io.read(raw);
+  // painted colour at 86; bump and metal/shine maps keep more precision (lossy artefacts show up as lighting noise); sources are 1024 already
   await doc.transform(dedup(), resample({ tolerance: 5e-4 }), weld(), prune({ keepAttributes: false }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 86 }), meshopt({ encoder: MeshoptEncoder, level: 'high' }));
+    // Vince's skin, cloth, gear and prop paintings and bump maps are 2048: they keep that size. Effect pieces (Old*) and glow stay at 1024.
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 85, pattern: /Old|Glow/ }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [2048, 2048], quality: 86, slots: /^(?!normalTexture|metallicRoughnessTexture)/, pattern: /^(?!.*(Old|Glow))/ }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [2048, 2048], quality: 93, slots: /^(normalTexture|metallicRoughnessTexture)/, pattern: /^(?!.*(Old|Glow))/ }), meshopt({ encoder: MeshoptEncoder, level: 'high' }));
   await io.write(dst, doc);
   console.log(`${slug(n)}: ${(statSync(raw).size / 1e6).toFixed(1)} -> ${(statSync(dst).size / 1e6).toFixed(1)} MB, ${doc.getRoot().listAnimations().length} clips, ${doc.getRoot().listMeshes().length} meshes`);
 }

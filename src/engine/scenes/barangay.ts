@@ -22,7 +22,7 @@ const SEATS: Record<string, Seat> = {
   'lola-volta': { x: 2.05, z: -3.15, turn: .35, pose: 'Victory', view: -.3 },
   'boy-bakal': { x: .95, z: -1.75, rest: sit(.56, { lean: .34 }), pose: 'Overtime', view: -.05 },
   'promptita': { x: -.72, z: -2.35, clip: 'Hold', pose: 'Generate', view: -.62 },
-  'mayor-bulsa': { x: 2.72, z: -.52, rest: sit(.66, { lean: .02, thighL: [.6, -.1, 1], thighR: [-.6, -.1, 1], armL: [.75, -.8, .45], armR: [-.75, -.8, .45] }), pose: 'Victory', view: -.1 },
+  'mayor-bulsa': { x: 2.72, z: -.52, rest: sit(.66, { lean: .02, thighL: [.6, -.1, 1], thighR: [-.6, -.1, 1], armL: [.75, -.8, .45], armR: [-.75, -.8, .45] }), pose: 'Approved', view: -.1 },
   'tomas-tagay': { x: 3.45, z: .7, clip: 'Hold', pose: 'BottomsUp', view: -.15 },
 };
 interface Who { id: string; m: FighterModel; seat: Seat; rest?: Rest; sit: Spring; turn: Spring; lit: Spring; home: number; posing: number; shade: THREE.Mesh; tall: number }

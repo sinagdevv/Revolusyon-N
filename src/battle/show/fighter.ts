@@ -68,7 +68,7 @@ export class Fighter {
   place(x: number, y: number, z = 0) { this.x = this.lx = x; this.y = this.ly = y; this.z = z; this.spin = this.whirl = 0; this.jit = 0; this.flash = 0; }
   /** Plays one of the model's own clips over the poses, timed so the part at `hit` (0 to 1) arrives after `lead` seconds. False if this fighter has no such clip. */
   own(name: string, { lead = .1, hit = .5, follow = .1, from = 0, hold = false, /** stop the clip where the blow lands */ stop = false } = {}) {
-    const c = this.model.clips.get(name); if (!c) return false; const start = c.duration * from, rate = c.duration * (hit - from) / Math.max(.02, lead); this.model.play(name, { fade: 0, at: start, rate }); this.resting = false; this.act = { left: lead + follow, hold, stop: stop ? lead : 0 }; return true;
+    const c = this.model.clips.get(name); if (!c) return false; const start = c.duration * from, rate = c.duration * (hit - from) / Math.max(.02, lead); this.model.play(name, { fade: this.resting || !this.act ? .06 : .03, at: start, rate }); this.resting = false; this.act = { left: lead + follow, hold, stop: stop ? lead : 0 }; return true;
   }
   /** lets go of the clip; the pose underneath takes over */
   free() { if (this.act && this.look?.ride) this.perch(this.pose); this.act = null; }
@@ -81,7 +81,7 @@ export class Fighter {
   private perch(n: PoseName, fade = .07) {
     const L = this.look, [clip, at] = (this.robot ? L.mecha!.poses[n] ?? L.mecha!.poses.idle : L.ride![n] ?? L.ride!.idle)!, len = this.model.clips.get(clip)?.duration ?? 1; if (at === 0) { this.model.play(clip, { fade: fade && .14, loop: true, at: this.t % len }); this.settle = 0; } else { this.model.play(clip, { fade, at: len * Math.max(0, at - .16), rate: len * .16 / .11 }); this.settle = .11; }
   }
-  private rest(on: boolean) { if (this.look?.ride) return; if (on && !this.resting) { this.model.play('Idle', { fade: 0, loop: true, at: this.t % 1 }); this.resting = true; } }
+  private rest(on: boolean) { if (this.look?.ride) return; if (on && !this.resting) { this.model.play('Idle', { fade: .14, loop: true, at: this.t % 1 }); this.resting = true; } }
   tip(n: Joint, out = new V()) {
     const hand = n[1] === 'o' && n[2] === 'r', b = this.model.bones.get(`${n.endsWith('R') ? 'Right' : 'Left'}${hand ? 'Hand' : 'ToeBase'}`)!, p = this.model.bones.get(`${n.endsWith('R') ? 'Right' : 'Left'}${hand ? 'ForeArm' : 'Foot'}`)!;
     out.setFromMatrixPosition(b.matrixWorld); if (hand) { this.tmp.setFromMatrixPosition(p.matrixWorld); out.add(this.tmp.subVectors(out, this.tmp).normalize().multiplyScalar(n === 'foreR' ? this.look.reach ?? .16 : .16)); } return out;

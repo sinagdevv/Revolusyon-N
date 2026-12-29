@@ -1,0 +1,7689 @@
+{
+ "version": 1,
+ "sounds": {
+  "air.dash": {
+   "files": [
+    "sfx/air.dash.ogg"
+   ],
+   "bus": "combat",
+   "priority": 42,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.28,
+   "layers": [
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "air dash",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "amb.barangay": {
+   "files": [
+    "sfx/amb.barangay.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 5,
+   "voices": 1,
+   "cooldownMs": 0,
+   "gainDb": -10,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 10.0,
+   "layers": [
+    "bed",
+    "events"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "barangay ambience loop (seamless 10 s, stereo)",
+   "replace": "drop a file with the same name into public/audio/sfx",
+   "loop": true
+  },
+  "amb.bpo": {
+   "files": [
+    "sfx/amb.bpo.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 5,
+   "voices": 1,
+   "cooldownMs": 0,
+   "gainDb": -10,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 10.0,
+   "layers": [
+    "bed",
+    "events"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "bpo ambience loop (seamless 10 s, stereo)",
+   "replace": "drop a file with the same name into public/audio/sfx",
+   "loop": true
+  },
+  "amb.cubao": {
+   "files": [
+    "sfx/amb.cubao.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 5,
+   "voices": 1,
+   "cooldownMs": 0,
+   "gainDb": -10,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 10.0,
+   "layers": [
+    "bed",
+    "events"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "cubao ambience loop (seamless 10 s, stereo)",
+   "replace": "drop a file with the same name into public/audio/sfx",
+   "loop": true
+  },
+  "amb.hall": {
+   "files": [
+    "sfx/amb.hall.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 5,
+   "voices": 1,
+   "cooldownMs": 0,
+   "gainDb": -10,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 10.0,
+   "layers": [
+    "bed",
+    "events"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "hall ambience loop (seamless 10 s, stereo)",
+   "replace": "drop a file with the same name into public/audio/sfx",
+   "loop": true
+  },
+  "amb.kanto": {
+   "files": [
+    "sfx/amb.kanto.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 5,
+   "voices": 1,
+   "cooldownMs": 0,
+   "gainDb": -10,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 10.0,
+   "layers": [
+    "bed",
+    "events"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "kanto ambience loop (seamless 10 s, stereo)",
+   "replace": "drop a file with the same name into public/audio/sfx",
+   "loop": true
+  },
+  "amb.malacanang": {
+   "files": [
+    "sfx/amb.malacanang.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 5,
+   "voices": 1,
+   "cooldownMs": 0,
+   "gainDb": -10,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 10.0,
+   "layers": [
+    "bed",
+    "events"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "malacanang ambience loop (seamless 10 s, stereo)",
+   "replace": "drop a file with the same name into public/audio/sfx",
+   "loop": true
+  },
+  "amb.manila_bay": {
+   "files": [
+    "sfx/amb.manila_bay.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 5,
+   "voices": 1,
+   "cooldownMs": 0,
+   "gainDb": -10,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 10.0,
+   "layers": [
+    "bed",
+    "events"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "manila_bay ambience loop (seamless 10 s, stereo)",
+   "replace": "drop a file with the same name into public/audio/sfx",
+   "loop": true
+  },
+  "amb.monumento": {
+   "files": [
+    "sfx/amb.monumento.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 5,
+   "voices": 1,
+   "cooldownMs": 0,
+   "gainDb": -10,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 10.0,
+   "layers": [
+    "bed",
+    "events"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "monumento ambience loop (seamless 10 s, stereo)",
+   "replace": "drop a file with the same name into public/audio/sfx",
+   "loop": true
+  },
+  "amb.night": {
+   "files": [
+    "sfx/amb.night.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 5,
+   "voices": 1,
+   "cooldownMs": 0,
+   "gainDb": -10,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 10.0,
+   "layers": [
+    "bed",
+    "events"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "night ambience loop (seamless 10 s, stereo)",
+   "replace": "drop a file with the same name into public/audio/sfx",
+   "loop": true
+  },
+  "amb.street": {
+   "files": [
+    "sfx/amb.street.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 5,
+   "voices": 1,
+   "cooldownMs": 0,
+   "gainDb": -10,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 10.0,
+   "layers": [
+    "bed",
+    "events"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "street ambience loop (seamless 10 s, stereo)",
+   "replace": "drop a file with the same name into public/audio/sfx",
+   "loop": true
+  },
+  "armor": {
+   "files": [
+    "sfx/armor.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.504,
+   "layers": [
+    "transient",
+    "metal",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "armour absorbs hit",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "block.heavy": {
+   "files": [
+    "sfx/block.heavy.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.809,
+   "layers": [
+    "transient",
+    "body",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "heavy block",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "block.light": {
+   "files": [
+    "sfx/block.light.1.ogg",
+    "sfx/block.light.2.ogg",
+    "sfx/block.light.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 3,
+   "cooldownMs": 40,
+   "gainDb": 0,
+   "pitchCents": [
+    -60,
+    60
+   ],
+   "duration": 0.1,
+   "layers": [
+    "transient",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "light block (tight)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "burst": {
+   "files": [
+    "sfx/burst.ogg"
+   ],
+   "bus": "combat",
+   "priority": 75,
+   "voices": 2,
+   "cooldownMs": 150,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 1.507,
+   "layers": [
+    "transient",
+    "body",
+    "low",
+    "air",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "burst / psychic shockwave",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "cancel": {
+   "files": [
+    "sfx/cancel.ogg"
+   ],
+   "bus": "combat",
+   "priority": 52,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.3,
+   "layers": [
+    "air",
+    "transient"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "cancel",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "clash": {
+   "files": [
+    "sfx/clash.ogg"
+   ],
+   "bus": "combat",
+   "priority": 72,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 1.107,
+   "layers": [
+    "transient",
+    "metal",
+    "spark",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "attack clash",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "critical.in": {
+   "files": [
+    "sfx/critical.in.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 500,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.4,
+   "layers": [
+    "low",
+    "alarm",
+    "riser"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "critical health warning",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "dodge": {
+   "files": [
+    "sfx/dodge.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.25,
+   "layers": [
+    "cloth",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "dodge",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "effect.apply": {
+   "files": [
+    "sfx/effect.apply.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 3,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.34,
+   "layers": [
+    "tone",
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "status effect applied",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.dodge": {
+   "files": [
+    "sfx/f.boy-bakal.dodge.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.25,
+   "layers": [
+    "cloth",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter dodge",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.guard": {
+   "files": [
+    "sfx/f.boy-bakal.guard.ogg"
+   ],
+   "bus": "combat",
+   "priority": 52,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.59,
+   "layers": [
+    "transient",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "guard raised/blocked (fighter material)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.hit.heavy": {
+   "files": [
+    "sfx/f.boy-bakal.hit.heavy.1.ogg",
+    "sfx/f.boy-bakal.hit.heavy.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.07,
+   "layers": [
+    "material",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of heavy blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.hit.light": {
+   "files": [
+    "sfx/f.boy-bakal.hit.light.1.ogg",
+    "sfx/f.boy-bakal.hit.light.2.ogg",
+    "sfx/f.boy-bakal.hit.light.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 42,
+   "voices": 3,
+   "cooldownMs": 40,
+   "gainDb": 0,
+   "pitchCents": [
+    -80,
+    80
+   ],
+   "duration": 0.63,
+   "layers": [
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of light blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.hurt": {
+   "files": [
+    "sfx/f.boy-bakal.hurt.1.ogg",
+    "sfx/f.boy-bakal.hurt.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -60,
+    60
+   ],
+   "duration": 0.24,
+   "layers": [
+    "voice"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "hurt grunt (synthetic vocal-like, not words)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.jump": {
+   "files": [
+    "sfx/f.boy-bakal.jump.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.27,
+   "layers": [
+    "body",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter jump",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.land": {
+   "files": [
+    "sfx/f.boy-bakal.land.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.59,
+   "layers": [
+    "body",
+    "dust",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter landing",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.passive_1": {
+   "files": [
+    "sfx/f.boy-bakal.passive_1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.85,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Heat stack level 1",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.passive_2": {
+   "files": [
+    "sfx/f.boy-bakal.passive_2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 1.2,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Heat stack level 2",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.passive_3": {
+   "files": [
+    "sfx/f.boy-bakal.passive_3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 65,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 1.55,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Heat stack level 3",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.passive_max": {
+   "files": [
+    "sfx/f.boy-bakal.passive_max.ogg"
+   ],
+   "bus": "combat",
+   "priority": 70,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 2.0,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Heat stack level MAX",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.step": {
+   "files": [
+    "sfx/f.boy-bakal.step.1.ogg",
+    "sfx/f.boy-bakal.step.2.ogg",
+    "sfx/f.boy-bakal.step.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 2,
+   "cooldownMs": 120,
+   "gainDb": 0,
+   "pitchCents": [
+    -120,
+    120
+   ],
+   "duration": 0.12,
+   "layers": [
+    "body",
+    "foot"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter footstep",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.boy-bakal.win": {
+   "files": [
+    "sfx/f.boy-bakal.win.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 500,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.905,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter win flourish",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.dodge": {
+   "files": [
+    "sfx/f.hoardencia.dodge.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.25,
+   "layers": [
+    "cloth",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter dodge",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.guard": {
+   "files": [
+    "sfx/f.hoardencia.guard.ogg"
+   ],
+   "bus": "combat",
+   "priority": 52,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.15,
+   "layers": [
+    "transient",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "guard raised/blocked (fighter material)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.hit.heavy": {
+   "files": [
+    "sfx/f.hoardencia.hit.heavy.1.ogg",
+    "sfx/f.hoardencia.hit.heavy.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.2,
+   "layers": [
+    "material",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of heavy blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.hit.light": {
+   "files": [
+    "sfx/f.hoardencia.hit.light.1.ogg",
+    "sfx/f.hoardencia.hit.light.2.ogg",
+    "sfx/f.hoardencia.hit.light.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 42,
+   "voices": 3,
+   "cooldownMs": 40,
+   "gainDb": 0,
+   "pitchCents": [
+    -80,
+    80
+   ],
+   "duration": 0.15,
+   "layers": [
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of light blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.hurt": {
+   "files": [
+    "sfx/f.hoardencia.hurt.1.ogg",
+    "sfx/f.hoardencia.hurt.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -60,
+    60
+   ],
+   "duration": 0.24,
+   "layers": [
+    "voice"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "hurt grunt (synthetic vocal-like, not words)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.jump": {
+   "files": [
+    "sfx/f.hoardencia.jump.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.27,
+   "layers": [
+    "body",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter jump",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.land": {
+   "files": [
+    "sfx/f.hoardencia.land.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.504,
+   "layers": [
+    "body",
+    "dust",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter landing",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.passive_1": {
+   "files": [
+    "sfx/f.hoardencia.passive_1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.29,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Stock stack level 1",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.passive_2": {
+   "files": [
+    "sfx/f.hoardencia.passive_2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.38,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Stock stack level 2",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.passive_3": {
+   "files": [
+    "sfx/f.hoardencia.passive_3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 65,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.47,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Stock stack level 3",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.passive_max": {
+   "files": [
+    "sfx/f.hoardencia.passive_max.ogg"
+   ],
+   "bus": "combat",
+   "priority": 70,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.952,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Stock stack level MAX",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.spend": {
+   "files": [
+    "sfx/f.hoardencia.spend.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 3,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.854,
+   "layers": [
+    "cloth",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Stock spent (cake taken out of bag)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.step": {
+   "files": [
+    "sfx/f.hoardencia.step.1.ogg",
+    "sfx/f.hoardencia.step.2.ogg",
+    "sfx/f.hoardencia.step.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 2,
+   "cooldownMs": 120,
+   "gainDb": 0,
+   "pitchCents": [
+    -120,
+    120
+   ],
+   "duration": 0.17,
+   "layers": [
+    "body",
+    "foot"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter footstep",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.win": {
+   "files": [
+    "sfx/f.hoardencia.win.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 500,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.245,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter win flourish",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.dodge": {
+   "files": [
+    "sfx/f.lola-volta.dodge.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.25,
+   "layers": [
+    "cloth",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter dodge",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.guard": {
+   "files": [
+    "sfx/f.lola-volta.guard.ogg"
+   ],
+   "bus": "combat",
+   "priority": 52,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.13,
+   "layers": [
+    "transient",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "guard raised/blocked (fighter material)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.hit.heavy": {
+   "files": [
+    "sfx/f.lola-volta.hit.heavy.1.ogg",
+    "sfx/f.lola-volta.hit.heavy.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.2,
+   "layers": [
+    "material",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of heavy blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.hit.light": {
+   "files": [
+    "sfx/f.lola-volta.hit.light.1.ogg",
+    "sfx/f.lola-volta.hit.light.2.ogg",
+    "sfx/f.lola-volta.hit.light.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 42,
+   "voices": 3,
+   "cooldownMs": 40,
+   "gainDb": 0,
+   "pitchCents": [
+    -80,
+    80
+   ],
+   "duration": 0.135,
+   "layers": [
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of light blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.hurt": {
+   "files": [
+    "sfx/f.lola-volta.hurt.1.ogg",
+    "sfx/f.lola-volta.hurt.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -60,
+    60
+   ],
+   "duration": 0.24,
+   "layers": [
+    "voice"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "hurt grunt (synthetic vocal-like, not words)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.jump": {
+   "files": [
+    "sfx/f.lola-volta.jump.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.27,
+   "layers": [
+    "body",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter jump",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.land": {
+   "files": [
+    "sfx/f.lola-volta.land.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.504,
+   "layers": [
+    "body",
+    "dust",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter landing",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.passive_1": {
+   "files": [
+    "sfx/f.lola-volta.passive_1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.5,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Charge stack level 1",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.passive_2": {
+   "files": [
+    "sfx/f.lola-volta.passive_2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.52,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Charge stack level 2",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.passive_3": {
+   "files": [
+    "sfx/f.lola-volta.passive_3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 65,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.57,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Charge stack level 3",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.passive_max": {
+   "files": [
+    "sfx/f.lola-volta.passive_max.ogg"
+   ],
+   "bus": "combat",
+   "priority": 70,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.705,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Charge stack level MAX",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.step": {
+   "files": [
+    "sfx/f.lola-volta.step.1.ogg",
+    "sfx/f.lola-volta.step.2.ogg",
+    "sfx/f.lola-volta.step.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 2,
+   "cooldownMs": 120,
+   "gainDb": 0,
+   "pitchCents": [
+    -120,
+    120
+   ],
+   "duration": 0.12,
+   "layers": [
+    "body",
+    "foot"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter footstep",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.lola-volta.win": {
+   "files": [
+    "sfx/f.lola-volta.win.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 500,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.805,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter win flourish",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.dodge": {
+   "files": [
+    "sfx/f.marites.dodge.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.25,
+   "layers": [
+    "cloth",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter dodge",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.guard": {
+   "files": [
+    "sfx/f.marites.guard.ogg"
+   ],
+   "bus": "combat",
+   "priority": 52,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.08,
+   "layers": [
+    "transient",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "guard raised/blocked (fighter material)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.hit.heavy": {
+   "files": [
+    "sfx/f.marites.hit.heavy.1.ogg",
+    "sfx/f.marites.hit.heavy.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.2,
+   "layers": [
+    "material",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of heavy blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.hit.light": {
+   "files": [
+    "sfx/f.marites.hit.light.1.ogg",
+    "sfx/f.marites.hit.light.2.ogg",
+    "sfx/f.marites.hit.light.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 42,
+   "voices": 3,
+   "cooldownMs": 40,
+   "gainDb": 0,
+   "pitchCents": [
+    -80,
+    80
+   ],
+   "duration": 0.08,
+   "layers": [
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of light blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.hurt": {
+   "files": [
+    "sfx/f.marites.hurt.1.ogg",
+    "sfx/f.marites.hurt.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -60,
+    60
+   ],
+   "duration": 0.24,
+   "layers": [
+    "voice"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "hurt grunt (synthetic vocal-like, not words)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.jump": {
+   "files": [
+    "sfx/f.marites.jump.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.27,
+   "layers": [
+    "body",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter jump",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.land": {
+   "files": [
+    "sfx/f.marites.land.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.504,
+   "layers": [
+    "body",
+    "dust",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter landing",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.passive_1": {
+   "files": [
+    "sfx/f.marites.passive_1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.5,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Rumor stack level 1",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.passive_2": {
+   "files": [
+    "sfx/f.marites.passive_2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.64,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Rumor stack level 2",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.passive_3": {
+   "files": [
+    "sfx/f.marites.passive_3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 65,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.78,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Rumor stack level 3",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.passive_max": {
+   "files": [
+    "sfx/f.marites.passive_max.ogg"
+   ],
+   "bus": "combat",
+   "priority": 70,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.95,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Rumor stack level MAX",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.step": {
+   "files": [
+    "sfx/f.marites.step.1.ogg",
+    "sfx/f.marites.step.2.ogg",
+    "sfx/f.marites.step.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 2,
+   "cooldownMs": 120,
+   "gainDb": 0,
+   "pitchCents": [
+    -120,
+    120
+   ],
+   "duration": 0.08,
+   "layers": [
+    "body",
+    "foot"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter footstep",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.marites.win": {
+   "files": [
+    "sfx/f.marites.win.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 500,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.305,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter win flourish",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.dodge": {
+   "files": [
+    "sfx/f.mayor-bulsa.dodge.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.25,
+   "layers": [
+    "cloth",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter dodge",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.guard": {
+   "files": [
+    "sfx/f.mayor-bulsa.guard.ogg"
+   ],
+   "bus": "combat",
+   "priority": 52,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.31,
+   "layers": [
+    "transient",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "guard raised/blocked (fighter material)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.hit.heavy": {
+   "files": [
+    "sfx/f.mayor-bulsa.hit.heavy.1.ogg",
+    "sfx/f.mayor-bulsa.hit.heavy.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.31,
+   "layers": [
+    "material",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of heavy blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.hit.light": {
+   "files": [
+    "sfx/f.mayor-bulsa.hit.light.1.ogg",
+    "sfx/f.mayor-bulsa.hit.light.2.ogg",
+    "sfx/f.mayor-bulsa.hit.light.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 42,
+   "voices": 3,
+   "cooldownMs": 40,
+   "gainDb": 0,
+   "pitchCents": [
+    -80,
+    80
+   ],
+   "duration": 0.31,
+   "layers": [
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of light blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.hurt": {
+   "files": [
+    "sfx/f.mayor-bulsa.hurt.1.ogg",
+    "sfx/f.mayor-bulsa.hurt.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -60,
+    60
+   ],
+   "duration": 0.24,
+   "layers": [
+    "voice"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "hurt grunt (synthetic vocal-like, not words)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.jump": {
+   "files": [
+    "sfx/f.mayor-bulsa.jump.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.27,
+   "layers": [
+    "body",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter jump",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.land": {
+   "files": [
+    "sfx/f.mayor-bulsa.land.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.504,
+   "layers": [
+    "body",
+    "dust",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter landing",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.passive_1": {
+   "files": [
+    "sfx/f.mayor-bulsa.passive_1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.45,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Fund stack level 1",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.passive_2": {
+   "files": [
+    "sfx/f.mayor-bulsa.passive_2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.52,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Fund stack level 2",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.passive_3": {
+   "files": [
+    "sfx/f.mayor-bulsa.passive_3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 65,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.59,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Fund stack level 3",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.passive_max": {
+   "files": [
+    "sfx/f.mayor-bulsa.passive_max.ogg"
+   ],
+   "bus": "combat",
+   "priority": 70,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.955,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Fund stack level MAX",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.spend": {
+   "files": [
+    "sfx/f.mayor-bulsa.spend.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 3,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.72,
+   "layers": [
+    "paper",
+    "coin"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Funds spent (cash count flick + coin)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.step": {
+   "files": [
+    "sfx/f.mayor-bulsa.step.1.ogg",
+    "sfx/f.mayor-bulsa.step.2.ogg",
+    "sfx/f.mayor-bulsa.step.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 2,
+   "cooldownMs": 120,
+   "gainDb": 0,
+   "pitchCents": [
+    -120,
+    120
+   ],
+   "duration": 0.06,
+   "layers": [
+    "body",
+    "foot"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter footstep",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.win": {
+   "files": [
+    "sfx/f.mayor-bulsa.win.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 500,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.786,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter win flourish",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.dodge": {
+   "files": [
+    "sfx/f.promptita.dodge.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.25,
+   "layers": [
+    "cloth",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter dodge",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.generate": {
+   "files": [
+    "sfx/f.promptita.generate.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 1.865,
+   "layers": [
+    "glitch",
+    "tone",
+    "body",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "skill appears",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.glitch_fail": {
+   "files": [
+    "sfx/f.promptita.glitch_fail.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.7,
+   "layers": [
+    "glitch",
+    "tone"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "generation interrupted",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.guard": {
+   "files": [
+    "sfx/f.promptita.guard.ogg"
+   ],
+   "bus": "combat",
+   "priority": 52,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.12,
+   "layers": [
+    "transient",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "guard raised/blocked (fighter material)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.hit.heavy": {
+   "files": [
+    "sfx/f.promptita.hit.heavy.1.ogg",
+    "sfx/f.promptita.hit.heavy.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.2,
+   "layers": [
+    "material",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of heavy blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.hit.light": {
+   "files": [
+    "sfx/f.promptita.hit.light.1.ogg",
+    "sfx/f.promptita.hit.light.2.ogg",
+    "sfx/f.promptita.hit.light.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 42,
+   "voices": 3,
+   "cooldownMs": 40,
+   "gainDb": 0,
+   "pitchCents": [
+    -80,
+    80
+   ],
+   "duration": 0.12,
+   "layers": [
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of light blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.hurt": {
+   "files": [
+    "sfx/f.promptita.hurt.1.ogg",
+    "sfx/f.promptita.hurt.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -60,
+    60
+   ],
+   "duration": 0.24,
+   "layers": [
+    "voice"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "hurt grunt (synthetic vocal-like, not words)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.jump": {
+   "files": [
+    "sfx/f.promptita.jump.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.27,
+   "layers": [
+    "body",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter jump",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.land": {
+   "files": [
+    "sfx/f.promptita.land.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.504,
+   "layers": [
+    "body",
+    "dust",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter landing",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.passive_1": {
+   "files": [
+    "sfx/f.promptita.passive_1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.5,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Token stack level 1",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.passive_2": {
+   "files": [
+    "sfx/f.promptita.passive_2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.59,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Token stack level 2",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.passive_3": {
+   "files": [
+    "sfx/f.promptita.passive_3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 65,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.68,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Token stack level 3",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.passive_max": {
+   "files": [
+    "sfx/f.promptita.passive_max.ogg"
+   ],
+   "bus": "combat",
+   "priority": 70,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.955,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Token stack level MAX",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.step": {
+   "files": [
+    "sfx/f.promptita.step.1.ogg",
+    "sfx/f.promptita.step.2.ogg",
+    "sfx/f.promptita.step.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 2,
+   "cooldownMs": 120,
+   "gainDb": 0,
+   "pitchCents": [
+    -120,
+    120
+   ],
+   "duration": 0.05,
+   "layers": [
+    "body",
+    "foot"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter footstep",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.twin": {
+   "files": [
+    "sfx/f.promptita.twin.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.57,
+   "layers": [
+    "tone",
+    "echo"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "duplicated attack: delayed detuned echo",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.typing": {
+   "files": [
+    "sfx/f.promptita.typing.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.414,
+   "layers": [
+    "transient",
+    "tone"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "typing taps",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.win": {
+   "files": [
+    "sfx/f.promptita.win.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 500,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.375,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter win flourish",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.dodge": {
+   "files": [
+    "sfx/f.suga-roll.dodge.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.25,
+   "layers": [
+    "cloth",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter dodge",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.guard": {
+   "files": [
+    "sfx/f.suga-roll.guard.ogg"
+   ],
+   "bus": "combat",
+   "priority": 52,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.255,
+   "layers": [
+    "transient",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "guard raised/blocked (fighter material)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.hit.heavy": {
+   "files": [
+    "sfx/f.suga-roll.hit.heavy.1.ogg",
+    "sfx/f.suga-roll.hit.heavy.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.255,
+   "layers": [
+    "material",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of heavy blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.hit.light": {
+   "files": [
+    "sfx/f.suga-roll.hit.light.1.ogg",
+    "sfx/f.suga-roll.hit.light.2.ogg",
+    "sfx/f.suga-roll.hit.light.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 42,
+   "voices": 3,
+   "cooldownMs": 40,
+   "gainDb": 0,
+   "pitchCents": [
+    -80,
+    80
+   ],
+   "duration": 0.255,
+   "layers": [
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of light blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.hurt": {
+   "files": [
+    "sfx/f.suga-roll.hurt.1.ogg",
+    "sfx/f.suga-roll.hurt.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -60,
+    60
+   ],
+   "duration": 0.24,
+   "layers": [
+    "voice"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "hurt grunt (synthetic vocal-like, not words)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.jump": {
+   "files": [
+    "sfx/f.suga-roll.jump.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.27,
+   "layers": [
+    "body",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter jump",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.land": {
+   "files": [
+    "sfx/f.suga-roll.land.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.504,
+   "layers": [
+    "body",
+    "dust",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter landing",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.passive_1": {
+   "files": [
+    "sfx/f.suga-roll.passive_1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.62,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Scatter stack level 1",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.passive_2": {
+   "files": [
+    "sfx/f.suga-roll.passive_2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.81,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Scatter stack level 2",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.passive_3": {
+   "files": [
+    "sfx/f.suga-roll.passive_3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 65,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 1.0,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Scatter stack level 3",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.passive_max": {
+   "files": [
+    "sfx/f.suga-roll.passive_max.ogg"
+   ],
+   "bus": "combat",
+   "priority": 70,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 2.0,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Scatter stack level MAX",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.step": {
+   "files": [
+    "sfx/f.suga-roll.step.1.ogg",
+    "sfx/f.suga-roll.step.2.ogg",
+    "sfx/f.suga-roll.step.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 2,
+   "cooldownMs": 120,
+   "gainDb": 0,
+   "pitchCents": [
+    -120,
+    120
+   ],
+   "duration": 0.09,
+   "layers": [
+    "body",
+    "foot"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter footstep",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.suga-roll.win": {
+   "files": [
+    "sfx/f.suga-roll.win.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 500,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.84,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter win flourish",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.dodge": {
+   "files": [
+    "sfx/f.tomas-tagay.dodge.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.25,
+   "layers": [
+    "cloth",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter dodge",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.drink": {
+   "files": [
+    "sfx/f.tomas-tagay.drink.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.9,
+   "layers": [
+    "liquid",
+    "glass",
+    "voice"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "drink: gulps + bottle clink + 'ahh'",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.guard": {
+   "files": [
+    "sfx/f.tomas-tagay.guard.ogg"
+   ],
+   "bus": "combat",
+   "priority": 52,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.2,
+   "layers": [
+    "transient",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "guard raised/blocked (fighter material)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.hit.heavy": {
+   "files": [
+    "sfx/f.tomas-tagay.hit.heavy.1.ogg",
+    "sfx/f.tomas-tagay.hit.heavy.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.28,
+   "layers": [
+    "material",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of heavy blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.hit.light": {
+   "files": [
+    "sfx/f.tomas-tagay.hit.light.1.ogg",
+    "sfx/f.tomas-tagay.hit.light.2.ogg",
+    "sfx/f.tomas-tagay.hit.light.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 42,
+   "voices": 3,
+   "cooldownMs": 40,
+   "gainDb": 0,
+   "pitchCents": [
+    -80,
+    80
+   ],
+   "duration": 0.2,
+   "layers": [
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "material layer of light blows",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.hurt": {
+   "files": [
+    "sfx/f.tomas-tagay.hurt.1.ogg",
+    "sfx/f.tomas-tagay.hurt.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -60,
+    60
+   ],
+   "duration": 0.24,
+   "layers": [
+    "voice"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "hurt grunt (synthetic vocal-like, not words)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.jump": {
+   "files": [
+    "sfx/f.tomas-tagay.jump.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.27,
+   "layers": [
+    "body",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter jump",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.land": {
+   "files": [
+    "sfx/f.tomas-tagay.land.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.504,
+   "layers": [
+    "body",
+    "dust",
+    "material"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter landing",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.passive_1": {
+   "files": [
+    "sfx/f.tomas-tagay.passive_1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.45,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tipsy stack level 1",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.passive_2": {
+   "files": [
+    "sfx/f.tomas-tagay.passive_2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.5,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tipsy stack level 2",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.passive_3": {
+   "files": [
+    "sfx/f.tomas-tagay.passive_3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 65,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 0.6,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tipsy stack level 3",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.passive_max": {
+   "files": [
+    "sfx/f.tomas-tagay.passive_max.ogg"
+   ],
+   "bus": "combat",
+   "priority": 70,
+   "voices": 1,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.425,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tipsy stack level MAX",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.step": {
+   "files": [
+    "sfx/f.tomas-tagay.step.1.ogg",
+    "sfx/f.tomas-tagay.step.2.ogg",
+    "sfx/f.tomas-tagay.step.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 2,
+   "cooldownMs": 120,
+   "gainDb": 0,
+   "pitchCents": [
+    -120,
+    120
+   ],
+   "duration": 0.09,
+   "layers": [
+    "body",
+    "foot"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter footstep",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.win": {
+   "files": [
+    "sfx/f.tomas-tagay.win.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 1,
+   "cooldownMs": 500,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.555,
+   "layers": [
+    "tone",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter win flourish",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ground.impact": {
+   "files": [
+    "sfx/ground.impact.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 1.257,
+   "layers": [
+    "body",
+    "dust",
+    "debris",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "ground impact w/ dust",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "heal": {
+   "files": [
+    "sfx/heal.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 1.785,
+   "layers": [
+    "tone",
+    "shimmer",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "heal",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "hit.counter": {
+   "files": [
+    "sfx/hit.counter.ogg"
+   ],
+   "bus": "combat",
+   "priority": 68,
+   "voices": 3,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 1.207,
+   "layers": [
+    "transient",
+    "body",
+    "metal",
+    "low",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "counter hit",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "hit.grab": {
+   "files": [
+    "sfx/hit.grab.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 3,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.634,
+   "layers": [
+    "cloth",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "grab connects",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "hit.heavy": {
+   "files": [
+    "sfx/hit.heavy.1.ogg",
+    "sfx/hit.heavy.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 70,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.217,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "low",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "heavy hit",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "hit.knockdown": {
+   "files": [
+    "sfx/hit.knockdown.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.627,
+   "layers": [
+    "body",
+    "cloth",
+    "debris"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "body hits floor",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "hit.launch": {
+   "files": [
+    "sfx/hit.launch.ogg"
+   ],
+   "bus": "combat",
+   "priority": 70,
+   "voices": 3,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 1.332,
+   "layers": [
+    "transient",
+    "body",
+    "low",
+    "air",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "launcher hit",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "hit.light": {
+   "files": [
+    "sfx/hit.light.1.ogg",
+    "sfx/hit.light.2.ogg",
+    "sfx/hit.light.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 3,
+   "cooldownMs": 35,
+   "gainDb": 0,
+   "pitchCents": [
+    -80,
+    80
+   ],
+   "duration": 0.504,
+   "layers": [
+    "transient",
+    "body",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "light hit confirmed",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "hit.medium": {
+   "files": [
+    "sfx/hit.medium.1.ogg",
+    "sfx/hit.medium.2.ogg",
+    "sfx/hit.medium.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 48,
+   "voices": 3,
+   "cooldownMs": 40,
+   "gainDb": 0,
+   "pitchCents": [
+    -60,
+    60
+   ],
+   "duration": 0.592,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "medium hit",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "hit.multi": {
+   "files": [
+    "sfx/hit.multi.1.ogg",
+    "sfx/hit.multi.2.ogg",
+    "sfx/hit.multi.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 38,
+   "voices": 2,
+   "cooldownMs": 75,
+   "gainDb": 0,
+   "pitchCents": [
+    -100,
+    100
+   ],
+   "duration": 0.06,
+   "layers": [
+    "transient",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "soft tick for 2nd+ hit of a sequence",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "hit.slam": {
+   "files": [
+    "sfx/hit.slam.ogg"
+   ],
+   "bus": "combat",
+   "priority": 72,
+   "voices": 2,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 1.805,
+   "layers": [
+    "transient",
+    "body",
+    "low",
+    "debris",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "slam hit",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "hit.wall": {
+   "files": [
+    "sfx/hit.wall.ogg"
+   ],
+   "bus": "combat",
+   "priority": 60,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 1.207,
+   "layers": [
+    "transient",
+    "body",
+    "debris",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "wall bounce",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "hustle": {
+   "files": [
+    "sfx/hustle.ogg"
+   ],
+   "bus": "combat",
+   "priority": 52,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.25,
+   "layers": [
+    "air",
+    "transient"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "hustle burst",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "jump.land": {
+   "files": [
+    "sfx/jump.land.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.504,
+   "layers": [
+    "body",
+    "dust"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "landing",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "jump.over": {
+   "files": [
+    "sfx/jump.over.ogg"
+   ],
+   "bus": "combat",
+   "priority": 42,
+   "voices": 3,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.46,
+   "layers": [
+    "air",
+    "cloth"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "jump over",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "jump.takeoff": {
+   "files": [
+    "sfx/jump.takeoff.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.32,
+   "layers": [
+    "body",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "jump",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ko.call": {
+   "files": [
+    "sfx/ko.call.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 1,
+   "cooldownMs": 500,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 2.0,
+   "layers": [
+    "transient",
+    "metal",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "KO call-out stinger",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ko.double": {
+   "files": [
+    "sfx/ko.double.ogg"
+   ],
+   "bus": "combat",
+   "priority": 94,
+   "voices": 1,
+   "cooldownMs": 800,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 2.4,
+   "layers": [
+    "transient",
+    "body",
+    "low",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "double KO: two impacts + dissonance",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ko.final": {
+   "files": [
+    "sfx/ko.final.ogg"
+   ],
+   "bus": "combat",
+   "priority": 95,
+   "voices": 1,
+   "cooldownMs": 800,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 2.6,
+   "layers": [
+    "transient",
+    "body",
+    "low",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "final KO blow: boom + crack + tail, leaves a gap for music",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.bonus": {
+   "files": [
+    "sfx/m.boy-bakal.bonus.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.565,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Rebar Rise (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.demo": {
+   "files": [
+    "sfx/m.boy-bakal.demo.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 3.0,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Demolition Day (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.grab": {
+   "files": [
+    "sfx/m.boy-bakal.grab.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.88,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Site Eviction (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.ground": {
+   "files": [
+    "sfx/m.boy-bakal.ground.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.385,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Groundbreaker (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.heavy": {
+   "files": [
+    "sfx/m.boy-bakal.heavy.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Pile Driver (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.late": {
+   "files": [
+    "sfx/m.boy-bakal.late.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Late Shift (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.mid": {
+   "files": [
+    "sfx/m.boy-bakal.mid.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.565,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Steel Swing (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.overtime": {
+   "files": [
+    "sfx/m.boy-bakal.overtime.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.45,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Overtime (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.parry": {
+   "files": [
+    "sfx/m.boy-bakal.parry.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.305,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Hard Hat Parry (Defense)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.pipe": {
+   "files": [
+    "sfx/m.boy-bakal.pipe.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.105,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Pipe Toss (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.quick": {
+   "files": [
+    "sfx/m.boy-bakal.quick.1.ogg",
+    "sfx/m.boy-bakal.quick.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.76,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Pipe Jab (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.smoke": {
+   "files": [
+    "sfx/m.boy-bakal.smoke.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.1,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Smoke Break (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.boy-bakal.splash": {
+   "files": [
+    "sfx/m.boy-bakal.splash.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.377,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Boy Bakal - Energy Splash (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.avalanche": {
+   "files": [
+    "sfx/m.hoardencia.avalanche.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 3.0,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - Warehouse Avalanche (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.bonus": {
+   "files": [
+    "sfx/m.hoardencia.bonus.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - Bulk Discount (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.cake": {
+   "files": [
+    "sfx/m.hoardencia.cake.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.205,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - Bundt Bomb (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.cart": {
+   "files": [
+    "sfx/m.hoardencia.cart.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.335,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - Cart Shove (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.choco": {
+   "files": [
+    "sfx/m.hoardencia.choco.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.335,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - Choco Roller (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.grab": {
+   "files": [
+    "sfx/m.hoardencia.grab.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.674,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - That\u2019s Mine! (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.heavy": {
+   "files": [
+    "sfx/m.hoardencia.heavy.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - Family Size (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.late": {
+   "files": [
+    "sfx/m.hoardencia.late.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - Checking the Label (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.mid": {
+   "files": [
+    "sfx/m.hoardencia.mid.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - Bag Swing (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.panic": {
+   "files": [
+    "sfx/m.hoardencia.panic.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 2.832,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - Panic Buying (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.parry": {
+   "files": [
+    "sfx/m.hoardencia.parry.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.305,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - Members Only (Defense)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.quick": {
+   "files": [
+    "sfx/m.hoardencia.quick.1.ogg",
+    "sfx/m.hoardencia.quick.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.634,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - Elbow Out (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.hoardencia.taste": {
+   "files": [
+    "sfx/m.hoardencia.taste.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.7,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Hoardencia - Free Taste (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.beam": {
+   "files": [
+    "sfx/m.lola-volta.beam.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.405,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - High Beam (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.bonus": {
+   "files": [
+    "sfx/m.lola-volta.bonus.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.102,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - Wheelie (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.charge": {
+   "files": [
+    "sfx/m.lola-volta.charge.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.85,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - Quick Charge (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.grab": {
+   "files": [
+    "sfx/m.lola-volta.grab.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.674,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - Free Ride (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.heavy": {
+   "files": [
+    "sfx/m.lola-volta.heavy.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - Robo Slam (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.late": {
+   "files": [
+    "sfx/m.lola-volta.late.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - Left Signal, Right Turn (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.market": {
+   "files": [
+    "sfx/m.lola-volta.market.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.155,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - Market Day (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.mecha": {
+   "files": [
+    "sfx/m.lola-volta.mecha.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.907,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - Mecha Lola (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.mid": {
+   "files": [
+    "sfx/m.lola-volta.mid.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - Tail Swing (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.parry": {
+   "files": [
+    "sfx/m.lola-volta.parry.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.305,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - Horn Blast (Defense)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.quick": {
+   "files": [
+    "sfx/m.lola-volta.quick.1.ogg",
+    "sfx/m.lola-volta.quick.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.634,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - Bumper Tap (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.trap": {
+   "files": [
+    "sfx/m.lola-volta.trap.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.649,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - Live Wire (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.lola-volta.wheel": {
+   "files": [
+    "sfx/m.lola-volta.wheel.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 3.0,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Lola Volta - High Voltage Wheel (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.bonus": {
+   "files": [
+    "sfx/m.marites.bonus.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Hot Tea (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.boost": {
+   "files": [
+    "sfx/m.marites.boost.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.75,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Eavesdrop (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.grab": {
+   "files": [
+    "sfx/m.marites.grab.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.674,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Ear Pinch (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.gust": {
+   "files": [
+    "sfx/m.marites.gust.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.335,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Fan Gust (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.heavy": {
+   "files": [
+    "sfx/m.marites.heavy.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Washboard Slam (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.late": {
+   "files": [
+    "sfx/m.marites.late.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Wait, There\u2019s More! (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.laundry": {
+   "files": [
+    "sfx/m.marites.laundry.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 2.932,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Laundry Day (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.mid": {
+   "files": [
+    "sfx/m.marites.mid.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Towel Whip (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.parry": {
+   "files": [
+    "sfx/m.marites.parry.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.305,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Talk to the Fan (Defense)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.quick": {
+   "files": [
+    "sfx/m.marites.quick.1.ogg",
+    "sfx/m.marites.quick.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.634,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Fan Slap (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.rumor": {
+   "files": [
+    "sfx/m.marites.rumor.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.089,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Spread Rumor (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.town": {
+   "files": [
+    "sfx/m.marites.town.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 3.0,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Talk of the Town (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.marites.trap": {
+   "files": [
+    "sfx/m.marites.trap.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.557,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Marites - Soap Spill (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.approved": {
+   "files": [
+    "sfx/m.mayor-bulsa.approved.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 3.0,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - APPROVED! (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.bodyguard": {
+   "files": [
+    "sfx/m.mayor-bulsa.bodyguard.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.81,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - Bodyguard (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.bonus": {
+   "files": [
+    "sfx/m.mayor-bulsa.bonus.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - Landslide Win (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.bribe": {
+   "files": [
+    "sfx/m.mayor-bulsa.bribe.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.089,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - Bribe (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.grab": {
+   "files": [
+    "sfx/m.mayor-bulsa.grab.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.674,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - Shakedown (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.heavy": {
+   "files": [
+    "sfx/m.mayor-bulsa.heavy.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - Rubber Stamp (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.late": {
+   "files": [
+    "sfx/m.mayor-bulsa.late.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - Under Review (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.law": {
+   "files": [
+    "sfx/m.mayor-bulsa.law.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.24,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - New Ordinance (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.mid": {
+   "files": [
+    "sfx/m.mayor-bulsa.mid.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - Briefcase Swing (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.parry": {
+   "files": [
+    "sfx/m.mayor-bulsa.parry.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.305,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - Request Denied (Defense)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.quick": {
+   "files": [
+    "sfx/m.mayor-bulsa.quick.1.ogg",
+    "sfx/m.mayor-bulsa.quick.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.634,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - Ring Jab (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.ribbon": {
+   "files": [
+    "sfx/m.mayor-bulsa.ribbon.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.155,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - Ribbon Cutting (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.mayor-bulsa.tape": {
+   "files": [
+    "sfx/m.mayor-bulsa.tape.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.405,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Mayor Cashiano Bulsa - Red Tape (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.bonus": {
+   "files": [
+    "sfx/m.promptita.bonus.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Upscale (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.cat": {
+   "files": [
+    "sfx/m.promptita.cat.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.155,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Winged Cat (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.copy": {
+   "files": [
+    "sfx/m.promptita.copy.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.155,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Copy-Paste (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.grab": {
+   "files": [
+    "sfx/m.promptita.grab.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.674,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Forced Selfie (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.heavy": {
+   "files": [
+    "sfx/m.promptita.heavy.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Heel Drop (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.late": {
+   "files": [
+    "sfx/m.promptita.late.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Loading... (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.master": {
+   "files": [
+    "sfx/m.promptita.master.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 3.0,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Masterpiece (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.mid": {
+   "files": [
+    "sfx/m.promptita.mid.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Sleeve Slash (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.parry": {
+   "files": [
+    "sfx/m.promptita.parry.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.305,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Access Denied (Defense)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.quick": {
+   "files": [
+    "sfx/m.promptita.quick.1.ogg",
+    "sfx/m.promptita.quick.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.634,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Phone Flash (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.twin": {
+   "files": [
+    "sfx/m.promptita.twin.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.57,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Duplicate (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.undo": {
+   "files": [
+    "sfx/m.promptita.undo.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.55,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Undo (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.promptita.wall": {
+   "files": [
+    "sfx/m.promptita.wall.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.61,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Promptita - Golden Wall (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.allin": {
+   "files": [
+    "sfx/m.suga-roll.allin.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 3.0,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - All In (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.bonus": {
+   "files": [
+    "sfx/m.suga-roll.bonus.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - Bonus Round (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.boost": {
+   "files": [
+    "sfx/m.suga-roll.boost.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.93,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - Power Bank Boost (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.coins": {
+   "files": [
+    "sfx/m.suga-roll.coins.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.335,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - Coin Scatter (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.grab": {
+   "files": [
+    "sfx/m.suga-roll.grab.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.674,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - Borrow Money (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.heavy": {
+   "files": [
+    "sfx/m.suga-roll.heavy.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - Lever Pull (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.jackpot": {
+   "files": [
+    "sfx/m.suga-roll.jackpot.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 3.0,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - Jackpot 777 (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.late": {
+   "files": [
+    "sfx/m.suga-roll.late.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - Slow Spin (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.mid": {
+   "files": [
+    "sfx/m.suga-roll.mid.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - Slipper Kick (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.parry": {
+   "files": [
+    "sfx/m.suga-roll.parry.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.305,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - Double or Nothing (Defense)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.quick": {
+   "files": [
+    "sfx/m.suga-roll.quick.1.ogg",
+    "sfx/m.suga-roll.quick.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.634,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - Quick Tap (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.reel": {
+   "files": [
+    "sfx/m.suga-roll.reel.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.089,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - Reel Shot (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.suga-roll.trap": {
+   "files": [
+    "sfx/m.suga-roll.trap.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.638,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Suga-Roll - Bonus Trap (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.bonus": {
+   "files": [
+    "sfx/m.tomas-tagay.bonus.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - One for the Road (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.buddy": {
+   "files": [
+    "sfx/m.tomas-tagay.buddy.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.684,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - Drinking Buddy (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.chair": {
+   "files": [
+    "sfx/m.tomas-tagay.chair.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.245,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - Flying Chair (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.drink": {
+   "files": [
+    "sfx/m.tomas-tagay.drink.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.85,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - Bottoms Up (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.grab": {
+   "files": [
+    "sfx/m.tomas-tagay.grab.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.674,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - Come Here (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.heavy": {
+   "files": [
+    "sfx/m.tomas-tagay.heavy.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - Belly Flop (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.karaoke": {
+   "files": [
+    "sfx/m.tomas-tagay.karaoke.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 3.0,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - Karaoke Night (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.lastround": {
+   "files": [
+    "sfx/m.tomas-tagay.lastround.ogg"
+   ],
+   "bus": "combat",
+   "priority": 88,
+   "voices": 1,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 3.0,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - Last Round (Super)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.late": {
+   "files": [
+    "sfx/m.tomas-tagay.late.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - Fake Nap (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.mid": {
+   "files": [
+    "sfx/m.tomas-tagay.mid.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.279,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - Chair Swing (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.parry": {
+   "files": [
+    "sfx/m.tomas-tagay.parry.ogg"
+   ],
+   "bus": "combat",
+   "priority": 55,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.305,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - Towel Snap (Defense)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.quick": {
+   "files": [
+    "sfx/m.tomas-tagay.quick.1.ogg",
+    "sfx/m.tomas-tagay.quick.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 0.634,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - Lazy Backhand (Attack)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "m.tomas-tagay.spray": {
+   "files": [
+    "sfx/m.tomas-tagay.spray.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.338,
+   "layers": [
+    "transient",
+    "body",
+    "material",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "Tomas Tagay - Beer Spray (Special)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "miss.heavy": {
+   "files": [
+    "sfx/miss.heavy.1.ogg",
+    "sfx/miss.heavy.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 48,
+   "voices": 3,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.45,
+   "layers": [
+    "air",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "whiff heavy",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "miss.light": {
+   "files": [
+    "sfx/miss.light.1.ogg",
+    "sfx/miss.light.2.ogg",
+    "sfx/miss.light.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 3,
+   "cooldownMs": 40,
+   "gainDb": 0,
+   "pitchCents": [
+    -100,
+    100
+   ],
+   "duration": 0.2,
+   "layers": [
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "whiff light",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "move.dash": {
+   "files": [
+    "sfx/move.dash.ogg"
+   ],
+   "bus": "combat",
+   "priority": 42,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.3,
+   "layers": [
+    "air",
+    "foot"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "ground dash",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "move.hop": {
+   "files": [
+    "sfx/move.hop.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 3,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.23,
+   "layers": [
+    "body",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "hop",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "move.step": {
+   "files": [
+    "sfx/move.step.1.ogg",
+    "sfx/move.step.2.ogg",
+    "sfx/move.step.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 40,
+   "voices": 2,
+   "cooldownMs": 120,
+   "gainDb": 0,
+   "pitchCents": [
+    -120,
+    120
+   ],
+   "duration": 0.07,
+   "layers": [
+    "body",
+    "foot"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "footstep",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "parry": {
+   "files": [
+    "sfx/parry.1.ogg",
+    "sfx/parry.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 75,
+   "voices": 2,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -20,
+    20
+   ],
+   "duration": 1.705,
+   "layers": [
+    "transient",
+    "metal",
+    "glass",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "parry ring",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "passive.gain": {
+   "files": [
+    "sfx/passive.gain.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.4,
+   "layers": [
+    "tone",
+    "transient"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "generic passive stack gained",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "passive.max": {
+   "files": [
+    "sfx/passive.max.ogg"
+   ],
+   "bus": "combat",
+   "priority": 70,
+   "voices": 1,
+   "cooldownMs": 300,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 1.985,
+   "layers": [
+    "tone",
+    "body",
+    "air",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "generic passive maxed",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "passive.spend": {
+   "files": [
+    "sfx/passive.spend.ogg"
+   ],
+   "bus": "combat",
+   "priority": 45,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.52,
+   "layers": [
+    "tone",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "generic passive spent",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "projectile.hit": {
+   "files": [
+    "sfx/projectile.hit.ogg"
+   ],
+   "bus": "combat",
+   "priority": 58,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 1.007,
+   "layers": [
+    "transient",
+    "body",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "projectile impact",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "projectile.whoosh": {
+   "files": [
+    "sfx/projectile.whoosh.ogg"
+   ],
+   "bus": "combat",
+   "priority": 48,
+   "voices": 3,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.5,
+   "layers": [
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "projectile in flight",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "resource.meter": {
+   "files": [
+    "sfx/resource.meter.ogg"
+   ],
+   "bus": "combat",
+   "priority": 35,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": -2,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.2,
+   "layers": [
+    "tone"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "resource meter tick",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "sidestep": {
+   "files": [
+    "sfx/sidestep.ogg"
+   ],
+   "bus": "combat",
+   "priority": 42,
+   "voices": 3,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.2,
+   "layers": [
+    "cloth",
+    "foot"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "sidestep",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.amp_thump": {
+   "files": [
+    "sfx/stage.amp_thump.1.ogg",
+    "sfx/stage.amp_thump.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.5,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "amp thump through wall",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.barrier_rattle": {
+   "files": [
+    "sfx/stage.barrier_rattle.1.ogg",
+    "sfx/stage.barrier_rattle.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.825,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "barrier rattles",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.birds": {
+   "files": [
+    "sfx/stage.birds.1.ogg",
+    "sfx/stage.birds.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.48,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "birds scatter",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.bottles_rattle": {
+   "files": [
+    "sfx/stage.bottles_rattle.1.ogg",
+    "sfx/stage.bottles_rattle.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.791,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "bottles rattle",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.crowd_cheer": {
+   "files": [
+    "sfx/stage.crowd_cheer.1.ogg",
+    "sfx/stage.crowd_cheer.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 1.5,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "crowd cheer",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.crowd_gasp": {
+   "files": [
+    "sfx/stage.crowd_gasp.1.ogg",
+    "sfx/stage.crowd_gasp.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 1.25,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "crowd gasp (inhale)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.horn_far": {
+   "files": [
+    "sfx/stage.horn_far.1.ogg",
+    "sfx/stage.horn_far.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 1.105,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "distant car horn",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.jeepney_pass": {
+   "files": [
+    "sfx/stage.jeepney_pass.1.ogg",
+    "sfx/stage.jeepney_pass.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 22,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 1.4,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "jeepney passes by",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.leaves": {
+   "files": [
+    "sfx/stage.leaves.1.ogg",
+    "sfx/stage.leaves.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.9,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "leaf rustle burst",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.neon_buzz": {
+   "files": [
+    "sfx/stage.neon_buzz.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 1.1,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "neon sign buzz",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.paper_blow": {
+   "files": [
+    "sfx/stage.paper_blow.1.ogg",
+    "sfx/stage.paper_blow.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.8,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "loose paper blown",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.poster_flutter": {
+   "files": [
+    "sfx/stage.poster_flutter.1.ogg",
+    "sfx/stage.poster_flutter.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.8,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "poster flutters",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.puddle": {
+   "files": [
+    "sfx/stage.puddle.1.ogg",
+    "sfx/stage.puddle.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.42,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "puddle splash",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.ship_horn": {
+   "files": [
+    "sfx/stage.ship_horn.1.ogg",
+    "sfx/stage.ship_horn.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 1.5,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "distant ship horn",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.sign_rattle": {
+   "files": [
+    "sfx/stage.sign_rattle.1.ogg",
+    "sfx/stage.sign_rattle.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.63,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "metal sign rattles",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.splash_seawall": {
+   "files": [
+    "sfx/stage.splash_seawall.1.ogg",
+    "sfx/stage.splash_seawall.2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.82,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "wave slaps seawall",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "stage.train_far": {
+   "files": [
+    "sfx/stage.train_far.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 400,
+   "gainDb": -4,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 1.5,
+   "layers": [
+    "texture"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "distant train rumble",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "super.charge": {
+   "files": [
+    "sfx/super.charge.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 1,
+   "cooldownMs": 500,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.705,
+   "layers": [
+    "riser",
+    "crackle",
+    "low"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "super windup",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "super.impact": {
+   "files": [
+    "sfx/super.impact.ogg"
+   ],
+   "bus": "combat",
+   "priority": 92,
+   "voices": 1,
+   "cooldownMs": 400,
+   "gainDb": 0,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 3.0,
+   "layers": [
+    "transient",
+    "body",
+    "low",
+    "debris",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "super lands",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "trap.set": {
+   "files": [
+    "sfx/trap.set.ogg"
+   ],
+   "bus": "combat",
+   "priority": 50,
+   "voices": 3,
+   "cooldownMs": 80,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.504,
+   "layers": [
+    "transient",
+    "body",
+    "metal"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "trap placed",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "trap.trigger": {
+   "files": [
+    "sfx/trap.trigger.ogg"
+   ],
+   "bus": "combat",
+   "priority": 65,
+   "voices": 3,
+   "cooldownMs": 100,
+   "gainDb": 0,
+   "pitchCents": [
+    -40,
+    40
+   ],
+   "duration": 0.504,
+   "layers": [
+    "transient",
+    "zap",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "trap snaps",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.back": {
+   "files": [
+    "sfx/ui.back.ogg"
+   ],
+   "bus": "ui",
+   "priority": 25,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.38,
+   "layers": [
+    "tone"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "back/cancel (descending)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.both_locked": {
+   "files": [
+    "sfx/ui.both_locked.ogg"
+   ],
+   "bus": "ui",
+   "priority": 34,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.75,
+   "layers": [
+    "transient",
+    "body",
+    "tone"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "both locked: fight resolves",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.confirm": {
+   "files": [
+    "sfx/ui.confirm.ogg"
+   ],
+   "bus": "ui",
+   "priority": 30,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.65,
+   "layers": [
+    "transient",
+    "tone",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "confirm (ascending)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.dive": {
+   "files": [
+    "sfx/ui.dive.ogg"
+   ],
+   "bus": "ui",
+   "priority": 30,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.559,
+   "layers": [
+    "air",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "camera dive transition",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.error": {
+   "files": [
+    "sfx/ui.error.ogg"
+   ],
+   "bus": "ui",
+   "priority": 30,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.21,
+   "layers": [
+    "tone"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "invalid action",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.fighter_hover": {
+   "files": [
+    "sfx/ui.fighter_hover.1.ogg",
+    "sfx/ui.fighter_hover.2.ogg"
+   ],
+   "bus": "ui",
+   "priority": 22,
+   "voices": 2,
+   "cooldownMs": 50,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.25,
+   "layers": [
+    "transient",
+    "tone"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter card hover",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.fighter_lock": {
+   "files": [
+    "sfx/ui.fighter_lock.ogg"
+   ],
+   "bus": "ui",
+   "priority": 35,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.715,
+   "layers": [
+    "transient",
+    "body",
+    "tone",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter locked in",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.fighter_pick": {
+   "files": [
+    "sfx/ui.fighter_pick.ogg"
+   ],
+   "bus": "ui",
+   "priority": 33,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.685,
+   "layers": [
+    "transient",
+    "body",
+    "tone"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "fighter chosen (distinct from fighter_lock)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.help": {
+   "files": [
+    "sfx/ui.help.1.ogg",
+    "sfx/ui.help.2.ogg"
+   ],
+   "bus": "ui",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 80,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.14,
+   "layers": [
+    "paper"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "paper flip",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.hover": {
+   "files": [
+    "sfx/ui.hover.1.ogg",
+    "sfx/ui.hover.2.ogg"
+   ],
+   "bus": "ui",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 40,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.07,
+   "layers": [
+    "transient",
+    "tone"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "menu hover tick",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.huss": {
+   "files": [
+    "sfx/ui.huss.ogg"
+   ],
+   "bus": "ui",
+   "priority": 28,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.35,
+   "layers": [
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "huss / hush cue",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.lock_in": {
+   "files": [
+    "sfx/ui.lock_in.ogg"
+   ],
+   "bus": "ui",
+   "priority": 30,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.1,
+   "layers": [
+    "transient",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "one player locked: neutral latch",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.press": {
+   "files": [
+    "sfx/ui.press.1.ogg",
+    "sfx/ui.press.2.ogg"
+   ],
+   "bus": "ui",
+   "priority": 25,
+   "voices": 2,
+   "cooldownMs": 30,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.155,
+   "layers": [
+    "transient",
+    "body",
+    "tone"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "button press",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.radial_cancel": {
+   "files": [
+    "sfx/ui.radial_cancel.ogg"
+   ],
+   "bus": "ui",
+   "priority": 26,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.15,
+   "layers": [
+    "air",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "radial cancel",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.radial_category": {
+   "files": [
+    "sfx/ui.radial_category.1.ogg",
+    "sfx/ui.radial_category.2.ogg"
+   ],
+   "bus": "ui",
+   "priority": 26,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.15,
+   "layers": [
+    "transient",
+    "tone"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "category opens (rising)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.radial_confirm": {
+   "files": [
+    "sfx/ui.radial_confirm.ogg"
+   ],
+   "bus": "ui",
+   "priority": 35,
+   "voices": 2,
+   "cooldownMs": 100,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.625,
+   "layers": [
+    "transient",
+    "body",
+    "ring"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "LOCK IN stamp + bright ring (reveals nothing)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.radial_locked": {
+   "files": [
+    "sfx/ui.radial_locked.ogg"
+   ],
+   "bus": "ui",
+   "priority": 28,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.16,
+   "layers": [
+    "body",
+    "buzz"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "denied / unavailable (soft)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.radial_move": {
+   "files": [
+    "sfx/ui.radial_move.1.ogg",
+    "sfx/ui.radial_move.2.ogg",
+    "sfx/ui.radial_move.3.ogg"
+   ],
+   "bus": "ui",
+   "priority": 20,
+   "voices": 2,
+   "cooldownMs": 45,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.035,
+   "layers": [
+    "transient"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "radial segment sweep tick",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.radial_open": {
+   "files": [
+    "sfx/ui.radial_open.ogg"
+   ],
+   "bus": "ui",
+   "priority": 30,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.22,
+   "layers": [
+    "air",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "radial menu unfurls",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.radial_select": {
+   "files": [
+    "sfx/ui.radial_select.1.ogg",
+    "sfx/ui.radial_select.2.ogg"
+   ],
+   "bus": "ui",
+   "priority": 30,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.13,
+   "layers": [
+    "transient",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "skill prepared stamp-click",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.radial_skill": {
+   "files": [
+    "sfx/ui.radial_skill.1.ogg",
+    "sfx/ui.radial_skill.2.ogg"
+   ],
+   "bus": "ui",
+   "priority": 22,
+   "voices": 2,
+   "cooldownMs": 45,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.06,
+   "layers": [
+    "transient"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "skill highlight tick",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.return_plan": {
+   "files": [
+    "sfx/ui.return_plan.ogg"
+   ],
+   "bus": "ui",
+   "priority": 24,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.35,
+   "layers": [
+    "air",
+    "tone"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "planning resumes (gentle settle)",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.sign_slide": {
+   "files": [
+    "sfx/ui.sign_slide.ogg"
+   ],
+   "bus": "ui",
+   "priority": 28,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.58,
+   "layers": [
+    "transient",
+    "body",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "stage/menu sign sliding in",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.spot": {
+   "files": [
+    "sfx/ui.spot.ogg"
+   ],
+   "bus": "ui",
+   "priority": 28,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.88,
+   "layers": [
+    "tone",
+    "air"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "spotlight",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.stage_pick": {
+   "files": [
+    "sfx/ui.stage_pick.ogg"
+   ],
+   "bus": "ui",
+   "priority": 32,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.3,
+   "layers": [
+    "air",
+    "body"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "arena chosen",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.turn_start": {
+   "files": [
+    "sfx/ui.turn_start.ogg"
+   ],
+   "bus": "ui",
+   "priority": 32,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.805,
+   "layers": [
+    "transient",
+    "tone",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "turn begins",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.tutorial_ok": {
+   "files": [
+    "sfx/ui.tutorial_ok.ogg"
+   ],
+   "bus": "ui",
+   "priority": 30,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 1.035,
+   "layers": [
+    "tone",
+    "tail"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "tutorial step done: warm D-A chime",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "ui.whip": {
+   "files": [
+    "sfx/ui.whip.ogg"
+   ],
+   "bus": "ui",
+   "priority": 28,
+   "voices": 2,
+   "cooldownMs": 0,
+   "gainDb": -3,
+   "pitchCents": [
+    0,
+    0
+   ],
+   "duration": 0.22,
+   "layers": [
+    "air",
+    "transient"
+   ],
+   "source": "original synthesis, tools/audio/render_sfx.py",
+   "license": "original work for REVOLUSYON (project-owned)",
+   "usage": "whip transition",
+   "replace": "drop a file with the same name into public/audio/sfx"
+  }
+ }
+}

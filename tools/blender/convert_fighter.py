@@ -11,7 +11,11 @@ if standin:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import standins; arm.data.pose_position = 'REST'; standins.MAKE[standin[0]](os.path.dirname(os.path.dirname(src))); arm.data.pose_position = 'POSE'
 meshes = [o for o in bpy.data.objects if o.type == 'MESH']
 
-# plain colour materials; the game builds its own shading on top
+# materials: the painted colour map, plus Vince's bump map (T_X_N) and metal/shine mask (T_X_Mask) when they exist.
+# Unity packs the mask as R = metallic, A = smoothness; glTF wants G = roughness (1 - smoothness), B = metallic, so it is repacked here.
+import numpy as np
+def load(p, srgb):
+    img = bpy.data.images.load(p); img.colorspace_settings.name = 'sRGB' if srgb else 'Non-Color'; return img
 for m in bpy.data.materials:
     kind = m.name.split('_', 1)[-1].split('.')[0]
     kind = {'PhoneScreen': 'Screen'}.get(kind, kind)
@@ -25,6 +29,19 @@ for m in bpy.data.materials:
     if not os.path.exists(path): print('MISSING TEXTURE', kind); continue
     t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path); nt.links.new(t.outputs[0], b.inputs['Base Color'])
     if kind == 'Glass': nt.links.new(t.outputs[1], b.inputs['Alpha'])
+    if kind in ('Glass', 'Glow', 'Screen'): continue
+    n_path = os.path.join(tex, f'T_{kind}_N.png'); k_path = os.path.join(tex, f'T_{kind}_Mask.png')
+    if os.path.exists(n_path):
+        ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = load(n_path, False); nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 1.0
+        nt.links.new(ti.outputs[0], nm.inputs['Color']); nt.links.new(nm.outputs[0], b.inputs['Normal'])
+    else: print('NO NORMAL MAP', kind)
+    if os.path.exists(k_path):
+        mk = load(k_path, False); w, h = mk.size; px = np.empty(w * h * 4, dtype=np.float32); mk.pixels.foreach_get(px); px = px.reshape(-1, 4)
+        o4 = np.ones_like(px); o4[:, 1] = 1.0 - px[:, 3]; o4[:, 2] = px[:, 0]
+        mr = bpy.data.images.new('MR_' + kind, w, h, alpha=False); mr.colorspace_settings.name = 'Non-Color'; mr.pixels.foreach_set(o4.ravel()); mr.pack()
+        tm = nt.nodes.new('ShaderNodeTexImage'); tm.image = mr; sp = nt.nodes.new('ShaderNodeSeparateColor')
+        nt.links.new(tm.outputs[0], sp.inputs[0]); nt.links.new(sp.outputs['Green'], b.inputs['Roughness']); nt.links.new(sp.outputs['Blue'], b.inputs['Metallic'])
+    else: print('NO MASK MAP', kind)
 
 # join by material, except props and anything with face shapes
 groups = {}
@@ -53,7 +70,7 @@ tracks(arm, arm.name)
 for k in list(bpy.data.shape_keys): tracks(k, k.name)
 arm.name = 'Rig'
 bpy.context.scene.render.fps = 60
-bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_animations=True, export_animation_mode='NLA_TRACKS', export_frame_step=2,
+bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_animations=True, export_animation_mode='NLA_TRACKS', export_frame_step=1,
     export_force_sampling=True, export_optimize_animation_size=True, export_morph=True, export_morph_normal=False, export_skins=True,
     export_def_bones=False, export_tangents=False, export_yup=True, export_image_format='AUTO')
 print('OK', out, round(os.path.getsize(out) / 1e6, 1), 'MB')

@@ -1,0 +1,45 @@
+/* Stage select: the live scene is the whole screen. Nothing here is an opaque panel; only soft gradients keep the text readable. */
+.stagesel{position:absolute;inset:0;pointer-events:none;--pad:clamp(16px,2.6vw,48px);--acc:#ff9a3c;--line:#f3ead9;--tw:clamp(92px,8.7vw,176px);--gap:clamp(5px,.45vw,9px)}
+.stagesel button{pointer-events:auto}
+.stagesel .cover{position:absolute;inset:0;opacity:0;transition:opacity .3s ease-out;pointer-events:none}
+.stagesel[data-cover] .cover{opacity:1;transition-duration:.06s}
+.stagesel .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.stagesel .shade{position:absolute;inset:0;background:radial-gradient(110% 60% at 0% 0%,#05090eb0 0%,#05090e00 58%),linear-gradient(#05090e00 52%,#05090ed0 100%);transition:opacity .25s}
+/* title block */
+.stagesel .title{position:absolute;left:var(--pad);top:calc(var(--pad)*.7);max-width:min(64vw,980px)}
+.stagesel .kick{margin:0 0 4px;font-size:clamp(16px,1.6vw,26px);letter-spacing:.34em;text-transform:uppercase;color:var(--acc);text-shadow:0 2px 0 #05090e;transform:skewX(-8deg);transform-origin:left}
+.stagesel .title h2{margin:0;font-size:clamp(44px,6.6vw,118px);line-height:.88;text-transform:uppercase;text-shadow:0 4px 0 #05090e,0 0 40px #05090e99;animation:stIn .22s cubic-bezier(.16,1,.3,1) both}
+.stagesel .title p:not(.kick){margin:clamp(6px,.9vw,14px) 0 0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:clamp(17px,1.8vw,29px);color:var(--line);text-shadow:0 2px 0 #05090e,0 0 18px #05090e;animation:stIn .22s cubic-bezier(.16,1,.3,1) both .03s}
+.stagesel .title p span{text-transform:uppercase;letter-spacing:.08em}.stagesel .title p span+span:before{content:"";display:inline-block;width:6px;height:6px;margin:0 14px 3px 0;background:var(--acc);transform:rotate(45deg)}
+.stagesel .title .wx{color:#cfd8e2;text-transform:none;letter-spacing:.04em}
+@keyframes stIn{from{opacity:0;transform:translateX(-22px)}}
+/* thumbnail grid: uniform 16:9 tiles, tight gaps, wraps to more rows as stages are added; grows upward from the hints */
+.stagesel .grid{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--pad)*.7 + 56px);display:grid;grid-template-columns:repeat(auto-fill,var(--tw));gap:var(--gap);justify-content:start;max-height:42vh;overflow-y:auto;overflow-x:hidden;padding:12px 8px 10px;margin:0 -8px;scrollbar-width:none;pointer-events:auto}
+.stagesel .grid::-webkit-scrollbar{display:none}
+.stagesel .tile{position:relative;display:block;width:var(--tw);height:calc(var(--tw)*.5625);padding:0;border:0;background:none;cursor:pointer;transition:transform .15s cubic-bezier(.16,1,.3,1),filter .08s;filter:brightness(.66) saturate(1)}
+.stagesel .tile .art{position:absolute;inset:0;display:block;padding:2px;background:#f3ead9a8;clip-path:polygon(1.5% 3%,34% 0,67% 2.5%,100% 0,98.6% 48%,100% 97%,66% 100%,33% 97.5%,0 100%,1.2% 50%);transition:background-color .08s}
+.stagesel .tile .art picture,.stagesel .tile .art img{display:block;width:100%;height:100%}
+.stagesel .tile .art img{object-fit:cover}
+.stagesel .tile:nth-child(2n) .art{clip-path:polygon(0 2.5%,31% 4%,65% 0,99% 3%,100% 52%,98% 100%,66% 96.5%,32% 100%,1.5% 97%,.6% 48%)}
+.stagesel .tile[data-on]{transform:scale(1.12) translateY(-3px);filter:brightness(1.1) saturate(1.1) drop-shadow(0 0 7px var(--acc)) drop-shadow(0 0 16px #ff9a3c99);z-index:2}
+.stagesel .tile[data-on] .art{background:var(--acc);padding:3px}
+.stagesel .tile:hover:not([data-on]){filter:brightness(.85)}
+.stagesel .tile:focus-visible{outline:3px solid #7fd8e8;outline-offset:3px}
+.stagesel .dice .art{display:grid;place-items:center}
+.stagesel .dice .art:before{content:"";position:absolute;inset:2px;background:linear-gradient(135deg,#1a2438,#27375a)}
+.stagesel .dice[data-on] .art:before{inset:3px}
+.stagesel .dice b{position:relative;font-weight:400;font-size:calc(var(--tw)*.42);line-height:1;color:var(--acc);text-shadow:0 3px 0 #05090e}
+.stagesel .dice b[data-roll]{animation:roll .3s cubic-bezier(.16,1,.3,1)}@keyframes roll{from{transform:rotate(-24deg) scale(.6)}}
+/* control hints, bottom left */
+.stagesel .keys{position:absolute;left:var(--pad);bottom:calc(var(--pad)*.6);display:flex;align-items:center;gap:clamp(14px,2vw,32px)}
+.stagesel .hint{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;border:0;background:none;font-size:clamp(17px,1.5vw,24px);color:var(--line);text-shadow:0 2px 0 #05090e,0 0 12px #05090e;cursor:default}
+.stagesel button.hint{cursor:pointer}.stagesel button.hint:hover:not(:disabled){color:var(--acc)}.stagesel button.hint:disabled{opacity:.45;cursor:default}
+.stagesel .gl{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 7px;font-style:normal;font-size:15px;letter-spacing:.06em;color:var(--line);border:2px solid #f3ead9bb;background:#05090e66;transform:skewX(-6deg);text-shadow:none}
+.stagesel[data-dev=pad] .gl{border-radius:50%;min-width:32px;padding:0;transform:none}.stagesel[data-dev=pad] .gl.dp{border-radius:8px;min-width:36px}
+.stagesel .go .gl{border-color:var(--acc);color:var(--acc)}
+/* confirming: the rest of the UI steps aside, the picked tile flashes */
+.stagesel[data-going] .keys,.stagesel[data-going] .shade{opacity:0;transition:opacity .22s}
+.stagesel[data-going] .grid{opacity:0;transform:translateY(24px);transition:opacity .25s .12s,transform .3s .12s}
+.stagesel[data-going] .tile[data-on]{animation:lock .2s ease-out}@keyframes lock{50%{transform:scale(1.28) translateY(-6px);filter:brightness(1.6) drop-shadow(0 0 12px var(--acc))}}
+@media(max-width:700px){.stagesel .gl.dp{display:none}}
+@media(prefers-reduced-motion:reduce){.stagesel *{animation:none!important;transition-duration:.01s!important}}

@@ -1,4 +1,7 @@
-import type { Turn } from './types';
+import type { State, Turn } from './types';
+
+/** turns actually fought: `State.turn` is the one about to be played, so a finished match is one behind it */
+export const turnsPlayed = (S: State) => Math.max(0, S.turn - 1);
 
 export interface Tally { damage: number; blows: number; /** the hardest hit; '' when nothing landed */ best: string; bestDmg: number }
 /** what each side did over a whole match, from its turns */

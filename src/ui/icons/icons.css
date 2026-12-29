@@ -1,0 +1,28 @@
+/* Skill icons. The parent sets --cat (Attack #e2432f, Defense #2f6fe0, Movement #19b3a3, Special #9a63f0, Super #f2b21c). */
+.skill-icon{--ink:#0c1a1d;--paper:#f7ecd0;--hot:var(--cat,#e2432f);--c2:color-mix(in srgb,var(--cat,#e2432f) 16%,color-mix(in srgb,var(--c1,#888) 58%,#10303a));display:block;overflow:visible;flex:none;transition:filter .12s ease-out,transform .12s ease-out}
+.skill-icon .si-ring,.skill-icon .si-hatch,.skill-icon .si-lock,.skill-icon .si-ok,.skill-icon .si-super{display:none;fill:none}
+.skill-icon .si-tile{transition:filter .12s ease-out,opacity .12s ease-out}
+
+.skill-icon[data-state=hover]{transform:scale(1.05) translateY(-1px)}
+.skill-icon[data-state=hover] .si-tile{filter:brightness(1.18) saturate(1.15)}
+.skill-icon[data-state=hover] .si-hover{display:inline;stroke:var(--rim);stroke-width:1.6;stroke-opacity:.8}
+
+.skill-icon[data-state=selected] .si-tile{filter:brightness(1.12) saturate(1.1)}
+.skill-icon[data-state=selected]{filter:drop-shadow(0 0 4px var(--rim))}
+.skill-icon[data-state=selected] .si-sel{display:inline;stroke:#050f12;stroke-width:3.4}
+.skill-icon[data-state=selected] .si-sel2{display:inline;stroke:var(--paper);stroke-width:2.2}
+
+.skill-icon[data-state=locked] .si-tile{filter:saturate(.45) brightness(.78)}
+.skill-icon[data-state=locked] .si-lock{display:inline}
+
+.skill-icon[data-state=unavailable] .si-tile{filter:grayscale(.85) brightness(.65);opacity:.55}
+.skill-icon[data-state=unavailable] .si-hatch{display:inline}
+
+.skill-icon[data-state=confirmed] .si-ok{display:inline}
+
+/* superReady: a slow cream brush-stroke travelling round the tile rim */
+.skill-icon[data-super-ready] .si-super{display:inline;stroke:var(--paper);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:14 86;stroke-opacity:.9;animation:si-orbit 3.6s linear infinite}
+.skill-icon[data-super-ready]{filter:drop-shadow(0 0 3px var(--rim))}
+@keyframes si-orbit{to{stroke-dashoffset:-100}}
+
+@media (prefers-reduced-motion:reduce){.skill-icon,.skill-icon .si-tile{transition:none}.skill-icon[data-state=hover]{transform:none}.skill-icon[data-super-ready] .si-super{animation:none;stroke-dasharray:30 70}}

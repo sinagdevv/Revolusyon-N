@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { bot } from '@/battle/rules/bot';
-import { BAR, BARS, fresh, KITS, legal, move, resolve, side, unit, why, X } from '@/battle/rules/rules';
+import { BAR, BARS, fresh, KITS, LAND, legal, move, OVERLAP, resolve, side, unit, why, X } from '@/battle/rules/rules';
 import type { Choice, State } from '@/battle/rules/types';
 
 /* The original FilPit rules, run as they are. Laundry Day is 38 on the design sheet, so it is set to that here too. */
@@ -15,17 +15,19 @@ function choice(S: State, i: number, r: () => number): Choice {
 const PAIRS = [['suga-roll', 'marites'], ['marites', 'suga-roll'], ['suga-roll', 'suga-roll'], ['marites', 'marites']];
 describe('the ported rules', () => {
   for (const [a, b] of PAIRS) it(`play exactly like the original: ${a} against ${b}`, () => {
-    const r = rng(a.length * 97 + b.length * 13 + 5), seen = new Set<string>(); let turns = 0;
+    const r = rng(a.length * 97 + b.length * 13 + 5), seen = new Set<string>(); let turns = 0, parted = 0;
     for (let g = 0; g < 260; g++) {
       let S = fresh(a, b, 1 + Math.floor(r() * 1e6)), O = OLD.fresh(old(a), old(b), S.seed - 1);
       for (let t = 0; t < 60 && !S.over; t++) {
         const c = [choice(S, 0, r), choice(S, 1, r)], T = resolve(S, c), Q = OLD.resolve(O, JSON.parse(JSON.stringify(c))); turns++;
+        // The one deliberate divergence from FilPit: it let a leaper end the turn on top of the foe, the port sets it down LAND away. Allowed only there, only in one fighter's x; the original is then re-synced so later turns still compare exactly.
+        if (Math.abs(Q.S.f[0].x - Q.S.f[1].x) < OVERLAP) { parted++; const moved = [0, 1].filter(i => T.S.f[i].x !== Q.S.f[i].x); expect(moved).toHaveLength(1); expect(Math.abs(T.S.f[0].x - T.S.f[1].x)).toBeGreaterThanOrEqual(LAND - 1e-9); Q.S.f[moved[0]].x = T.S.f[moved[0]].x; }
         expect(plain(T.S)).toEqual(plain(Q.S)); expect(T.beats.map(q => q.k)).toEqual(Q.beats.map((q: any) => q.k).filter((k: string) => k !== 'open')); expect(T.moved).toEqual(Q.moved); T.beats.forEach(q => seen.add(q.k));
         for (const [i, q] of T.beats.entries()) { const o = Q.beats[i + 1]; if (q.k === 'hit') { expect(q.dmg).toBe(o.dmg); expect(q.end[q.a]).toEqual(o.end[0]); expect(q.end[q.b]).toEqual(o.end[1]); } }
         S = T.S; O = Q.S;
       }
     }
-    expect(turns).toBeGreaterThan(2000); for (const k of ['hit', 'block', 'parry', 'dodge', 'side', 'jump', 'short', 'clash', 'burst', 'trap', 'armor', 'whiffs']) expect(seen, k).toContain(k);
+    expect(turns).toBeGreaterThan(2000); expect(parted / turns, 'the divergence stays rare').toBeLessThan(.02); for (const k of ['hit', 'block', 'parry', 'dodge', 'side', 'jump', 'short', 'clash', 'burst', 'trap', 'armor', 'whiffs']) expect(seen, k).toContain(k);
   });
   it('never change the state they were given, and replay the same from the same choices', () => { const S = fresh('suga-roll', 'marites', 9), was = JSON.stringify(S), c = [{ id: 'mid' }, { id: 'guard' }]; const a = resolve(S, c), b = resolve(S, c); expect(JSON.stringify(S)).toBe(was); expect(a).toEqual(b); });
   it('stop what a fighter cannot do', () => { const S = fresh('suga-roll', 'marites'); expect(why(S, 0, 'jackpot')).toBe('Needs 2 bars'); expect(why(S, 0, 'burst')).toBe('Needs full Burst'); expect(why(S, 0, 'air')).toBe('Airborne only'); const T = resolve(S, [{ id: 'heavy' }, { id: 'wait' }]).S; expect(why(T, 0, 'heavy')).toMatch(/turn/); });
