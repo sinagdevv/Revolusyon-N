@@ -85,10 +85,10 @@ export class FighterModel {
   }
   /** back to the pose the model was built in */
   restPose() { this.bind.forEach(([q, p], b) => { b.quaternion.copy(q); b.position.copy(p); }); }
-  /** The rig has extra joints that ride halfway between a limb's two bones and keep its volume. Clips carry them baked; a pose made in code needs them worked out. */
-  fixHelpers() {
-    const d = new THREE.Quaternion(), id = new THREE.Quaternion();
-    for (const [n, b] of this.bones) { const k = /^(.*)(Half|Swing)$/.exec(n), src = k && this.bones.get(k[1]); if (!src) continue; const a = this.bind.get(src)![0], r = this.bind.get(b)![0]; d.copy(a).invert().multiply(src.quaternion); if (this.bones.has(k[1] + 'Swing')) { const tw = new THREE.Quaternion(0, d.y, 0, d.w).normalize(); d.multiply(tw.invert()); } if (k[2] === 'Half') d.slerp(id, .5); b.quaternion.copy(r).multiply(d); }
+  /** The rig has extra joints that ride halfway between a limb's two bones and keep its volume. Clips carry them baked; a pose made in code needs them worked out. `clip` (0 to 1) is how much of the baked clip is in the mix: the baked helpers differ from the worked-out ones by up to 45 degrees, so they are kept in proportion rather than overwritten (no pop when a clip takes over). */
+  fixHelpers(clip = 0) {
+    const d = new THREE.Quaternion(), t = new THREE.Quaternion(), id = new THREE.Quaternion();
+    for (const [n, b] of this.bones) { const k = /^(.*)(Half|Swing)$/.exec(n), src = k && this.bones.get(k[1]); if (!src) continue; const a = this.bind.get(src)![0], r = this.bind.get(b)![0]; d.copy(a).invert().multiply(src.quaternion); if (this.bones.has(k[1] + 'Swing')) { const tw = new THREE.Quaternion(0, d.y, 0, d.w).normalize(); d.multiply(tw.invert()); } if (k[2] === 'Half') d.slerp(id, .5); t.copy(r).multiply(d); if (clip > 0) b.quaternion.slerp(t, 1 - clip); else b.quaternion.copy(t); }
   }
   /** the second player's colours, for when both pick the same fighter. Skin stays */
   tint(on: boolean) { this.twin.value = on ? 1 : 0; }

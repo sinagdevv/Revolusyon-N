@@ -27,6 +27,9 @@ const V = THREE.Vector3, clamp = THREE.MathUtils.clamp, rnd = (a: number, b: num
 export function showKit(e: Engine, fx: Fx) {
 const post = e.post, cam = e.cam, vA = new V(), vB = new V(), vC = new V(), vD = new V();
 const colorOf=(f: Fighter)=>f.tones;
+const PAL: Record<string,string[]>={tomas:['#ffb52e','#2ee0d0'],marites:['#a98aff','#7a4cff'],promptita:['#5fe4ff','#ffd24a'],hoardencia:['#ffb52e','#8a4a26'],mayor:['#ff5038','#ffb52e'],boy:['#ff8a2a','#ffd24a'],suga:['#ff7ac8','#ffd24a'],lola:['#2a7dff','#ff7ac8']};
+const palCache=new Map<string,THREE.Color[]>();
+const shardPal=(who: string,fb: THREE.Color[])=>{const k=Object.keys(PAL).find(n=>who.includes(n));if(!k)return fb;let c=palCache.get(k);if(!c){c=PAL[k].map(h=>new THREE.Color(h).multiplyScalar(2));palCache.set(k,c)}return c};
 class Show{
   /* scheduling state: q what happens when, tw what is moving */
   t=0;c=0;q: [number, () => void][]=[];tw: Tween[]=[];stop=0;slow=1;slowT=0;combo=0;done=true;end=0;rate=1;P: Vec[]=[{x:0,y:0},{x:0,y:0}];R!: Turn;view: Shot={t:0};lastImp=-9;
@@ -78,10 +81,13 @@ class Show{
     this.at(o.d||0,()=>{const s=Math.sign(B.x-A.x)||A.face;B.face=-s;B.idle=0;B.free();B.set(o.pose||(pw>.6?'hurt':Math.random()<.5?'hurt':'hurt2'),70);B.squash=.18+pw*.25;B.jit=pw>.3?.035:.02;
       if(this.ghost)return;B.flash=.6+pw*.4;B.mid(vA);const p=vA.clone();p.x-=s*.18;p.y+=o.h??.25;const g=o.ang??(s>0?.35:Math.PI-.35);
       const tA=colorOf(A);this.hold(.035+pw*.12);this.ev('hit',{a,b,power:pw,dmg:o.part||0,combo:this.combo+1,point:{x:p.x,y:p.y,z:p.z},counter:!!this.run?.counter});
-      fx.burst(p,Math.round(7+pw*20),{dir:g,wide:pw>.7?5:2.4,v:6+pw*8,col:[tA[0],HOT.white,tA[1],tA[0]],size:.055+pw*.05,life:.4+pw*.3});
-      if(pw>.3){fx.put(fx.wedges,p,{size:.55+pw*1.15,ang:rnd(0,6),col:tA[0],col2:tA[1],life:.2+pw*.16});fx.put(fx.rings,p,{size:.7+pw*1.6,col:tA[0],life:.3,thick:.35})}
-      else fx.put(fx.wedges,p,{size:.42,ang:rnd(0,6),col:HOT.white,col2:HOT.gold,life:.14});
-      if(pw>.6){fx.put(fx.wedges,p,{size:1.4+pw*1.6,ang:g,col:tA[0],col2:tA[1],life:.3});for(let k=0;k<5;k++)fx.shard(p.clone(),vC.set(Math.cos(g+rnd(-1.1,1.1))*rnd(5,11),Math.sin(g+rnd(-1.1,1.1))*rnd(5,11),0).clone(),{col:tA[k%2],size:.07,life:.45,g:4,sp:.001})}
+      const cnt=!!this.run?.counter,pal=shardPal(A.who,tA),ca=Math.cos(g),sa=Math.sin(g);
+      if(cnt){fx.burst(p,12,{dir:g,wide:1.2,v:15,col:[HOT.white,HOT.white,HOT.cyan],size:.045,life:.26,g:2});fx.put(fx.wedges,p,{size:.9+pw*.7,ang:g,col:HOT.white,col2:HOT.cyan,life:.16});for(let k=0;k<2;k++)fx.put(fx.slashes,p,{size:1.3,ang:g+k*Math.PI/2,a0:-1.4,sweep:2.8,sq:.1,thick:.3,col:HOT.white,col2:HOT.cyan,life:.16})}
+      else if(pw<=.3){fx.burst(p,6+Math.round(pw*10),{v:6,col:pal,size:.05,life:.3,g:3});fx.put(fx.wedges,p,{size:.42,ang:rnd(0,6),col:HOT.white,col2:pal[0],life:.14})}
+      else if(pw<=.6){fx.burst(p,10+Math.round(pw*10),{dir:g,wide:1.6,v:7+pw*8,col:pal,size:.06,life:.4});fx.put(fx.wedges,p,{size:.8+pw,ang:g,col:pal[0],col2:pal[1],life:.24});for(let k=0;k<2;k++)fx.put(fx.slashes,p,{size:1.1,ang:g+(k?.18:-.18),a0:-1.4,sweep:2.2,sq:.08,thick:.25,col:pal[0],col2:HOT.white,life:.18})}
+      else{fx.burst(p,Math.round(14+pw*14),{dir:g,wide:3.4,v:7+pw*8,col:[pal[0],HOT.white,...pal],size:.07+pw*.04,life:.5+pw*.2});fx.put(fx.wedges,p,{size:1.4+pw*1.6,ang:g,col:pal[0],col2:pal[1],life:.3});fx.put(fx.wedges,p,{size:.7+pw,ang:rnd(0,6),col:HOT.white,col2:pal[0],life:.2});fx.put(fx.rings,p,{size:.7+pw*1.6,col:pal[0],life:.3,thick:.35});
+        vB.set(B.x,.05,0);fx.put(fx.rings,vB.clone(),{size:1.5+pw*1.5,flat:1,col:pal[1],life:.34,thick:.3});for(let k=0;k<3;k++)fx.put(fx.slashes,p.clone().add(vC.set(-ca*1.1,-sa*1.1+(k-1)*.22,0)),{size:1.2,ang:g,a0:-1.5,sweep:.5,sq:.05,thick:.2,col:HOT.white,col2:pal[0],life:.2,wait:k*.015});
+        for(let k=0;k<5;k++)fx.shard(p.clone(),vC.set(Math.cos(g+rnd(-1.1,1.1))*rnd(5,11),Math.sin(g+rnd(-1.1,1.1))*rnd(5,11),0).clone(),{col:pal[k%pal.length],size:.07,life:.45,g:4,sp:.001})}
       this.punch(.03+pw*.13,.015+pw*.1,p.x,p.y);this.combo++;this.cb.hit?.(a,b,o.part||0,this.combo,p,pw);if(pw>.85){this.impact(.07);this.cb.jolt?.(1)}});
     this.at((o.d||0)+.1,()=>{B.jit=0});return this}
   spark(p: THREE.Vector3,col=HOT.white,n=14){fx.burst(p,n,{v:9,col:[col,HOT.white],size:.06,life:.32,g:3})}
