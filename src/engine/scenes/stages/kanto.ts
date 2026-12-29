@@ -5,12 +5,13 @@ import { nightSky } from '../barangay';
 import { dress, keyLight, lamp } from '../set';
 import { glowMat } from '../traffic';
 import { kantoDetail, kantoRoad } from './kanto-detail';
+import { kantoLife } from './kanto-life';
 import type { StageDef } from './types';
 
 const def: StageDef = {
   id: 'kanto', name: 'Kanto ni Mang Romy', location: 'Kanto ni Mang Romy, Sampaloc', time: 'Evening', weather: 'Warm, smoke on the air', models: ['/models/scenes/kanto.glb', '/models/scenes/traffic.glb'], ambience: 'night', thumbnail: '/stages/kanto.webp',
   build(h, [set, traf]) {
-    const s = h.scene; h.base('#20414a', '#2c5058', .014, nightSky('#12303a', '#34646a', '#b07a5a')); s.add(dress(set, h.own, { glow: 1.15 })); h.ground(kantoRoad(), 70, 60, -14, .35); kantoDetail(h);
+    const s = h.scene; h.base('#20414a', '#2c5058', .014, nightSky('#12303a', '#34646a', '#b07a5a')); s.add(dress(set, h.own, { glow: 1.15 })); h.ground(kantoRoad(), 70, 60, -14, .35); kantoDetail(h); kantoLife(h);
     s.add(new THREE.HemisphereLight('#7fb0bc', '#50302c', .85), keyLight('#ff9d6a', 1.9, [-18, 16, 14], 24), lamp('#ff8a3c', 55, 11, [9.6, 1.9, -4.8]), lamp('#ffc070', 40, 13, [-11, 2.6, -5]), lamp('#ff5a4a', 24, 12, [10.2, 5.4, -5]), lamp('#5fd0e0', 26, 14, [-6, 4, -12]), lamp('#ffb060', 40, 16, [1, 4, -20]));
     const parts = new Map<string, THREE.Mesh>(); traf?.traverse(o => { if ((o as THREE.Mesh).isMesh) parts.set(o.name, o as THREE.Mesh); }); const body = paint({ vertexColors: true, roughness: .5 }, { strength: .6 }), glow = glowMat(2.4); h.own.push(body, glow);
     for (const [k, c, x, z, ry] of [['jeep', '#d8d4c6', -3.6, -6.3, 1.32], ['trike', '#c8372c', 15.4, -4.2, -1.9], ['trike', '#2f6fa8', -13.6, -4.4, 1.9], ['trike', '#3f8a5a', -16.4, -4.7, 1.75], ['jeep', '#c8372c', 1.9, -19, 0], ['car', '#c9cdd0', -1.9, -27, Math.PI], ['bus', '#d6b24a', 2, -36, 0], ['moto', '#d6b24a', 5.2, -5.4, .5]] as const) {

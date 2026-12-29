@@ -3,6 +3,7 @@ import { rng } from '../../paint';
 import { nightSky } from '../barangay';
 import { keyLight, lamp } from '../set';
 import { Batch } from './parts/batch';
+import { cubaoLife, lifeHit } from './cubao-life';
 import { Sprites } from './parts/fx';
 import { cubaoTex } from './parts/ground';
 import { Wires, chair, crowd, looks, person, plate, signTex, table } from './parts/props';
@@ -81,10 +82,11 @@ const def: StageDef = {
         if (q === 2 && Math.random() < dt * 2.5) sp.spawn(-26 + Math.random() * 6, 1.8 + Math.random(), -3, 0, .3, .2, 3, .5, '#9aa8c0', .08, 0); }   // faint smoke over the gig
       void o; sp.update(dt);
     });
+    cubaoLife(h);
     h.view([0, 1.9, 9.6], [0, 2.8, -10], 50);
   },
   reactions(h, level) {
-    const st = S.get(h); if (!st || h.reducedMotion) return; if (level >= 2) st.sw = Math.max(st.sw, level === 3 ? .22 : .12); const sp = st.sp, r = Math.random, n = h.scale([0, 10, 24, 44][level]);
+    const st = S.get(h); if (!st || h.reducedMotion) return; lifeHit(h, level); if (level >= 2) st.sw = Math.max(st.sw, level === 3 ? .22 : .12); const sp = st.sp, r = Math.random, n = h.scale([0, 10, 24, 44][level]);
     for (let i = 0; i < n; i++) { const a = r() * 6.28, v = .6 + r() * (1 + level); sp.spawn((r() - .5) * 5, .05, (r() - .5) * 2, Math.cos(a) * v, .5 + r() * level, Math.sin(a) * v * .5, .9 + r() * .7, .2 + r() * .1, '#cfc4b0', .3, -1); }   // dust
     if (level >= 2) for (let i = 0; i < h.scale(14); i++) sp.spawn(-12 + r() * 26, 2.5 + r() * 3, -7 + r() * 2, (r() - .5) * 1.4, -.4, (r() - .5), 2.2, .12, '#f0e4c8', .8, -.7);   // posters and flyers flutter down
     if (level === 3) for (let i = 0; i < h.scale(30); i++) sp.spawn(-26 + r() * 52, 3 + r() * 4, -5 + r() * 3, (r() - .5) * 3, 1.5 + r() * 2, 0, 1.4, .1, [PAL.turquoise, PAL.amber, PAL.crimson][i % 3], .9, -4);   // the crowd throws confetti
