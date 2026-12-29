@@ -14,6 +14,7 @@ import { Fx, koAccent, parryBurst, shardPal, type Director } from '@/battle/show
 import { HOT } from '@/battle/show/looks';
 import type { Marks } from '@/battle/show/marks';
 import { Poster } from '@/battle/show/poster';
+import { Victory } from '@/battle/show/victory';
 import { voice } from '@/voice';
 import { Bot } from './bot';
 import { gapFor, stageFor } from './combos';
@@ -40,7 +41,7 @@ export class Suntukan implements Stage {
   readonly scene: THREE.Scene; readonly view; readonly names: [string, string]; readonly colors: [string, string]; readonly pvp: boolean; readonly tally: [Tally, Tally] = [newTally(), newTally()]; private fightFrames = 0;
   /** the numbers for the result screen */ stats(): MatchStats { return matchStats(this.tally, this.fightFrames, this.v.won); }
   marks: Marks | null = null; /** called on every drawn frame, for the bars */ onFrame: ((S: Sim) => void) | null = null; /** the keys the demonstration holds right now, and how far its script is */ onDemo: ((keys: number, line: number) => void) | null = null;
-  S: Sim; private P: [Puppet, Puppet]; private keys: Keys; private bot: Bot | null; private auras: Aura[]; private fx: Fx; private poster = new Poster(); private own: { dispose(): void }[] = []; private before: Set<THREE.Object3D>; private ents = new Map<number, THREE.Group>();
+  S: Sim; private P: [Puppet, Puppet]; private keys: Keys; private bot: Bot | null; private auras: Aura[]; private fx: Fx; private poster = new Poster(); private win = new Victory(() => this.e.settings); private own: { dispose(): void }[] = []; private before: Set<THREE.Object3D>; private ents = new Map<number, THREE.Group>();
   private d: Director = { dimV: 0, dimT: 0, zoom: 0, lineV: 0, lineT: 0, impT: 0 }; private acc = 0; private clock = 0; private t = 0; private wait = 0; private slowT = 0; private gone = false; private cut = true; private winner = 0; private signs = ['', '']; private lastImp = -9; private called = false; private trainee = 0;
   private cam = { x: 0, y: 1.5, r: 6, a: 0, ty: 1.1 }; private goal = { x: 0, y: 1.5, r: 6, a: 0, ty: 1.1 }; private shift = 0; private shot: { t: number; x: number; y: number; r: number; a: number } | null = null; private tuned = false;
   private demo: { side: 0 | 1; steps: Step[]; gap: number; pilot: Pilot; S: Sim; rest: number } | null = null; private a = new V(); private b = new V();
@@ -51,7 +52,7 @@ export class Suntukan implements Stage {
   }
   private constructor(private e: Engine, private arena: Arena, readonly match: Match, private F: [Fighter, Fighter]) {
     this.scene = arena.scene; this.before = new Set(this.scene.children); this.pvp = match.mode === 'pvp'; const K = F.map(f => kit(f.who)); this.names = K.map((k, i) => k.name + (K[0] === K[1] ? ` ${i + 1}` : '')) as [string, string]; this.colors = [K[0].color, mirrored(match) ? '#6fc4ff' : K[1].color];
-    this.fx = new Fx(e, this.scene); F.forEach(f => this.scene.add(f.root)); this.P = [new Puppet(F[0]), new Puppet(F[1])]; this.auras = F.map((f, i) => { const a = new Aura(f, i, this.fx, this.colors[i]); this.scene.add(a.root); this.own.push(a); return a; }); this.scene.add(this.poster.mesh); this.own.push(this.poster);
+    this.fx = new Fx(e, this.scene); this.own.push(this.win); F.forEach(f => this.scene.add(f.root)); this.P = [new Puppet(F[0]), new Puppet(F[1])]; this.auras = F.map((f, i) => { const a = new Aura(f, i, this.fx, this.colors[i]); this.scene.add(a.root); this.own.push(a); return a; }); this.scene.add(this.poster.mesh); this.own.push(this.poster);
     this.keys = new Keys(!this.pvp); this.keys.onPause = () => this.pause(true);this.bot = this.pvp ? null : new Bot(1, match.level, Date.now() % 9973 + 1); this.S = fresh(F[0].who, F[1].who, SECONDS); this.view = createStore<View>()(() => ({ phase: 'call', round: 1, wins: [0, 0], paused: false, won: null, demo: false, practice: false, dummy: 'stand' })); this.begin(1); if (match.mode === 'training') this.drill(true);
     if (/[?&]perf/.test(location.search)) Object.assign(window, { __skt: this });   // measurement hook (tools/perf), opt-in by URL
   }
@@ -64,7 +65,7 @@ export class Suntukan implements Stage {
 
   /* ---------- rounds ---------- */
   private begin(round: number) {
-    this.poster.hide(); this.S = fresh(this.F[0].who, this.F[1].who, SECONDS, round > 1 ? this.S : undefined); this.show(this.S); this.wait = round > 1 ? 1.5 : 2.4; this.called = false; this.slowT = 0; this.shot = null; this.cut = true; this.set({ phase: 'call', round, won: null }); this.keys.clear(); this.keys.on = true; music.resetHealth(); if (this.tuned) music.set('act', .5);
+    this.poster.hide(); this.win.hide(); this.S = fresh(this.F[0].who, this.F[1].who, SECONDS, round > 1 ? this.S : undefined); this.show(this.S); this.wait = round > 1 ? 1.5 : 2.4; this.called = false; this.slowT = 0; this.shot = null; this.cut = true; this.set({ phase: 'call', round, won: null }); this.keys.clear(); this.keys.on = true; music.resetHealth(); if (this.tuned) music.set('act', .5);
     if (round === 1) this.F.forEach(f => { const [c, at] = f.look.intro; f.idle = 0; f.own(c, { lead: .8, hit: at, follow: .7 }); });
   }
   /** puts a state on stage from scratch: a new round, a demonstration, or the fight after one */
@@ -75,7 +76,7 @@ export class Suntukan implements Stage {
     const { over } = this.S, wins = [...this.v.wins] as [number, number]; if (over & 1) wins[0]++; if (over & 2) wins[1]++; this.set({ wins }); const a = wins[0] >= ROUNDS, b = wins[1] >= ROUNDS; if (!a && !b) return this.begin(this.v.round + 1);
     const won = a && b ? -1 : a ? 0 : 1; this.keys.on = false; this.set({ phase: 'over', won }); music.set('over', .3); music.stinger(won >= 0 && (this.pvp || won === 0) ? 'victory' : 'defeat'); if (won >= 0) this.crown(won);
   }
-  private crown(w: number) { const W = this.F[w], [clip, at] = W.look.pose; this.winner = w; this.show(this.S); this.F[1 - w].show(false); W.place(W.x, 0); W.mecha = false; W.idle = 0; W.free(); W.snap('win'); W.own(clip, { lead: .5, hit: at, hold: true, stop: true }); this.poster.show(this.colors[w], W.tones[1], this.fx.still); this.cut = true; if (!this.fx.still && !this.e.settings.reducedFlash) this.d.impT = .07; }
+  private crown(w: number) { const W = this.F[w], [clip, at] = W.look.pose; this.winner = w; this.show(this.S); this.F[1 - w].show(false); W.place(W.x, 0); W.mecha = false; W.idle = 0; W.free(); W.snap('win'); const lead = Math.max(.45, W.lasts(clip) * at); W.own(clip, { lead, hit: at, hold: true }); this.win.show(W); this.win.arm(lead); this.poster.show(this.colors[w], W.tones[1], this.fx.still); this.cut = true; if (!this.fx.still && !this.e.settings.reducedFlash) this.d.impT = .07; }
 
   /* ---------- practice ---------- */
   /** Practice: the fight starts over with no clock and no K.O., meters full and a dummy on the other side. Off: a fresh match. Reachable from the pause menu, or by loading a Match whose mode is 'training'. */
@@ -117,7 +118,7 @@ export class Suntukan implements Stage {
       while (this.acc >= F1 - 1e-6) { this.acc -= F1; const on = this.v.phase === 'fight'; if (on && !this.v.practice && !S.cine) this.fightFrames++; const k = this.keys.read([S.f[0].face, S.f[1].face]); if (on && this.v.practice) k[1] = this.dummyKeys(S); else if (on && this.bot) k[1] = this.bot.tick(S); step(S, on ? k : [0, 0], ev); if (S.free) S.f.forEach(f => { f.meter = 300; f.burst = 100; }); if (this.v.phase === 'call') S.time = SECONDS * 60; }
       this.play(ev, S); if (this.v.phase === 'end' && (this.wait -= raw) <= 0) { this.endRound(); S = this.S; d = Math.min(d, F1); }
     }
-    if (this.poster.on) { this.F[this.winner].update(raw); this.poster.tick(raw, this.e.cam.aspect, still); }
+    if (this.poster.on) { this.F[this.winner].update(raw); this.poster.tick(raw, this.e.cam.aspect, still); this.win.tick(raw, this.e.cam); }
     else if (d) { const intro = !this.demo && this.v.phase === 'call' && this.v.round === 1 && this.wait > .75; this.P.forEach((p, i) => { if (intro) p.f.update(d); else if (p.sync(S, i as 0 | 1, d, raw)) this.swing(S, i as 0 | 1); }); this.things(S, d); this.signsOf(S); }
     this.fx.tick(this.d, d ? raw : 0, S.stop > 0 ? d * .15 : d); this.clock += d; this.e.post.u.inkFar.value = this.poster.on ? 5 : 60; this.auras.forEach(a => a.tick(d, !this.poster.on));
     this.look(raw, S); this.marks?.tick(d ? raw : 0, this.e.cam, this.F, false); this.arena.update(this.e, this.clock, d); if (!this.demo) this.onFrame?.(this.S);
