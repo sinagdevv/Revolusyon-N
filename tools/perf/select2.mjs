@@ -35,7 +35,7 @@ for (const id of ids.split(',')) {
   const frame = await shot(`${id}-card`); const idle = []; for (let k = 0; k < 3; k++) { await pg.waitForTimeout(700); idle.push(await pg.screenshot({ type: 'jpeg', quality: 60 })); } rep.idleMotion = await motion(idle[0], idle[2]);
   // every skill in every tab
   rep.skills = {};
-  if (mode !== 'confirm') for (const tab of ['Attack', 'Special', 'Super', 'Defense', 'Movement']) {
+  if (mode !== 'confirm') for (const tab of (process.env.TABS ?? 'Attack,Special,Super,Defense,Movement').split(',')) {
     await pg.evaluate(t => [...document.querySelectorAll('.moves [role=tab]')].find(b => b.textContent === t)?.click(), tab); await pg.waitForTimeout(250);
     const n = await pg.evaluate(() => document.querySelectorAll('#moves li').length);
     for (let i = 0; i < n; i++) {
