@@ -16,6 +16,8 @@ const RIG: [bone: string, limb: Limb, share: number, child?: string, rest?: [num
   ['LeftUpLeg', 'legL', 1, 'LeftLeg', [0, -1, 0]], ['LeftLeg', 'shinL', 1, 'LeftFoot', [0, -1, 0]], ['LeftFoot', 'footL', 1], ['LeftToeBase', 'footL', 1]];
 /** how close to the ground each part of the body may come */
 const FLOOR: [string, number][] = [['Head', .02], ['HeadTop_End', .02], ['Spine2', .14], ['Hips', .13], ['LeftHand', .05], ['RightHand', .05], ['LeftLeg', .06], ['RightLeg', .06]];
+/** idle breathing per fighter: spine nod (radians), speed, side sway. Tomas sways heavy and slow, Marites is quick, Boy stands grounded, Lola settles mechanically */
+const BREATH: Record<string, [number, number, number]> = { 'tomas-tagay': [.03, 1.1, .045], marites: [.014, 3.1, .02], 'boy-bakal': [.012, 1.5, .006], 'lola-volta': [.02, 1.3, .004] };
 const SOLID = new Set(['Ink']);
 
 interface Bone { b: THREE.Bone; limb: Limb; share: number; ref: THREE.Quaternion; up: Bone | null; mid: THREE.Quaternion; fixed: THREE.Quaternion; world: THREE.Quaternion }
@@ -68,7 +70,7 @@ export class Fighter {
   place(x: number, y: number, z = 0) { this.x = this.lx = x; this.y = this.ly = y; this.z = z; this.spin = this.whirl = 0; this.jit = 0; this.flash = 0; }
   /** Plays one of the model's own clips over the poses, timed so the part at `hit` (0 to 1) arrives after `lead` seconds. False if this fighter has no such clip. */
   own(name: string, { lead = .1, hit = .5, follow = .1, from = 0, hold = false, /** stop the clip where the blow lands */ stop = false } = {}) {
-    const c = this.model.clips.get(name); if (!c) return false; const start = c.duration * from, rate = c.duration * (hit - from) / Math.max(.02, lead); this.model.play(name, { fade: this.resting || !this.act ? .06 : .03, at: start, rate }); this.resting = false; this.act = { left: lead + follow, hold, stop: stop ? lead : 0 }; return true;
+    const c = this.model.clips.get(name); if (!c) return false; const start = c.duration * from, rate = c.duration * (hit - from) / Math.max(.02, lead); this.model.play(name, { fade: this.resting || !this.act ? .08 : .05, at: start, rate }); this.resting = false; this.act = { left: lead + follow, hold, stop: stop ? lead : 0 }; return true;
   }
   /** lets go of the clip; the pose underneath takes over */
   free() { if (this.act && this.look?.ride) this.perch(this.pose); this.act = null; }
@@ -76,7 +78,7 @@ export class Fighter {
   clip(id: string) { return (this.mecha && this.look.mecha?.clips[id]) || this.look.clips[id]; }
   /** Lola's e-bike turned robot */
   get mecha() { return this.robot; } set mecha(on: boolean) { if (on === this.robot || !this.look.mecha) return; this.robot = on; this.perch(this.pose); }
-  private robot = false; private settle = 0;
+  private robot = false; private settle = 0; private calm = 0;
   /** A fighter who never leaves the saddle takes every pose from the model's own clips: it runs into the right moment of one and holds it. */
   private perch(n: PoseName, fade = .07) {
     const L = this.look, [clip, at] = (this.robot ? L.mecha!.poses[n] ?? L.mecha!.poses.idle : L.ride![n] ?? L.ride!.idle)!, len = this.model.clips.get(clip)?.duration ?? 1; if (at === 0) { this.model.play(clip, { fade: fade && .14, loop: true, at: this.t % len }); this.settle = 0; } else { this.model.play(clip, { fade, at: len * Math.max(0, at - .16), rate: len * .16 / .11 }); this.settle = .11; }
@@ -103,6 +105,11 @@ export class Fighter {
       for (let i = 0; i < a.length; i++) { const o = this.clipAt[i], b = a[i]; b.quaternion.copy(o.q); b.position.copy(o.p); b.scale.copy(o.s); }   // the mixer only writes what changed since its own last frame
       this.model.update(dt); for (let i = 0; i < a.length; i++) { const o = this.clipAt[i], b = a[i]; o.q.copy(b.quaternion); o.p.copy(b.position); o.s.copy(b.scale); if (w < 1) { const p = this.mix[i]; b.quaternion.copy(p.q).slerp(o.q, w); b.position.copy(p.p).lerp(o.p, w); b.scale.copy(p.s).lerp(o.s, w); } }
     }
+    // breathing and weight: a small turn of the spine on top of the idle clip, eased in and out so nothing snaps; feet stay put
+    const calm = !this.act && this.idle && (!ride || this.pose === 'idle') ? 1 : 0; this.calm += (calm - this.calm) * (1 - Math.exp(-dt * 5));
+    if (this.calm > .01) { const [amp, sp, sway] = BREATH[this.who] ?? [.012, 1.6, .01], ph = this.t * sp, k = this.calm, up = this.model.bones.get('Spine1'), hd = this.model.bones.get('Neck');
+      const br = this.who === 'lola-volta' ? Math.min(1, (ph % 6.28) / 1.2) * Math.exp(-((ph % 6.28) / 1.2) * .5) * 2 : Math.sin(ph);   // Lola settles in steps, like a machine
+      if (up) up.quaternion.multiply(this.q.setFromEuler(this.e.set(br * amp * k, 0, Math.sin(ph * .5 + 1) * sway * k, 'XYZ'))); if (hd) hd.quaternion.multiply(this.q.setFromEuler(this.e.set(-br * amp * .5 * k, 0, -Math.sin(ph * .5 + 1) * sway * .6 * k, 'XYZ'))); }
     const sq = this.squash; this.body.scale.set(1 + sq * .5, 1 - sq * .6, 1 + sq * .5); this.squash *= Math.exp(-dt * 11);
     this.body.position.y = 0; this.root.position.set(this.x + (this.jit ? Math.sin(this.t * 190) * this.jit : 0), 0, this.z); this.root.updateMatrixWorld(true);
     if (ride) { this.body.position.y = this.y / SIZE + this.hipH; this.root.updateMatrixWorld(true); this.model.white.value = Math.min(1, this.white * .95 + this.flash * .6); return; }
@@ -123,7 +130,7 @@ export class Fighter {
       const q = this.q.copy(D[r.limb]); if (r.share < 1) { if (r.limb === 'head') q.copy(D.chest).slerp(D.head, r.share); else q.set(0, 0, 0, 1).slerp(D[r.limb], r.share); }
       r.world.copy(this.turnOut).multiply(q).multiply(this.turnIn).multiply(r.ref); const p = this.q2; if (r.up) p.copy(r.up.world).multiply(r.mid); else p.copy(r.mid); r.b.quaternion.copy(p.invert().multiply(r.world));
     }
-    this.model.fixHelpers();
+    this.model.fixHelpers(this.w);
     // a thigh that swings out carries the skirt with it, and speed blows it back
     if (this.skirt.length) {
       const k = 1 - Math.exp(-dt * 18), L = this.tmp, lag = Math.max(-.5, Math.min(.5, this.vx * this.face * -.05)), puff = Math.max(0, Math.min(.5, -this.vy * .07));
