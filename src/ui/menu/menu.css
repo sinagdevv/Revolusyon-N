@@ -4,8 +4,8 @@
 .nav-crumbs li[data-done]{color:var(--mint)}.nav-crumbs li[aria-current=step]{color:#170d02;background:var(--gold)}
 .nav-hints{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:20px;margin:0;padding:6px 16px;background:#0a0f1ccc;border:1px solid #26314a;color:var(--dim);white-space:nowrap}
 .nav-hints kbd,.nav-pvp kbd{display:inline-block;padding:0 7px;border:2px solid #6b7b99;border-bottom-width:3px;background:#1a2338;font:inherit;font-size:.9em;color:var(--ink)}
-.nav-pvp{position:absolute;left:50%;top:52px;transform:translateX(-50%);margin:0;padding:6px 18px;font-size:18px;background:#0a0f1ce6;border-left:6px solid var(--gold)}
+.nav-pvp{position:absolute;left:50%;top:52px;transform:translateX(-50%);margin:0;padding:6px 18px;font-size:18px;background:#0a0f1ce6;border:2px solid var(--gold)}
 .nav-pvp[data-p="1"]{border-color:#ff5a47}.nav-pvp[data-p="2"]{border-color:#4aa8ff}
 .nav-games{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);display:flex;gap:14px;width:min(900px,94vw)}
-.nav-games p{flex:1;margin:0;padding:8px 14px;background:#0a0f1cdd;border-left:4px solid var(--gold);color:var(--dim);font-size:16px}.nav-games b{display:block;color:var(--ink);font-size:19px}
+.nav-games p{flex:1;margin:0;padding:8px 14px;background:#0a0f1cdd;border:1px solid #26314a;color:var(--dim);font-size:16px}.nav-games b{display:block;color:var(--ink);font-size:19px}
 @media(max-width:760px){.nav-hints{display:none}.nav-crumbs{font-size:12px}.nav-games{flex-direction:column;bottom:8px}}
