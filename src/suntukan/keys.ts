@@ -6,8 +6,8 @@ import { KEY } from './sim';
 /** the bits in the order the caps are listed: left, right, up, down, light, heavy, special, super */
 export const ORDER = [KEY.left, KEY.right, KEY.up, KEY.down, KEY.light, KEY.heavy, KEY.special, KEY.super];
 const CAP_ACTIONS: Action[] = ['left', 'right', 'up', 'down', 'light', 'heavy', 'special', 'super'];
-/** the caps of one player's keys, in the order of ORDER, as set in the bindings */
-export const capsOf = (player: 0 | 1): string[] => CAP_ACTIONS.map(a => labelFor(useBindings.getState().bindings[player][a][0] ?? ''));
+/** the caps of one player's keys, in the order of ORDER, then Block and Grab, as set in the bindings */
+export const capsOf = (player: 0 | 1): string[] => ([...CAP_ACTIONS, 'block', 'grab'] as Action[]).map(a => labelFor(useBindings.getState().bindings[player][a][0] ?? ''));
 /** `CAPS[player]` read fresh each time, so the on-screen hints follow a remap */
 export const CAPS = { get 0() { return capsOf(0); }, get 1() { return capsOf(1); } } as unknown as [string[], string[]];
 

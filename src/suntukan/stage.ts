@@ -28,7 +28,9 @@ const V = THREE.Vector3, clamp = THREE.MathUtils.clamp, rnd = (a: number, b: num
 /** call: "Round 1", nobody can act yet. end: the last blow, slowed down. over: the result */
 export type Phase = 'call' | 'fight' | 'end' | 'over';
 export interface Tally { damage: number; hits: number; best: number }
-export interface View { phase: Phase; round: number; wins: [number, number]; paused: boolean; /** the winner once the match is decided, -1 for a draw */ won: number | null; demo: boolean }
+export interface View { phase: Phase; round: number; wins: [number, number]; paused: boolean; /** the winner once the match is decided, -1 for a draw */ won: number | null; demo: boolean; /** practice: no clock, no K.O., meters full, and the other side is a dummy */ practice: boolean; dummy: Dummy }
+/** what the practice dummy does: stands, holds block (low against a low blow), or fights back like a bot */
+export type Dummy = 'stand' | 'block' | 'bot';
 const BITS: Partial<Record<Prop, THREE.Color[]>> = { pipe: [HOT.fire, HOT.gold], drink: [HOT.cyan, HOT.white], quake: [HOT.dust, HOT.fire], beams: [HOT.fire, HOT.dust], veg: [HOT.leaf, HOT.fire], light: [HOT.white, HOT.gold], wheel: [HOT.cyan, HOT.white], cat: [HOT.teal, HOT.gold], bigcat: [HOT.teal, HOT.gold], ghost: [HOT.teal, HOT.white], foam: [HOT.white, HOT.beer], chair: [HOT.red, HOT.white], notes: [HOT.pink, HOT.cyan], cake: [HOT.choco, HOT.paper], choco: [HOT.choco, HOT.gold], cart: [HOT.white, HOT.gold], boxes: [HOT.paper, HOT.gold], tape: [HOT.red, HOT.white], scissors: [HOT.gold, HOT.white], cash: [HOT.green, HOT.paper], stamp: [HOT.red, HOT.gold] };
 const ROUNDS = 2, SECONDS = 60;
 
@@ -48,7 +50,7 @@ export class Suntukan implements Stage {
   private constructor(private e: Engine, private arena: Arena, readonly match: Match, private F: [Fighter, Fighter]) {
     this.scene = arena.scene; this.before = new Set(this.scene.children); this.pvp = match.mode === 'pvp'; const K = F.map(f => kit(f.who)); this.names = K.map((k, i) => k.name + (K[0] === K[1] ? ` ${i + 1}` : '')) as [string, string]; this.colors = [K[0].color, mirrored(match) ? '#6fc4ff' : K[1].color];
     this.fx = new Fx(e, this.scene); F.forEach(f => this.scene.add(f.root)); this.P = [new Puppet(F[0]), new Puppet(F[1])]; this.auras = F.map((f, i) => { const a = new Aura(f, i, this.fx, this.colors[i]); this.scene.add(a.root); this.own.push(a); return a; }); this.scene.add(this.poster.mesh); this.own.push(this.poster);
-    this.keys = new Keys(!this.pvp); this.keys.onPause = () => this.pause(true);this.bot = this.pvp ? null : new Bot(1, match.level, Date.now() % 9973 + 1); this.S = fresh(F[0].who, F[1].who, SECONDS); this.view = createStore<View>()(() => ({ phase: 'call', round: 1, wins: [0, 0], paused: false, won: null, demo: false })); this.begin(1);
+    this.keys = new Keys(!this.pvp); this.keys.onPause = () => this.pause(true);this.bot = this.pvp ? null : new Bot(1, match.level, Date.now() % 9973 + 1); this.S = fresh(F[0].who, F[1].who, SECONDS); this.view = createStore<View>()(() => ({ phase: 'call', round: 1, wins: [0, 0], paused: false, won: null, demo: false, practice: false, dummy: 'stand' })); this.begin(1); if (match.mode === 'training') this.drill(true);
   }
   private async warm() {
     const { e, fx, scene } = this, some = [fx.reel(1), fx.bubble('Uy!', 1), fx.trapMesh('coin'), fx.trapMesh('soap'), ...this.F.flatMap(f => { const ps = kit(f.who).moves.flatMap(m => m.prop ? [m.prop] : []); return [...ps, ...(ps.includes('bigcat') ? ['wall' as const] : []), ...(f.who === 'mayor-bulsa' ? ['guard' as const] : []), ...(f.who === 'lola-volta' ? ['wire' as const] : [])].map(p => fx.things.get(f, p)).concat(['veg', 'boxes'].flatMap(k => ps.includes(k as 'veg') ? [1, 2, 3, 4, 5].map(n => fx.things.get(f, k as 'veg', n)) : [])); })];
@@ -71,6 +73,20 @@ export class Suntukan implements Stage {
     const won = a && b ? -1 : a ? 0 : 1; this.keys.on = false; this.set({ phase: 'over', won }); music.set('over', .3); music.stinger(won >= 0 && (this.pvp || won === 0) ? 'victory' : 'defeat'); if (won >= 0) this.crown(won);
   }
   private crown(w: number) { const W = this.F[w], [clip, at] = W.look.pose; this.winner = w; this.show(this.S); this.F[1 - w].show(false); W.place(W.x, 0); W.mecha = false; W.idle = 0; W.free(); W.snap('win'); W.own(clip, { lead: .5, hit: at, hold: true, stop: true }); this.poster.show(this.colors[w], W.tones[1], this.fx.still); this.cut = true; if (!this.fx.still && !this.e.settings.reducedFlash) this.d.impT = .07; }
+
+  /* ---------- practice ---------- */
+  /** Practice: the fight starts over with no clock and no K.O., meters full and a dummy on the other side. Off: a fresh match. Reachable from the pause menu, or by loading a Match whose mode is 'training'. */
+  drill(on: boolean, dummy: Dummy = this.v.dummy) {
+    if (!on) { this.set({ practice: false }); this.pbot = null; this.rematch(); this.keys.on = true; return; }
+    this.teach(null); this.tally.forEach(t => { t.damage = t.hits = t.best = 0; }); this.keys.clear(); this.S = fresh(this.F[0].who, this.F[1].who, SECONDS); this.S.free = true; this.S.f.forEach(f => { f.meter = 300; f.burst = 100; }); this.pbot = null;
+    this.show(this.S); this.cut = true; this.called = true; this.wait = 0; this.slowT = 0; this.keys.on = true; this.set({ practice: true, dummy, paused: false, phase: 'fight', round: 1, wins: [0, 0], won: null });
+  }
+  setDummy(dummy: Dummy) { this.pbot = null; this.set({ dummy }); }
+  private pbot: Bot | null = null;
+  private dummyKeys(S: Sim): number {
+    const o = S.f[1], a = S.f[0], d = this.v.dummy; if (d === 'stand') return 0; if (d === 'bot') return (this.pbot ??= new Bot(1, 'normal', 11)).tick(S);
+    const q = a.st === 'atk' && a.mv ? now(a) : null; return (o.face > 0 ? KEY.left : KEY.right) | (q?.h === 'low' ? KEY.down : 0);
+  }
 
   /* ---------- demonstrations ---------- */
   /** Plays a script by side `side` over and over, in place of the paused fight. null puts the fight back exactly as it was. */
@@ -95,7 +111,7 @@ export class Suntukan implements Stage {
     if (this.demo) S = this.practise(d);
     else if (d && this.v.phase !== 'over') {
       if (this.v.phase === 'call') this.count(raw); const ev: Ev[] = []; this.acc += d;
-      while (this.acc >= F1 - 1e-6) { this.acc -= F1; const on = this.v.phase === 'fight', k = this.keys.read([S.f[0].face, S.f[1].face]); if (on && this.bot) k[1] = this.bot.tick(S); step(S, on ? k : [0, 0], ev); if (this.v.phase === 'call') S.time = SECONDS * 60; }
+      while (this.acc >= F1 - 1e-6) { this.acc -= F1; const on = this.v.phase === 'fight', k = this.keys.read([S.f[0].face, S.f[1].face]); if (on && this.v.practice) k[1] = this.dummyKeys(S); else if (on && this.bot) k[1] = this.bot.tick(S); step(S, on ? k : [0, 0], ev); if (S.free) S.f.forEach(f => { f.meter = 300; f.burst = 100; }); if (this.v.phase === 'call') S.time = SECONDS * 60; }
       this.play(ev, S); if (this.v.phase === 'end' && (this.wait -= raw) <= 0) { this.endRound(); S = this.S; d = Math.min(d, F1); }
     }
     if (this.poster.on) { this.F[this.winner].update(raw); this.poster.tick(raw, this.e.cam.aspect, still); }

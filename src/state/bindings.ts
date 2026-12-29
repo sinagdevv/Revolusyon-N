@@ -41,6 +41,10 @@ export function labelFor(code: string): string {
   if (/^Numpad\d$/.test(code)) return `Num ${code.slice(6)}`;
   return code;
 }
+/** is this key (a KeyboardEvent.code) bound to Pause by either player? */
+export const isPause = (code: string): boolean => ([0, 1] as const).some(p => useBindings.getState().bindings[p].pause.includes(code));
+/** what to print for the Pause key */
+export const pauseLabel = (): string => labelFor(useBindings.getState().bindings[0].pause[0] ?? 'Escape');
 /** the pad button each action sits on (standard mapping; see src/input/pad.ts) */
 const PAD: Record<Action, string> = { left: 'D-pad ←', right: 'D-pad →', up: 'D-pad ↑', down: 'D-pad ↓', light: 'X', heavy: 'Y', special: 'B', block: 'LB', grab: 'A', super: 'RB', pause: 'Start' };
 export const gamepadLabelFor = (action: Action): string => PAD[action];
