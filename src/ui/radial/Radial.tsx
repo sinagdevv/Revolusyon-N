@@ -55,7 +55,7 @@ export function Radial({ b, open, onLeave }: { b: Battle; open: boolean; onLeave
   const live = useRef({ level, cat, focus, items, who, selected, ready, open, guess, seat, n });
   live.current = { level, cat, focus, items, who, selected, ready, open, guess, seat, n };
 
-  const note = useCallback((id: string) => { audio.play(id); }, []);
+  const note = useCallback((id: string) => { if (id !== 'ui.radial_open') audio.play(id, { gain: /move|skill/.test(id) ? .35 : .6 }); }, []);   // the wheel opens by itself every turn: that needs no sound
   const openCat = useCallback((c: WheelCat) => { lastCat = c; setCat(c); setLevel(1); const list = skillsOf(b.eyes(), live.current.who, c), sel = list.findIndex(m => m.id === live.current.selected); setFocus(sel >= 0 ? sel : Math.max(0, list.findIndex(m => !why(b.eyes(), live.current.who, m.id, b.v.draft[live.current.who])))); guard.current.changed(performance.now()); note('ui.radial_category'); b.ui?.({ kind: 'category', cat: c }); }, [b, note]);
   const back = useCallback(() => {
     const L = live.current; if (!L.open) return;

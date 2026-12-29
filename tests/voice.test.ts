@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CAST } from '@/battle/rules/cast';
-import { kit } from '@/battle/rules/rules';
-import type { FeedbackEvent } from '@/battle/feedback/events';
+import { KITS, kit } from '@/battle/rules/rules';
+import type { FeedbackEvent, FeedbackKind } from '@/battle/feedback/events';
 import { Director } from '@/voice/director';
+import { gruntsFor } from '@/voice/grunts';
 import { BY_ID, CLIPS, MATCHUPS, POOLS, SCRIPTS, poolKey } from '@/voice/lines';
 
 const ids = CAST.map(f => f.id);
@@ -77,4 +79,28 @@ describe('what the voice reacts to', () => {
     const c = voice.log.slice(n).map(l => BY_ID.get(l.id)!).find(x => x.slot === 'hurt'); expect(c?.who).toBe('marites');
   });
   it('stopAll leaves nothing playing', () => { voice.stopAll(); expect(voice['h'].size).toBe(0); });
+});
+
+describe('grunts', () => {
+  const ev = (kind: FeedbackKind, o: Partial<FeedbackEvent> = {}): FeedbackEvent => ({ kind, turn: 1, beat: 0, a: 0, b: 1, fighters: ['tomas-tagay', 'hoardencia'], power: 0, dmg: 0, combo: 0, ...o });
+  it('gives every attacking move of every fighter a sound, and a yell to the big ones', () => {
+    for (const K of Object.values(KITS)) for (const m of K.moves.filter(m => ['strike', 'grab', 'proj', 'cone', 'super', 'boost', 'trap'].includes(m.kind))) {
+      const kind: FeedbackKind = m.kind === 'super' ? 'superStart' : m.kind === 'boost' ? 'boost' : m.kind === 'trap' ? 'trapSet' : m.kind === 'proj' || m.kind === 'cone' ? 'release' : 'swing', g = gruntsFor(ev(kind, { move: m }));
+      expect(g, m.id).toHaveLength(1); expect(g[0].seat).toBe(0); if (m.heavy || m.kind === 'super') expect(g[0].kind, m.id).toBe('heavy');
+    }
+  });
+  it('lets the one who is hit cry out, and the attacker breathe through a string', () => {
+    expect(gruntsFor(ev('hit', { combo: 1, power: .5 })).map(g => [g.seat, g.kind])).toEqual([[1, 'hurt']]);
+    expect(gruntsFor(ev('hit', { combo: 4, power: .2 })).map(g => [g.seat, g.kind])).toEqual([[1, 'hurt'], [0, 'light']]);
+    expect(gruntsFor(ev('ko'))[0]).toMatchObject({ seat: 1, kind: 'fall' }); expect(gruntsFor(ev('knockdown', { a: 1, b: 0 }))[0]).toMatchObject({ seat: 1, kind: 'fall' });
+  });
+  it('leaves the attacker to their own lines during a film, and says nothing about a secret choice', () => {
+    expect(gruntsFor(ev('superStart'), true)).toEqual([]); expect(gruntsFor(ev('hit', { combo: 3 }), true).every(g => g.seat === 1)).toBe(true);
+    for (const k of ['committed', 'bothCommitted', 'planStart', 'revealed'] as FeedbackKind[]) expect(gruntsFor(ev(k))).toEqual([]);
+  });
+  it('has every one of them on disk, several of each so they do not repeat', () => {
+    const sfx = JSON.parse(readFileSync('public/audio/sfx/sfx.manifest.json', 'utf8')).sounds;
+    for (const who of Object.keys(KITS)) for (const [k, n] of [['light', 3], ['heavy', 3], ['hurt', 3], ['fall', 1]] as const) { const d = sfx[`f.${who}.grunt.${k}`]; expect(d?.files.length, `${who} ${k}`).toBeGreaterThanOrEqual(n); expect(d.bus).toBe('voice'); }
+    for (const k of ['light', 'medium', 'heavy']) expect(sfx[`hit.flesh.${k}`], k).toBeTruthy();
+  });
 });

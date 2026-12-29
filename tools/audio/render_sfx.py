@@ -1080,7 +1080,8 @@ def main():
             stats.setdefault(id, []).append((nm, dur, x))
         for e in errs: print("ERR", e[0], e[1][:300])
     mp = os.path.join(OUT, "sfx.manifest.json")
-    man = json.load(open(mp)) if prefixes and os.path.exists(mp) else {"version": 1, "sounds": {}}
+    man = json.load(open(mp)) if os.path.exists(mp) else {"version": 1, "sounds": {}}
+    if not prefixes: man["sounds"] = {k: s for k, s in man["sounds"].items() if "recording" in s["layers"]}   # recorded sounds are not ours to rebuild
     for id, lst in sorted(stats.items()):
         s = REG[id]
         lst.sort()
