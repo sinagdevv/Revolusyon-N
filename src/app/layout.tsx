@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Bebas_Neue, Jersey_15 } from 'next/font/google';
+import '../ui/theme.css';
 import './globals.css';
 import './fight.css';
 
