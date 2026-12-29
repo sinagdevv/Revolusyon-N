@@ -35,11 +35,11 @@
 
 .hz-pause{position:fixed;inset:0;z-index:40;display:grid;place-content:center;gap:14px;justify-items:center;background:radial-gradient(circle at 50% 45%,rgb(6 9 18 / .55),rgb(4 6 12 / .86))}
 .hz-pause h2{margin:0;padding:2px 22px;font-size:clamp(34px,5vw,56px);color:#170d02;background:var(--tape);transform:rotate(-1.5deg);letter-spacing:.12em;box-shadow:0 4px 0 #05070d;animation:pause-in .35s var(--ease-out) both}
-.hz-pause nav{display:grid;gap:8px;width:min(400px,90vw);padding:16px;background:var(--grain),var(--board);border:2px solid var(--edge);box-shadow:var(--shadow-sign),inset 0 0 0 3px #05070d;animation:pause-in .4s var(--ease-out) .06s both}
+.hz-pause nav{display:grid;gap:8px;width:min(480px,92vw);padding:16px;background:var(--grain),var(--board);border:2px solid var(--edge);box-shadow:var(--shadow-sign),inset 0 0 0 3px #05070d;animation:pause-in .4s var(--ease-out) .06s both}
 .hz-pause button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 16px;font-size:21px;letter-spacing:.06em;text-transform:uppercase;background:#0c111f;color:var(--ink);border:2px solid #4a5a78;cursor:pointer;transition:transform .15s var(--ease-out),background .15s}
 .hz-pause button:hover,.hz-pause button:focus-visible{background:var(--gold);color:#170d02;border-color:#05070d;outline:3px solid #fff;outline-offset:2px;transform:translateX(4px)}
 .hz-pause button:active{transform:scale(.98)}
-.hz-pause small{font-size:14px;opacity:.8}.hz-pause kbd{font:inherit;font-size:14px;padding:0 6px;border:2px solid currentColor}
+.hz-pause button{white-space:nowrap}.hz-pause small{font-size:14px;opacity:.8}.hz-pause kbd{font:inherit;font-size:14px;padding:0 6px;border:2px solid currentColor}
 @keyframes pause-in{from{opacity:0;transform:translateY(14px) rotate(0)}}
 @media(prefers-reduced-motion:reduce){.hz-pause h2,.hz-pause nav{animation:none}}
 .hz-btn{position:fixed;z-index:15;left:calc(50% - 270px);bottom:12px;min-height:44px;padding:0 14px;font-size:17px;background:#0a0f1ccc;color:var(--ink);border:2px solid #4a5a78;cursor:pointer}

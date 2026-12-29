@@ -15,12 +15,12 @@ h2{margin:0;font-size:clamp(34px,5vw,52px);line-height:1;text-wrap:balance}
 /* options: signage that slides in beside the OPTIONS sign */
 .options{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--ink);overflow:clip}   /* clip, not hidden: focusing Done must not scroll the panel into view before it slides */
 .options::backdrop{background:none}
-.board{--cut:64px;position:absolute;inset:0 0 0 auto;width:min(680px,54vw);padding:24px 48px 24px calc(var(--cut) + 36px);display:flex;flex-direction:column;justify-content:safe center;gap:18px;overflow:hidden auto;background:linear-gradient(100deg,#ff8a80 0 calc(var(--cut) * .12),transparent 0),#0c111f;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%);will-change:transform;transform:translateX(calc((1 - clamp(0,(var(--p) - .3) / .7,1)) * 102%))}
+.board{--cut:64px;position:absolute;inset:0 0 0 auto;width:min(680px,54vw);padding:24px 48px 24px calc(var(--cut) + 36px);display:flex;flex-direction:column;justify-content:safe center;gap:18px;overflow:hidden auto;background:var(--grain),var(--board);box-shadow:inset 0 0 0 3px #05070d,inset 0 0 0 5px #ff8a8088;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%);will-change:transform;transform:translateX(calc((1 - clamp(0,(var(--p) - .3) / .7,1)) * 102%))}
 .board h2,.board .row,.board footer{--q:clamp(0,(var(--p) - .5 - var(--i) * .018) / .26,1);opacity:var(--q);transform:translateX(calc((1 - var(--q)) * 60px))}
 .board h2{font-size:30px;color:#ff8a80;margin-bottom:2px}
 .row{position:relative;display:grid;grid-template-columns:140px 1fr 40px;align-items:center;gap:16px;min-height:44px;margin:0 -14px;padding:0 14px;border:0;font-size:21px;cursor:pointer}
-.row::before{content:"";position:absolute;inset:8px auto 8px 0;width:4px;background:var(--gold);transform:scaleY(0);transition:transform .18s}
-.row:hover::before,.row:focus-within::before{transform:none}
+.row::before{content:"";position:absolute;inset:2px 0;border:2px solid var(--gold);box-shadow:0 0 12px #f0b03c55;opacity:0;transition:opacity .15s}
+.row:hover::before,.row:focus-within::before{opacity:1}
 .row>span,.row legend{color:var(--dim);transition:color .18s,translate .18s}.row:hover>span,.row:focus-within>span,.row:hover legend,.row:focus-within legend{color:var(--ink);translate:4px 0}
 .row output{text-align:right;font-variant-numeric:tabular-nums}
 fieldset.row legend{float:left;padding:0}
