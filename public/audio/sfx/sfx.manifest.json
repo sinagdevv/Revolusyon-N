@@ -503,6 +503,106 @@
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
   },
+  "f.boy-bakal.grunt.fall": {
+   "files": [
+    "sfx/f.boy-bakal.grunt.fall.1.ogg"
+   ],
+   "bus": "voice",
+   "priority": 80,
+   "voices": 2,
+   "cooldownMs": 900,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "knocked down or out",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.boy-bakal.grunt.heavy": {
+   "files": [
+    "sfx/f.boy-bakal.grunt.heavy.1.ogg",
+    "sfx/f.boy-bakal.grunt.heavy.2.ogg",
+    "sfx/f.boy-bakal.grunt.heavy.3.ogg",
+    "sfx/f.boy-bakal.grunt.heavy.4.ogg"
+   ],
+   "bus": "voice",
+   "priority": 66,
+   "voices": 2,
+   "cooldownMs": 350,
+   "gainDb": 0,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.762,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a heavy attack, a special or a super",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.boy-bakal.grunt.hurt": {
+   "files": [
+    "sfx/f.boy-bakal.grunt.hurt.1.ogg",
+    "sfx/f.boy-bakal.grunt.hurt.2.ogg",
+    "sfx/f.boy-bakal.grunt.hurt.3.ogg",
+    "sfx/f.boy-bakal.grunt.hurt.4.ogg",
+    "sfx/f.boy-bakal.grunt.hurt.5.ogg"
+   ],
+   "bus": "voice",
+   "priority": 60,
+   "voices": 2,
+   "cooldownMs": 200,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.5,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "taking a blow",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.boy-bakal.grunt.light": {
+   "files": [
+    "sfx/f.boy-bakal.grunt.light.1.ogg",
+    "sfx/f.boy-bakal.grunt.light.2.ogg",
+    "sfx/f.boy-bakal.grunt.light.3.ogg",
+    "sfx/f.boy-bakal.grunt.light.4.ogg",
+    "sfx/f.boy-bakal.grunt.light.5.ogg",
+    "sfx/f.boy-bakal.grunt.light.6.ogg"
+   ],
+   "bus": "voice",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 170,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.34,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a quick attack",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
   "f.boy-bakal.guard": {
    "files": [
     "sfx/f.boy-bakal.guard.ogg"
@@ -811,6 +911,102 @@
    "license": "original work for REVOLUSYON (project-owned)",
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.grunt.fall": {
+   "files": [
+    "sfx/f.hoardencia.grunt.fall.1.ogg"
+   ],
+   "bus": "voice",
+   "priority": 80,
+   "voices": 2,
+   "cooldownMs": 900,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "knocked down or out",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.hoardencia.grunt.heavy": {
+   "files": [
+    "sfx/f.hoardencia.grunt.heavy.1.ogg",
+    "sfx/f.hoardencia.grunt.heavy.2.ogg",
+    "sfx/f.hoardencia.grunt.heavy.3.ogg"
+   ],
+   "bus": "voice",
+   "priority": 66,
+   "voices": 2,
+   "cooldownMs": 350,
+   "gainDb": 0,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.85,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a heavy attack, a special or a super",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.hoardencia.grunt.hurt": {
+   "files": [
+    "sfx/f.hoardencia.grunt.hurt.1.ogg",
+    "sfx/f.hoardencia.grunt.hurt.2.ogg",
+    "sfx/f.hoardencia.grunt.hurt.3.ogg"
+   ],
+   "bus": "voice",
+   "priority": 60,
+   "voices": 2,
+   "cooldownMs": 200,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.428,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "taking a blow",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.hoardencia.grunt.light": {
+   "files": [
+    "sfx/f.hoardencia.grunt.light.1.ogg",
+    "sfx/f.hoardencia.grunt.light.2.ogg",
+    "sfx/f.hoardencia.grunt.light.3.ogg",
+    "sfx/f.hoardencia.grunt.light.4.ogg",
+    "sfx/f.hoardencia.grunt.light.5.ogg"
+   ],
+   "bus": "voice",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 170,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.288,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a quick attack",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
   },
   "f.hoardencia.guard": {
    "files": [
@@ -1144,6 +1340,102 @@
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
   },
+  "f.lola-volta.grunt.fall": {
+   "files": [
+    "sfx/f.lola-volta.grunt.fall.1.ogg"
+   ],
+   "bus": "voice",
+   "priority": 80,
+   "voices": 2,
+   "cooldownMs": 900,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "knocked down or out",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.lola-volta.grunt.heavy": {
+   "files": [
+    "sfx/f.lola-volta.grunt.heavy.1.ogg",
+    "sfx/f.lola-volta.grunt.heavy.2.ogg",
+    "sfx/f.lola-volta.grunt.heavy.3.ogg"
+   ],
+   "bus": "voice",
+   "priority": 66,
+   "voices": 2,
+   "cooldownMs": 350,
+   "gainDb": 0,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.85,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a heavy attack, a special or a super",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.lola-volta.grunt.hurt": {
+   "files": [
+    "sfx/f.lola-volta.grunt.hurt.1.ogg",
+    "sfx/f.lola-volta.grunt.hurt.2.ogg",
+    "sfx/f.lola-volta.grunt.hurt.3.ogg",
+    "sfx/f.lola-volta.grunt.hurt.4.ogg"
+   ],
+   "bus": "voice",
+   "priority": 60,
+   "voices": 2,
+   "cooldownMs": 200,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.5,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "taking a blow",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.lola-volta.grunt.light": {
+   "files": [
+    "sfx/f.lola-volta.grunt.light.1.ogg",
+    "sfx/f.lola-volta.grunt.light.2.ogg",
+    "sfx/f.lola-volta.grunt.light.3.ogg",
+    "sfx/f.lola-volta.grunt.light.4.ogg"
+   ],
+   "bus": "voice",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 170,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.228,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a quick attack",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
   "f.lola-volta.guard": {
    "files": [
     "sfx/f.lola-volta.guard.ogg"
@@ -1453,6 +1745,101 @@
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
   },
+  "f.marites.grunt.fall": {
+   "files": [
+    "sfx/f.marites.grunt.fall.1.ogg"
+   ],
+   "bus": "voice",
+   "priority": 80,
+   "voices": 2,
+   "cooldownMs": 900,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "knocked down or out",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.marites.grunt.heavy": {
+   "files": [
+    "sfx/f.marites.grunt.heavy.1.ogg",
+    "sfx/f.marites.grunt.heavy.2.ogg",
+    "sfx/f.marites.grunt.heavy.3.ogg"
+   ],
+   "bus": "voice",
+   "priority": 66,
+   "voices": 2,
+   "cooldownMs": 350,
+   "gainDb": 0,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.85,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a heavy attack, a special or a super",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.marites.grunt.hurt": {
+   "files": [
+    "sfx/f.marites.grunt.hurt.1.ogg",
+    "sfx/f.marites.grunt.hurt.2.ogg",
+    "sfx/f.marites.grunt.hurt.3.ogg",
+    "sfx/f.marites.grunt.hurt.4.ogg"
+   ],
+   "bus": "voice",
+   "priority": 60,
+   "voices": 2,
+   "cooldownMs": 200,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.5,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "taking a blow",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.marites.grunt.light": {
+   "files": [
+    "sfx/f.marites.grunt.light.1.ogg",
+    "sfx/f.marites.grunt.light.2.ogg",
+    "sfx/f.marites.grunt.light.3.ogg"
+   ],
+   "bus": "voice",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 170,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.34,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a quick attack",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
   "f.marites.guard": {
    "files": [
     "sfx/f.marites.guard.ogg"
@@ -1761,6 +2148,102 @@
    "license": "original work for REVOLUSYON (project-owned)",
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.grunt.fall": {
+   "files": [
+    "sfx/f.mayor-bulsa.grunt.fall.1.ogg"
+   ],
+   "bus": "voice",
+   "priority": 80,
+   "voices": 2,
+   "cooldownMs": 900,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "knocked down or out",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.mayor-bulsa.grunt.heavy": {
+   "files": [
+    "sfx/f.mayor-bulsa.grunt.heavy.1.ogg",
+    "sfx/f.mayor-bulsa.grunt.heavy.2.ogg",
+    "sfx/f.mayor-bulsa.grunt.heavy.3.ogg"
+   ],
+   "bus": "voice",
+   "priority": 66,
+   "voices": 2,
+   "cooldownMs": 350,
+   "gainDb": 0,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.85,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a heavy attack, a special or a super",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.mayor-bulsa.grunt.hurt": {
+   "files": [
+    "sfx/f.mayor-bulsa.grunt.hurt.1.ogg",
+    "sfx/f.mayor-bulsa.grunt.hurt.2.ogg",
+    "sfx/f.mayor-bulsa.grunt.hurt.3.ogg",
+    "sfx/f.mayor-bulsa.grunt.hurt.4.ogg"
+   ],
+   "bus": "voice",
+   "priority": 60,
+   "voices": 2,
+   "cooldownMs": 200,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.324,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "taking a blow",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.mayor-bulsa.grunt.light": {
+   "files": [
+    "sfx/f.mayor-bulsa.grunt.light.1.ogg",
+    "sfx/f.mayor-bulsa.grunt.light.2.ogg",
+    "sfx/f.mayor-bulsa.grunt.light.3.ogg",
+    "sfx/f.mayor-bulsa.grunt.light.4.ogg"
+   ],
+   "bus": "voice",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 170,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.34,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a quick attack",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
   },
   "f.mayor-bulsa.guard": {
    "files": [
@@ -2142,6 +2625,104 @@
    "usage": "generation interrupted",
    "replace": "drop a file with the same name into public/audio/sfx"
   },
+  "f.promptita.grunt.fall": {
+   "files": [
+    "sfx/f.promptita.grunt.fall.1.ogg"
+   ],
+   "bus": "voice",
+   "priority": 80,
+   "voices": 2,
+   "cooldownMs": 900,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "knocked down or out",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.promptita.grunt.heavy": {
+   "files": [
+    "sfx/f.promptita.grunt.heavy.1.ogg",
+    "sfx/f.promptita.grunt.heavy.2.ogg",
+    "sfx/f.promptita.grunt.heavy.3.ogg"
+   ],
+   "bus": "voice",
+   "priority": 66,
+   "voices": 2,
+   "cooldownMs": 350,
+   "gainDb": 0,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.85,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a heavy attack, a special or a super",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.promptita.grunt.hurt": {
+   "files": [
+    "sfx/f.promptita.grunt.hurt.1.ogg",
+    "sfx/f.promptita.grunt.hurt.2.ogg",
+    "sfx/f.promptita.grunt.hurt.3.ogg",
+    "sfx/f.promptita.grunt.hurt.4.ogg"
+   ],
+   "bus": "voice",
+   "priority": 60,
+   "voices": 2,
+   "cooldownMs": 200,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.308,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "taking a blow",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.promptita.grunt.light": {
+   "files": [
+    "sfx/f.promptita.grunt.light.1.ogg",
+    "sfx/f.promptita.grunt.light.2.ogg",
+    "sfx/f.promptita.grunt.light.3.ogg",
+    "sfx/f.promptita.grunt.light.4.ogg",
+    "sfx/f.promptita.grunt.light.5.ogg",
+    "sfx/f.promptita.grunt.light.6.ogg"
+   ],
+   "bus": "voice",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 170,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.193,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a quick attack",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
   "f.promptita.guard": {
    "files": [
     "sfx/f.promptita.guard.ogg"
@@ -2497,6 +3078,105 @@
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
   },
+  "f.suga-roll.grunt.fall": {
+   "files": [
+    "sfx/f.suga-roll.grunt.fall.1.ogg"
+   ],
+   "bus": "voice",
+   "priority": 80,
+   "voices": 2,
+   "cooldownMs": 900,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "knocked down or out",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.suga-roll.grunt.heavy": {
+   "files": [
+    "sfx/f.suga-roll.grunt.heavy.1.ogg",
+    "sfx/f.suga-roll.grunt.heavy.2.ogg",
+    "sfx/f.suga-roll.grunt.heavy.3.ogg",
+    "sfx/f.suga-roll.grunt.heavy.4.ogg"
+   ],
+   "bus": "voice",
+   "priority": 66,
+   "voices": 2,
+   "cooldownMs": 350,
+   "gainDb": 0,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.85,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a heavy attack, a special or a super",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.suga-roll.grunt.hurt": {
+   "files": [
+    "sfx/f.suga-roll.grunt.hurt.1.ogg",
+    "sfx/f.suga-roll.grunt.hurt.2.ogg",
+    "sfx/f.suga-roll.grunt.hurt.3.ogg",
+    "sfx/f.suga-roll.grunt.hurt.4.ogg"
+   ],
+   "bus": "voice",
+   "priority": 60,
+   "voices": 2,
+   "cooldownMs": 200,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.5,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "taking a blow",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.suga-roll.grunt.light": {
+   "files": [
+    "sfx/f.suga-roll.grunt.light.1.ogg",
+    "sfx/f.suga-roll.grunt.light.2.ogg",
+    "sfx/f.suga-roll.grunt.light.3.ogg",
+    "sfx/f.suga-roll.grunt.light.4.ogg",
+    "sfx/f.suga-roll.grunt.light.5.ogg",
+    "sfx/f.suga-roll.grunt.light.6.ogg"
+   ],
+   "bus": "voice",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 170,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.203,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a quick attack",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
   "f.suga-roll.guard": {
    "files": [
     "sfx/f.suga-roll.guard.ogg"
@@ -2829,6 +3509,101 @@
    "license": "original work for REVOLUSYON (project-owned)",
    "usage": "drink: gulps + bottle clink + 'ahh'",
    "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.grunt.fall": {
+   "files": [
+    "sfx/f.tomas-tagay.grunt.fall.1.ogg"
+   ],
+   "bus": "voice",
+   "priority": 80,
+   "voices": 2,
+   "cooldownMs": 900,
+   "gainDb": 0,
+   "pitchCents": [
+    -30,
+    30
+   ],
+   "duration": 1.6,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "knocked down or out",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.tomas-tagay.grunt.heavy": {
+   "files": [
+    "sfx/f.tomas-tagay.grunt.heavy.1.ogg",
+    "sfx/f.tomas-tagay.grunt.heavy.2.ogg",
+    "sfx/f.tomas-tagay.grunt.heavy.3.ogg"
+   ],
+   "bus": "voice",
+   "priority": 66,
+   "voices": 2,
+   "cooldownMs": 350,
+   "gainDb": 0,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.85,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a heavy attack, a special or a super",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.tomas-tagay.grunt.hurt": {
+   "files": [
+    "sfx/f.tomas-tagay.grunt.hurt.1.ogg",
+    "sfx/f.tomas-tagay.grunt.hurt.2.ogg",
+    "sfx/f.tomas-tagay.grunt.hurt.3.ogg"
+   ],
+   "bus": "voice",
+   "priority": 60,
+   "voices": 2,
+   "cooldownMs": 200,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.413,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "taking a blow",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "f.tomas-tagay.grunt.light": {
+   "files": [
+    "sfx/f.tomas-tagay.grunt.light.1.ogg",
+    "sfx/f.tomas-tagay.grunt.light.2.ogg",
+    "sfx/f.tomas-tagay.grunt.light.3.ogg",
+    "sfx/f.tomas-tagay.grunt.light.4.ogg"
+   ],
+   "bus": "voice",
+   "priority": 58,
+   "voices": 2,
+   "cooldownMs": 170,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.293,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "effort on a quick attack",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
   },
   "f.tomas-tagay.guard": {
    "files": [
@@ -3190,6 +3965,80 @@
    "license": "original work for REVOLUSYON (project-owned)",
    "usage": "counter hit",
    "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "hit.flesh.heavy": {
+   "files": [
+    "sfx/hit.flesh.heavy.1.ogg",
+    "sfx/hit.flesh.heavy.2.ogg",
+    "sfx/hit.flesh.heavy.3.ogg",
+    "sfx/hit.flesh.heavy.4.ogg"
+   ],
+   "bus": "combat",
+   "priority": 72,
+   "voices": 2,
+   "cooldownMs": 60,
+   "gainDb": 0,
+   "pitchCents": [
+    -50,
+    50
+   ],
+   "duration": 0.453,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "a finishing-weight blow landing on a body",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "hit.flesh.light": {
+   "files": [
+    "sfx/hit.flesh.light.1.ogg",
+    "sfx/hit.flesh.light.2.ogg",
+    "sfx/hit.flesh.light.3.ogg",
+    "sfx/hit.flesh.light.4.ogg"
+   ],
+   "bus": "combat",
+   "priority": 62,
+   "voices": 3,
+   "cooldownMs": 45,
+   "gainDb": 0,
+   "pitchCents": [
+    -90,
+    90
+   ],
+   "duration": 0.128,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "a light blow landing on a body",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
+  },
+  "hit.flesh.medium": {
+   "files": [
+    "sfx/hit.flesh.medium.1.ogg",
+    "sfx/hit.flesh.medium.2.ogg",
+    "sfx/hit.flesh.medium.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 64,
+   "voices": 3,
+   "cooldownMs": 45,
+   "gainDb": 0,
+   "pitchCents": [
+    -70,
+    70
+   ],
+   "duration": 0.36,
+   "layers": [
+    "recording"
+   ],
+   "source": "TEMPORARY AI placeholder: ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_takes.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "a solid blow landing on a body",
+   "replace": "new take through tools/audio/cut_takes.py, or a file with the same name"
   },
   "hit.grab": {
    "files": [

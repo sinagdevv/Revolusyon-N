@@ -35,19 +35,23 @@ describe('audio decisions', () => {
 });
 
 describe('feedback cues', () => {
-  it('turns a hit into a family by power, with the attacker\'s own material layered in', () => {
-    const light = cuesFor(ev('hit', { power: .2, combo: 1, move: move('tomas-tagay', 'quick') })).sfx.map(c => c.id), heavy = cuesFor(ev('hit', { power: .9, combo: 1, move: move('tomas-tagay', 'heavy') }));
-    expect(light).toContain('hit.light'); expect(light).toContain('f.tomas-tagay.hit.light'); expect(heavy.sfx.map(c => c.id)).toContain('hit.heavy'); expect(heavy.duck?.db).toBeGreaterThan(0);
+  it('makes a blow one smack, with weight under it only when it is a big one', () => {
+    const ids = (power: number, combo = 1) => cuesFor(ev('hit', { power, combo, move: move('tomas-tagay', 'quick') })).sfx.map(c => c.id);
+    expect(ids(.2)).toEqual(['hit.flesh.light']); expect(ids(.35)).toEqual(['hit.flesh.medium']); expect(ids(.9)).toEqual(['hit.flesh.heavy', 'hit.heavy']);
+    expect(cuesFor(ev('hit', { power: .9, combo: 1 })).duck?.db).toBeGreaterThan(0);
+    expect(cuesFor(ev('hit', { power: .35, combo: 4 })).sfx[0].gain).toBeLessThan(cuesFor(ev('hit', { power: .35, combo: 1 })).sfx[0].gain!);
   });
-  it('drops later hits of a string to a soft tick so a combo does not machine-gun', () => {
-    const first = cuesFor(ev('hit', { power: .35, combo: 1 })).sfx.map(c => c.id), later = cuesFor(ev('hit', { power: .35, combo: 4 })).sfx.map(c => c.id);
-    expect(first).toContain('hit.medium'); expect(later).toContain('hit.multi'); expect(later).not.toContain('hit.medium');
+  it('does not whoosh on the way to a hit, and never stacks more than two sounds on one event', () => {
+    for (const [who, K] of Object.entries(KITS)) for (const m of K.moves) for (const k of ['dash', 'swing', 'release', 'superStart', 'hit', 'block', 'parry', 'dodge', 'boost', 'trapSet', 'ground', 'ko', 'revealed', 'bothCommitted', 'passive'] as FeedbackKind[]) {
+      const q = cuesFor(ev(k, { fighters: [who, 'marites'], move: m, power: .9, combo: 1, level: 'gain' })).sfx; expect(q.length, `${who} ${m.id} ${k}`).toBeLessThanOrEqual(2);
+      if (m.kind === 'strike' && m.cat === 'Attack' && (k === 'dash' || k === 'swing')) expect(q, `${who} ${m.id} ${k}`).toEqual([]);
+    }
   });
-  it('gives every fighter and move its own signature cue', () => { for (const [who, K] of Object.entries(KITS)) for (const m of K.moves.filter(m => ['strike', 'proj', 'cone', 'boost', 'trap'].includes(m.kind))) { const k = m.kind === 'strike' ? 'swing' : m.kind === 'boost' ? 'boost' : m.kind === 'trap' ? 'trapSet' : 'release'; expect(cuesFor(ev(k, { fighters: [who, 'marites'], move: m })).sfx.map(c => c.id), `${who} ${m.id}`).toContain(`m.${who}.${m.id}`); } });
+  it('gives every special, projectile, boost and trap its own signature cue', () => { for (const [who, K] of Object.entries(KITS)) for (const m of K.moves.filter(m => ['proj', 'cone', 'boost', 'trap'].includes(m.kind) || m.kind === 'strike' && m.cat !== 'Attack')) { const k = m.kind === 'strike' ? 'swing' : m.kind === 'boost' ? 'boost' : m.kind === 'trap' ? 'trapSet' : 'release'; expect(cuesFor(ev(k, { fighters: [who, 'marites'], move: m })).sfx.map(c => c.id), `${who} ${m.id}`).toContain(`m.${who}.${m.id}`); } });
   it('is silent about what was chosen: committing says only that someone locked in', () => {
     const e = ev('committed', { a: 0, b: 1, seat: 0 }); expect(cuesFor(e).sfx.map(c => c.id)).toEqual(['ui.lock_in']); expect('move' in e).toBe(false);
     expect(cuesFor(ev('committed', { a: 1, b: 0, seat: 1 })).sfx.map(c => c.id)).toEqual(['ui.lock_in']);                       // the same sound for either seat
-    expect(cuesFor(ev('bothCommitted', { a: -1, b: -1 })).sfx.map(c => c.id)).toEqual(['ui.both_locked']);
+    expect(cuesFor(ev('bothCommitted', { a: -1, b: -1 })).sfx.map(c => c.id)).toEqual([]);   // one click for a choice is enough
   });
   it('lets the room react in three degrees, and not to ordinary light hits', () => {
     expect(reactionLevel(ev('hit', { power: .1 }))).toBe(0); expect(reactionLevel(ev('hit', { power: .45 }))).toBe(1); expect(reactionLevel(ev('hit', { power: .9 }))).toBe(2); expect(reactionLevel(ev('ko'))).toBe(3); expect(reactionLevel(ev('doubleKo'))).toBe(3);
