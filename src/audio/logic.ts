@@ -6,7 +6,9 @@ export interface SfxManifest { version: 1; sounds: Record<string, SoundDef & Rec
 export interface StemDef { file: string; role: string }
 export interface TrackDef { bpm: number; beatsPerBar: number; bars: number; key: string; loopSeconds: number; stems: Record<string, StemDef> }
 export interface StingerDef { file: string; duration: number; usage?: string }
-export interface MusicManifest { version: 1; tracks: Record<string, TrackDef>; stingers: Record<string, StingerDef> }
+/** music written for the film of a super; starts with its first frame and rings on a little after its last. `film`: seconds of film it was written for */
+export interface ScoreDef extends StingerDef { film: number }
+export interface MusicManifest { version: 1; tracks: Record<string, TrackDef>; stingers: Record<string, StingerDef>; scores?: Record<string, ScoreDef> }
 
 /** a random file other than the one played last, so a repeated sound never repeats itself back to back */
 export function pickVariant(files: string[], last: number, rnd: () => number): number {

@@ -111,7 +111,10 @@ void main(){
     const u = this.pBlur.uniforms; u.t.value = src.texture; u.d.value.set(x, y); u.cut.value = cut; this.run(this.pBlur, to);
   }
   /** keeps the picture on screen now, so the next scene can be painted over it with `wipe` 0 to 1 */
-  hold(plain: boolean) { const { x, y } = this.u.px.value; this.keep.setSize(Math.round(1 / x), Math.round(1 / y)); this.u.wipe.value = 1; this.u.old.value = null; this.run(this.pOut, this.keep); this.gl.setRenderTarget(null); this.u.old.value = this.keep.texture; this.u.plain.value = plain ? 1 : 0; this.u.wipe.value = 0; }
+  hold(plain: boolean) {
+    for (const r of [this.a, this.b, ...this.blur]) this.gl.initRenderTarget(r);   // just resized and not drawn to yet: reading its depth first would leave it blank for good
+    const { x, y } = this.u.px.value; this.keep.setSize(Math.round(1 / x), Math.round(1 / y)); this.u.wipe.value = 1; this.u.old.value = null; this.run(this.pOut, this.keep); this.gl.setRenderTarget(null); this.u.old.value = this.keep.texture; this.u.plain.value = plain ? 1 : 0; this.u.wipe.value = 0;
+  }
   /** points the renderer at the picture buffer */
   aim() { this.gl.setRenderTarget(this.a); }
   /** clears every screen effect, for when one screen hands over to the next */

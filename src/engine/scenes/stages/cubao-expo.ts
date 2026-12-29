@@ -54,7 +54,7 @@ const def: StageDef = {
     { const S2 = 512, ct = document.createElement('canvas'); ct.width = ct.height = S2; const g = ct.getContext('2d')!, c = S2 / 2;
       g.beginPath(); g.arc(c, c, c - 4, 0, 7); g.fillStyle = '#d4202a'; g.fill(); g.beginPath(); g.arc(c, c, c - 40, 0, 7); g.fillStyle = '#ffd21f'; g.fill();
       g.fillStyle = '#b3151f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 78px Arial, sans-serif'; g.fillText('CUBAO', c, c - 80); g.fillText('EXPO', c, c); g.font = '800 54px Arial, sans-serif'; g.fillText('ENTRANCE', c, c + 90);
-      const dt = new THREE.CanvasTexture(ct); dt.colorSpace = THREE.SRGBColorSpace; const dsk = plate(h, dt, 5, 5, [1.5, 7.6, -7], 0, 1.1); dsk.material.transparent = true; dsk.material.alphaTest = .05; s.add(dsk); h.jump.push(dsk); }
+      const dt = new THREE.CanvasTexture(ct); dt.colorSpace = THREE.SRGBColorSpace; const dsk = plate(h, dt, 5, 5, [0, 6, -7], 0, 1.1); dsk.material.transparent = true; dsk.material.alphaTest = .05; s.add(dsk); h.jump.push(dsk); }
     const tv = plate(h, signTex('NOW PLAYING', 'GIG TONIGHT · 12MN', '#06161a', PAL.turquoise, { w: 384, h: 192, border: '#2a8a98', weight: 400, glow: true }), 2.1, 1.05, [-12, 2.3, -8.7], 0, 1.2); signs.add(tv); s.add(signs); h.jump.push(signs);
     // spinning vinyl on the record shop front
     const dg = new THREE.CylinderGeometry(.42, .42, .03, 28).rotateX(Math.PI / 2), dm = new THREE.MeshStandardMaterial({ color: '#15151a', roughness: .4, metalness: .2, emissive: '#2a2a3a', emissiveIntensity: .3 }), discs: THREE.Mesh[] = []; own.push(dg, dm);

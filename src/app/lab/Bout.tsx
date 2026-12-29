@@ -8,6 +8,7 @@ import { useSettings } from '@/state/settings';
 import { Suntukan as Brawl } from '@/suntukan/stage';
 import { Fight } from '@/ui/Fight';
 import { Suntukan } from '@/ui/Suntukan';
+import { Subtitles } from '@/ui/Subtitles';
 
 /** /lab?fight=suga-roll,marites,kanto,bot,normal goes straight into a fight. A sixth word, suntukan, picks the real-time mode. */
 export default function Bout({ q }: { q: string }) {
@@ -17,5 +18,5 @@ export default function Bout({ q }: { q: string }) {
     (async () => { a = await Arena.load(arena as ArenaId); if (!live) return a.dispose(); x = await (game === 'suntukan' ? Brawl : Battle).load(e, a, { ...START, game: game === 'suntukan' ? game : 'hintayan', step: 'ready', mode: mode as Mode, level: level as Level, p1, p2, arena: arena as ArenaId }); if (!live) return x.dispose(); e.stage = x; setB(x); Object.assign(window, { rev: { e }, fight: x }); })().catch(y => { console.error(y); if (live) setErr(String(y)); });
     return () => { live = false; e.stage = null; x?.dispose(); a?.dispose(); e.dispose(); };
   }, [q]);
-  return <main><canvas ref={cv} className="stage" />{err && <p className="center" role="alert">{err}</p>}{b && (b instanceof Brawl ? <Suntukan b={b} onFighters={() => location.reload()} onMenu={() => location.reload()} /> : <Fight b={b} onFighters={() => location.reload()} onMenu={() => location.reload()} />)}</main>;
+  return <main><canvas ref={cv} className="stage" />{err && <p className="center" role="alert">{err}</p>}{b && (b instanceof Brawl ? <Suntukan b={b} onFighters={() => location.reload()} onMenu={() => location.reload()} /> : <Fight b={b} onFighters={() => location.reload()} onMenu={() => location.reload()} />)}<Subtitles /></main>;
 }

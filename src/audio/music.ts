@@ -1,6 +1,8 @@
 import type { AudioEngine } from './engine';
 import { CRITICAL_HP, MAKEUP, mixFor, nextGrid, type MusicState, type StingerDef, type TrackDef } from './logic';
 
+/** a film leans on its music more than a fight does */
+const LOUD = 1.4;
 interface Playing { track: string; def: TrackDef; start: number; out: GainNode; stems: Record<string, { src: AudioBufferSourceNode; gain: GainNode }> }
 
 /**
@@ -10,6 +12,7 @@ interface Playing { track: string; def: TrackDef; start: number; out: GainNode; 
  */
 export class MusicDirector {
   private cur: Playing | null = null; private token = 0; private state: MusicState = 'menu'; private critical = false; private wanted: { track: string; state: MusicState; fade: number } | null = null; private timers: number[] = [];
+  private film: { who: string; src: AudioBufferSourceNode; g: GainNode; zero: number; jumps: number } | null = null;
   /** the track that is likely to be wanted next, decoded quietly while the current one plays */
   private static NEXT: Record<string, string> = { menu: 'select', select: 'battle', battle: 'select' };
   constructor(private a: AudioEngine) { a.onReady = () => { void this.preloadStingers(Object.keys(a.musicDef?.stingers ?? {})); if (this.wanted) { const w = this.wanted; void this.play(w.track, w.state, w.fade); } }; }
@@ -26,7 +29,7 @@ export class MusicDirector {
     const def = a.musicDef.tracks[track]; if (!def) return; const me = ++this.token;
     const bufs = await Promise.all(Object.entries(def.stems).map(async ([name, s]) => [name, await a.load(s.file)] as const));
     if (me !== this.token || a.ctx !== c) return;   // a newer request replaced this one while it was loading
-    const t0 = c.currentTime + .1, out = c.createGain(); out.gain.value = 0; out.gain.setTargetAtTime(1, t0, fade / 3); out.connect(a.node('music'));
+    const t0 = c.currentTime + .1, out = c.createGain(); out.gain.value = 0; out.gain.setTargetAtTime(this.film ? 0 : 1, t0, fade / 3); out.connect(a.node('music'));
     const stems: Playing['stems'] = {}; for (const [name, b] of bufs) { if (!b) continue; const src = c.createBufferSource(), gain = c.createGain(); src.buffer = b; src.loop = true; src.loopStart = 0; src.loopEnd = def.loopSeconds; gain.gain.value = 0; src.connect(gain).connect(out); src.start(t0); stems[name] = { src, gain }; }
     const old = this.cur; this.cur = { track, def, start: t0, out, stems };
     if (old) { old.out.gain.cancelScheduledValues(c.currentTime); old.out.gain.setTargetAtTime(0, c.currentTime, fade / 3); this.timers.push(window.setTimeout(() => { this.kill(old); this.a.drop(Object.values(old.def.stems).map(s => s.file)); }, (fade + .6) * 1000)); }
@@ -67,9 +70,24 @@ export class MusicDirector {
   }
   async preloadStingers(names: string[]) { await Promise.all(names.map(n => { const d = this.a.musicDef?.stingers[n]; return d ? this.a.load(d.file) : null; })); }
 
+  /** the film of `who`'s super is at second `t`: its score plays from there and the loop underneath goes quiet, still counting. Called every frame. After a stall the score jumps to where the film is, twice at most: on a device that can't keep up it plays through instead of stuttering. */
+  score(who: string, t: number) {
+    const a = this.a, c = a.ctx, d = a.musicDef?.scores?.[who], f = this.film; if (!c || c.state !== 'running' || !d || (f?.who === who && (f.jumps >= 2 || Math.abs(c.currentTime - f.zero - t) < .2))) return;
+    const b = this.bufferOf(d.file); if (!b) { void a.load(d.file); return; } if (t >= b.duration) return;
+    this.dropFilm(.05); const now = c.currentTime + .005, src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = t > .1 ? 0 : LOUD; g.gain.setTargetAtTime(LOUD, now, .02); src.connect(g).connect(a.node('music')); src.start(now, t); src.onended = () => { src.disconnect(); g.disconnect(); };
+    this.film = { who, src, g, zero: now - t, jumps: f?.who === who ? f.jumps + 1 : 0 }; this.loop(0, .06);
+  }
+  /** the film is over: the last chord rings while the loop comes back, or, when it was skipped, both change at once */
+  endScore(cut = false) { if (!this.film) return; if (cut) this.dropFilm(.12); this.film = null; this.loop(1, cut ? .15 : .5); }
+  private dropFilm(fade: number) { const f = this.film, c = this.a.ctx; if (!f || !c) return; f.g.gain.cancelScheduledValues(c.currentTime); f.g.gain.setTargetAtTime(0, c.currentTime, fade / 3); try { f.src.stop(c.currentTime + fade * 2); } catch { /* ended */ } this.film = null; }
+  private loop(to: number, tau: number) { const p = this.cur, c = this.a.ctx; if (!p || !c) return; p.out.gain.cancelScheduledValues(c.currentTime); p.out.gain.setTargetAtTime(to, c.currentTime, tau); }
+  /** has music for the film of this fighter's super */
+  scored(who: string) { return !!this.a.musicDef?.scores?.[who]; }
+  async preloadScore(who: string) { await this.a.whenReady(); const d = this.a.musicDef?.scores?.[who]; if (d) await this.a.load(d.file); }
+
   /** fade out and stop */
   stop(fade = .8) {
-    this.token++; this.wanted = null; const c = this.a.ctx, p = this.cur; this.cur = null; if (!c || !p) return;
+    this.dropFilm(fade); this.token++; this.wanted = null; const c = this.a.ctx, p = this.cur; this.cur = null; if (!c || !p) return;
     p.out.gain.cancelScheduledValues(c.currentTime); p.out.gain.setTargetAtTime(0, c.currentTime, fade / 3); this.timers.push(window.setTimeout(() => this.kill(p), (fade + .5) * 1000));
   }
   dispose() { this.stop(.05); this.timers.forEach(clearTimeout); this.timers = []; }

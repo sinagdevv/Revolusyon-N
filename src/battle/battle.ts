@@ -16,9 +16,11 @@ import { Aura } from './show/aura';
 import { Fighter } from './show/fighter';
 import { FighterModel } from './show/model';
 import { Fx } from './show/fx';
+import { TWIN } from './show/looks';
 import { Poster } from './show/poster';
 import { tally } from './rules/tally';
 import { Marks } from './show/marks';
+import { Cinema } from './ult/film';
 import { showKit, type Show, type Shot } from './show/show';
 
 const clamp = THREE.MathUtils.clamp, V = THREE.Vector3;
@@ -34,14 +36,14 @@ export type Phase = 'intro' | 'cover' | 'plan' | 'act' | 'over' | 'replay';
 export type Draft = Omit<Choice, 'id'> & { id: string | null };
 /** What the screen may show. A choice that is locked in never gets here: it stays inside Battle until both are in. */
 export interface View {
-  phase: Phase; /** the state everyone may see */ S: State; hp: [number, number]; /** who is picking */ seat: number; /** the seat's own move and its guess, by fighter */ draft: [Draft, Draft]; /** what Rumor told this seat */ rumor: Cat | null; caption: string; /** intro: who the light is on; 2 is both */ spot: -1 | 0 | 1 | 2; replay: number; turns: number;
+  phase: Phase; /** the state everyone may see */ S: State; hp: [number, number]; /** who is picking */ seat: number; /** the seat's own move and its guess, by fighter */ draft: [Draft, Draft]; /** what Rumor told this seat */ rumor: Cat | null; caption: string; /** intro: who the light is on; 2 is both */ spot: -1 | 0 | 1 | 2; replay: number; turns: number; /** whose super's film is on, -1 for nobody */ film: number;
 }
 const none = (): Draft => ({ id: null });
 type Past = Turn & { from: State };
 
 /** One match in one arena: the turn order, the secrets, the camera and the fighters. The screen reads `view` and calls the methods. */
 export class Battle implements Stage {
-  readonly scene: THREE.Scene; readonly view; readonly names: [string, string]; readonly colors: [string, string]; readonly pvp: boolean;
+  /** the arena with the fight in it */ readonly street: THREE.Scene; readonly view; readonly names: [string, string]; readonly colors: [string, string]; readonly pvp: boolean;
   /** where hit numbers and shouted move names are written; set by the screen */ marks: Marks | null = null;
   #locked: [Choice | null, Choice | null] = [null, null]; #foe: Choice | null = null;
   private past: Past[] = []; private show: Show; private gshow: Show; private own: { dispose(): void }[] = []; private traps: (THREE.Group | null)[] = [null, null]; private seed = Date.now() % 99991 + 1; private clock = 0; private loop = 0; private t = 0; private from = 0; /** the opponent's scripted moves, in Training */ script: Script | null = null; /** Free Practice: the player may reset health, meter, locks and positions. Never set in a real match. */ practice = false; readonly coach = createStore<Coach>()(() => ({ hint: null, only: null, hold: null })); ui?: (e: UIEvent) => void; /** how far the picture is lifted out of the way of the skill menu while planning (share of the screen height) */ planLift = .17; private lit = 0; private swing = .2; private ri = 0; private gone = false;
@@ -50,23 +52,26 @@ export class Battle implements Stage {
   static async load(e: Engine, arena: Arena, m: Match) {
     const twin = mirrored(m), ids = [m.p1!, m.p2!], sounds = Promise.all([...ids.map(id => audio.preloadFighter(id)), music.preload('battle'), voice.prepare(ids)]), all = await Promise.all([...ids.map((id, i) => Fighter.load(id, { twin: twin && i === 1 })), ...ids.map((id, i) => Fighter.load(id, { twin: twin && i === 1, ghost: true }))]);
     await sounds;   // the first blow must not be silent
-    const b = new Battle(e, arena, m, all.slice(0, 2), all.slice(2)); try { await b.warm(); } catch (x) { b.dispose(); throw x; } return b;
+    const b = new Battle(e, arena, m, all.slice(0, 2), all.slice(2)); try { await b.cinema.load(ids); await b.warm(); } catch (x) { b.dispose(); throw x; } return b;
   }
   private constructor(private e: Engine, private arena: Arena, readonly match: Match, private F: Fighter[], private G: Fighter[]) {
-    this.scene = arena.scene; this.before = new Set(this.scene.children); this.pvp = match.mode === 'pvp'; this.afb = new AudioFeedback(this.feedback, !this.pvp); this.feedback.on(e => voice.onEvent(e)); voice.room(String(match.arena ?? '')); FighterModel.light(String(match.arena ?? '')); this.feedback.on(e => this.environment(e)); const K = F.map(f => kit(f.who)); this.names = K.map((k, i) => k.name + (K[0] === K[1] ? ` ${i + 1}` : '')) as [string, string]; this.colors = [K[0].color, mirrored(match) ? '#6fc4ff' : K[1].color];
-    this.fx = new Fx(e, this.scene); const Kit = showKit(e, this.fx);
-    this.show = new Kit(F, false, { hit: (a, b, d, n, p, pw) => this.onHit(a, b, d, n, p, pw), shout: (i, s, t) => this.marks?.shout(s, this.colors[i], t), note: (i, s) => this.marks?.float(s, F[i].x, F[i].y + 2.15, { big: true, color: this.colors[i] }), clash: () => this.marks?.combo(this.show.combo, 'clashes', 0), trap: (o, x, s) => this.setTrap(o, x, s), jolt: k => { this.jolt = Math.max(this.jolt, k); }, event: e => { this.feedback.emit(e); }, guard: i => this.auras[i].guarded(false), done: () => this.onDone(), ko: () => { this.marks?.clear(); this.marks?.shout('K.O.!', '#ff3b30', .95); }, crown: i => this.crown(i) });
-    this.gshow = new Kit(G, true); for (const f of [...F, ...G]) this.scene.add(f.root); G.forEach(f => f.show(false));
-    this.auras = F.map((f, i) => { const a = new Aura(f, i, this.fx, this.colors[i]); this.scene.add(a.root); this.own.push(a); return a; });
-    this.beam = [0, 1].map(() => { const m = beam(); this.own.push(m.geometry, m.material as THREE.Material); m.visible = false; this.scene.add(m); return m; }); this.floor = markers(); this.floor.all.forEach(m => { this.scene.add(m); this.own.push(m.geometry, m.material as THREE.Material); });
-    this.scene.add(this.poster.mesh); this.own.push(this.poster);
+    this.cinema = new Cinema(e); this.street = arena.scene; this.before = new Set(this.street.children); this.pvp = match.mode === 'pvp'; this.afb = new AudioFeedback(this.feedback, !this.pvp); this.feedback.on(e => voice.onEvent(e, !!this.cinema.now)); voice.room(String(match.arena ?? '')); FighterModel.light(String(match.arena ?? '')); this.feedback.on(e => this.environment(e)); const K = F.map(f => kit(f.who)); this.names = K.map((k, i) => k.name + (K[0] === K[1] ? ` ${i + 1}` : '')) as [string, string]; this.colors = [K[0].color, mirrored(match) ? '#6fc4ff' : K[1].color];
+    this.fx = new Fx(e, this.street); const Kit = showKit(e, this.fx);
+    this.show = new Kit(F, false, { hit: (a, b, d, n, p, pw) => this.onHit(a, b, d, n, p, pw), shout: (i, s, t) => this.marks?.shout(s, this.colors[i], t), note: (i, s) => this.marks?.float(s, F[i].x, F[i].y + 2.15, { big: true, color: this.colors[i] }), clash: () => this.marks?.combo(this.show.combo, 'clashes', 0), trap: (o, x, s) => this.setTrap(o, x, s), jolt: k => { this.jolt = Math.max(this.jolt, k); }, event: e => { this.feedback.emit(e); }, guard: i => this.auras[i].guarded(false), done: () => this.onDone(), ko: () => { this.marks?.clear(); this.marks?.shout('K.O.!', '#ff3b30', .95); }, crown: i => this.crown(i), film: (i, id) => this.cinema.has(F[i].who, id), roll: (i, id) => this.roll(i, id) });
+    this.gshow = new Kit(G, true); for (const f of [...F, ...G]) this.street.add(f.root); G.forEach(f => f.show(false));
+    this.auras = F.map((f, i) => { const a = new Aura(f, i, this.fx, this.colors[i]); this.street.add(a.root); this.own.push(a); return a; });
+    this.beam = [0, 1].map(() => { const m = beam(); this.own.push(m.geometry, m.material as THREE.Material); m.visible = false; this.street.add(m); return m; }); this.floor = markers(); this.floor.all.forEach(m => { this.street.add(m); this.own.push(m.geometry, m.material as THREE.Material); });
+    this.street.add(this.poster.mesh); this.own.push(this.poster);
     this.view = createStore<View>()(() => this.blank()); this.begin(false);
   }
-  /** every confirmed combat result; sound, the arena and the HUD listen here */ readonly feedback = new FeedbackBus(); private afb: AudioFeedback; private mus = false; private auras: Aura[]; private fx: Fx; private poster = new Poster(); private winner = 0; private cut = false; /** what was in the arena before the fight moved in */ private before: Set<THREE.Object3D>;
-  private blank(): View { return { phase: 'intro', S: fresh(this.F[0].who, this.F[1].who, this.seed), hp: [100, 100], seat: 0, draft: [none(), none()], rumor: null, caption: '', spot: -1, replay: 0, turns: 0 }; }
+  /** every confirmed combat result; sound, the arena and the HUD listen here */ readonly feedback = new FeedbackBus(); private afb: AudioFeedback; private mus = false; private auras: Aura[]; private fx: Fx; private poster = new Poster(); private cinema: Cinema; private winner = 0; private cut = false; /** what was in the arena before the fight moved in */ private before: Set<THREE.Object3D>;
+  private blank(): View { return { phase: 'intro', S: fresh(this.F[0].who, this.F[1].who, this.seed), hp: [100, 100], seat: 0, draft: [none(), none()], rumor: null, caption: '', spot: -1, replay: 0, turns: 0, film: -1 }; }
   /** builds every shader ahead of time, for the picture buffer the fight is drawn into, so the first big move doesn't stutter */
-  private async warm() { const { e, fx, scene } = this, some = [fx.reel(1), fx.bubble('Uy!', 1), fx.trapMesh('coin'), fx.trapMesh('soap'), ...this.F.flatMap(f => { const ps = kit(f.who).moves.flatMap(m => m.prop ? [m.prop] : []); return [...ps, ...(ps.includes('notes') ? ['note' as const] : []), ...(ps.includes('bigcat') ? ['wall' as const] : []), ...(f.who === 'mayor-bulsa' ? ['guard' as const] : []), ...(f.who === 'lola-volta' ? ['wire' as const] : [])].map(p => fx.things.get(f, p)).concat(['veg', 'boxes'].flatMap(k => ps.includes(k as 'veg') ? [1, 2, 3, 4, 5].map(n => fx.things.get(f, k as 'veg', n)) : [])); })]; this.F.forEach(f => fx.after(f)); scene.add(...some); e.post.aim(); const p = e.gl.compileAsync(scene, e.cam); e.gl.setRenderTarget(null); await p; if (this.gone) return; e.rehearse(scene, scene.children.filter(o => !this.before.has(o))); scene.remove(...some); fx.clear(); }
+  private async warm() { const { e, fx, street: scene } = this, some = [fx.reel(1), fx.bubble('Uy!', 1), fx.trapMesh('coin'), fx.trapMesh('soap'), ...this.F.flatMap(f => { const ps = kit(f.who).moves.flatMap(m => m.prop ? [m.prop] : []); return [...ps, ...(ps.includes('notes') ? ['note' as const] : []), ...(ps.includes('bigcat') ? ['wall' as const] : []), ...(f.who === 'mayor-bulsa' ? ['guard' as const] : []), ...(f.who === 'lola-volta' ? ['wire' as const] : [])].map(p => fx.things.get(f, p)).concat(['veg', 'boxes'].flatMap(k => ps.includes(k as 'veg') ? [1, 2, 3, 4, 5].map(n => fx.things.get(f, k as 'veg', n)) : [])); })]; this.F.forEach(f => fx.after(f)); scene.add(...some); e.post.aim(); const p = e.gl.compileAsync(scene, e.cam); e.gl.setRenderTarget(null); await p; if (this.gone) return; e.rehearse(scene, scene.children.filter(o => !this.before.has(o))); scene.remove(...some); fx.clear();
+    for (const f of this.cinema.all) { if (this.gone) return; await e.warm(f.scene); } }
   get v() { return this.view.getState(); }
+  /** what is on screen: the street, or the film of a super */
+  get scene() { return this.cinema.now?.scene ?? this.street; }
   private set(p: Partial<View>) { this.view.setState(p); }
 
   /* ---------- a match ---------- */
@@ -130,6 +135,10 @@ export class Battle implements Stage {
     const n = this.ri; this.swing = phase === 'replay' ? [-.55, .42, .12, -.3, .7][n % 5] : (Math.random() < .5 ? -1 : 1) * (.12 + Math.random() * .22); this.show.rate = phase === 'replay' ? 1.1 : 1; this.show.play(T);
   }
   private onHit(a: number, b: number, d: number, n: number, p: THREE.Vector3, pw: number) { if (d > 0) { const hp = [...this.v.hp] as [number, number]; hp[b] = Math.max(0, hp[b] - d); this.set({ hp }); this.marks?.float(String(d), p.x, p.y + .45, { big: pw > .7, color: pw > .7 ? '#ffcf5a' : undefined }); } if (pw > .55) this.marks?.word(p.x + (Math.random() - .5) * 1.6, p.y + .9, this.colors[a]); if (n > 1) this.marks?.combo(n, 'hits', a); }
+  /** a super with a film of its own: the fight holds still until it is over */
+  private roll(i: number, id: string) { const f = this.F[i], len = this.cinema.start(f.who, id, f.tones === TWIN); if (!len) return; if (!music.scored(f.who)) audio.duck(7, len, .8); this.marks?.clear(); this.set({ film: i }); }
+  private endFilm() { this.cinema.stop(); if (this.v.film >= 0) this.set({ film: -1 }); this.cut = true; }
+  skipFilm() { if (this.v.film >= 0) { voice.stopAll(); this.endFilm(); } }
   private onDone() {
     const T = this.show.R as Past, S = T.S; this.set({ S, hp: S.f.map(f => f.hp) as [number, number], caption: T.text }); if (this.v.phase !== 'replay') music.setHealth(Math.min(S.f[0].hp, S.f[1].hp) / 100); if (!S.over) { this.syncTraps(S); this.auras.forEach(a => a.sync(S)); }
     if (this.v.phase === 'replay') { this.ri++; if (this.ri < this.past.length) this.perform(this.past[this.ri], 'replay'); else this.set({ phase: 'over' }); }
@@ -147,10 +156,10 @@ export class Battle implements Stage {
   /** the match in numbers, for the result */
   tally() { return tally(this.past); }
   replay() { if (this.v.phase !== 'over') return; this.unCrown(); this.ri = 0; this.fx.clear(); this.marks?.clear(); this.perform(this.past[0], 'replay'); }
-  skipReplay() { if (this.v.phase !== 'replay') return; const T = this.past[this.past.length - 1]; this.show.done = true; this.fx.clear(); this.marks?.clear(); this.syncTraps(T.S); this.F.forEach((f, i) => { f.show(true); f.place(T.end[i].x, 0); f.white = 0; f.free(); const dead = T.S.f[i].hp <= 0; f.idle = 0; f.snap(dead ? 'down' : 'win'); }); if (T.S.over < 3) this.crown(T.S.over - 1); this.set({ phase: 'over', S: T.S, hp: T.S.f.map(f => f.hp) as [number, number], caption: T.text }); }
+  skipReplay() { if (this.v.phase !== 'replay') return; this.skipFilm(); const T = this.past[this.past.length - 1]; this.show.done = true; this.fx.clear(); this.marks?.clear(); this.syncTraps(T.S); this.F.forEach((f, i) => { f.show(true); f.place(T.end[i].x, 0); f.white = 0; f.free(); const dead = T.S.f[i].hp <= 0; f.idle = 0; f.snap(dead ? 'down' : 'win'); }); if (T.S.over < 3) this.crown(T.S.over - 1); this.set({ phase: 'over', S: T.S, hp: T.S.f.map(f => f.hp) as [number, number], caption: T.text }); }
 
   /* ---------- the picture ---------- */
-  private setTrap(own: number, x: number | null, style?: Style): void { const o = this.traps[own]; if (o) { this.scene.remove(o); this.traps[own] = null; } if (x !== null) { const m = style === 'wall' || style === 'wire' ? this.fx.things.floor(this.F[own], style) : this.fx.trapMesh(style); m.position.x = x; this.scene.add(m); this.traps[own] = m; } }
+  private setTrap(own: number, x: number | null, style?: Style): void { const o = this.traps[own]; if (o) { this.street.remove(o); this.traps[own] = null; } if (x !== null) { const m = style === 'wall' || style === 'wire' ? this.fx.things.floor(this.F[own], style) : this.fx.trapMesh(style); m.position.x = x; this.street.add(m); this.traps[own] = m; } }
   private syncTraps(S: State) { [0, 1].forEach(i => { const t = S.traps.find(q => q.own === i); this.setTrap(i, t ? t.x : null, t?.style); }); }
   private preview() {
     const { seat, draft } = this.v, S = this.eyes(), s = this.e.settings; this.fx.after_ = s.afterimages; if (this.v.phase !== 'plan') return; const mine = draft[seat].id, q = mine ? move(S, seat, mine) : null;
@@ -189,11 +198,11 @@ export class Battle implements Stage {
     }
     this.F.forEach((f, i) => { const on = spot === 2 || spot === i; f.model.shade.value += ((on ? 1 : .0) - f.model.shade.value) * (1 - Math.exp(-dt * (on ? 26 : 9))); const b = this.beam[i], u = (b.material as THREE.ShaderMaterial).uniforms; u.k.value = f.model.shade.value; b.visible = u.k.value > .02; b.position.x = f.x; });
     if (spot === 0 || spot === 1) { const f = this.F[spot], s = spot ? 1 : -1; this.camK = still ? 60 : 5; const g = s * -.8 + (still ? 0 : (t - a - spot * L) * .12 * s), off = this.e.cam.aspect < 1 ? 0 : -s * 1.05; this.goTo(g, 1.2, 3.7, f.x + Math.cos(g) * off, 1.08, -Math.sin(g) * off); } else this.goTo(0, 1.35, 6.4, 0, 1.15, 0);
-    const on = a + L * 2; if (t > on + .55 && !this.lit) { this.lit = 1; this.fx.dark = 0; sound.huss(); voice.announce('start'); this.marks?.shout('HUSS!', '#ff3b30', .95); if (!still) { this.show.punch(.16, .1, 0, 1.2); this.show.impT = .09; this.show.lineV = .9; this.show.lineT = .4; this.e.post.u.radial.value = 1; } }
+    const on = a + L * 2; if (t > on + .55 && !this.lit) { this.lit = 1; this.fx.dark = 0; sound.huss(); voice.announce('start'); if (!still) { this.show.punch(.16, .1, 0, 1.2); this.show.impT = .09; this.show.lineV = .9; this.show.lineT = .4; this.e.post.u.radial.value = 1; } }
     if (t > on + .55 + 1.05) this.endIntro();
   }
   update(dt: number, _t: number) {
-    if (this.gone) return; if (!this.mus) { this.mus = true; music.play('battle', 'plan', 1.6); } const { fx, show, F } = this, phase = this.v.phase, pre = this.t; this.t += Math.min(dt, .05); let d = dt, pace = 1;
+    if (this.gone) return; if (!this.mus) { this.mus = true; music.play('battle', 'plan', 1.6); } if (this.cinema.now) { if (this.cinema.tick(dt)) return; this.endFilm(); } const { fx, show, F } = this, phase = this.v.phase, pre = this.t; this.t += Math.min(dt, .05); let d = dt, pace = 1;
     if (!show.done) {
       d = show.tick(dt); pace = clamp(d / Math.max(dt, 1e-4), .02, 1); const v = show.view; v.t = (v.t ?? 0) - dt; const [a, b] = F, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, gap = Math.abs(a.x - b.x), hi = Math.max(a.y, b.y), on = v.t > 0, q: Shot = on ? v : {}, close = phase === 'replay' ? .86 : 1;
       if (!show.done || this.v.phase === 'over') { this.camK = on ? 12 : 9; this.goTo(q.a ?? this.swing + (phase === 'replay' ? Math.sin(this.t * .5) * .3 : 0), q.y ?? (phase === 'replay' ? .75 + this.ri % 3 * .5 : 1.3) + my * .6, q.r ?? clamp(3.5 + gap * .6 + Math.abs(a.y - b.y) * .5 + hi * .6, 4.2, 8.2) * close, q.x ?? mx, q.ty ?? 1.12 + my * .82, 0); }   // the last frame of a turn has already sent the camera to the next pick
@@ -210,7 +219,7 @@ export class Battle implements Stage {
   foeTest(c: Choice) { if (process.env.NODE_ENV === 'development' && !this.pvp) this.#foe = c; }
   /** frames ahead, seen from side i */
   lead(i: number) { return advOf(this.v.S, i); }
-  dispose() { if (this.gone) return; this.gone = true; this.afb.dispose(); voice.stopAll(); voice.release(); music.resetHealth(); this.show.done = this.gshow.done = true; this.#locked = [null, null]; this.#foe = null; [0, 1].forEach(i => this.setTrap(i, null)); this.fx.dispose(); this.F.concat(this.G).forEach(f => f.dispose()); this.beam.forEach(b => b.removeFromParent()); this.floor.all.forEach(m => m.removeFromParent()); this.own.forEach(o => o.dispose()); this.marks?.clear(); this.e.post.u.inkFar.value = 60; this.e.cam.clearViewOffset(); this.e.cam.up.set(0, 1, 0); }
+  dispose() { if (this.gone) return; this.gone = true; this.afb.dispose(); voice.stopAll(); voice.release(); music.resetHealth(); this.show.done = this.gshow.done = true; this.#locked = [null, null]; this.#foe = null; [0, 1].forEach(i => this.setTrap(i, null)); this.cinema.dispose(); this.fx.dispose(); this.F.concat(this.G).forEach(f => f.dispose()); this.beam.forEach(b => b.removeFromParent()); this.floor.all.forEach(m => m.removeFromParent()); this.own.forEach(o => o.dispose()); this.marks?.clear(); this.e.post.u.inkFar.value = 60; this.e.cam.clearViewOffset(); this.e.cam.up.set(0, 1, 0); }
 }
 
 /** a stage light from above, with the pool it makes on the floor */
