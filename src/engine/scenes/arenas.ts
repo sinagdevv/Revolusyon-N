@@ -27,7 +27,15 @@ export class Arena implements StageHost {
   get hit() { return this._hit; } get level(): HitLevel { return this._hit ? this.lv : 0; }
   get lights() { return this._lights ??= this.scene.children.flatMap(o => (o as THREE.PointLight).isPointLight ? [[o as THREE.PointLight, (o as THREE.PointLight).intensity] as [THREE.PointLight, number]] : []); }
   tick(fn: (t: number, still: boolean) => void) { this.ticks.push(fn); }
-  scale(n: number) { return Math.max(1, Math.round(n * QSCALE[this.quality])); }
+  /** particles setting (0..1) trims counts a little more; unset (or 1) leaves them as the quality tier set them */
+  scale(n: number) { const p = this.settings.particles; return Math.max(1, Math.round(n * QSCALE[this.quality] * (typeof p === 'number' ? .5 + .5 * Math.min(1, Math.max(0, p)) : 1))); }
+  /** crowd density 0..1: the farthest crowd clusters are hidden (culled, not deleted), nearest kept, so the place is never empty. Re-applied only when the setting changes */
+  private cr: THREE.Object3D[] | null = null; private crK = -1;
+  private crowd(k: number) {
+    if (k === this.crK) return; this.crK = k;
+    const c = this.cr ??= this.jump.filter(o => o.userData.crowd).map(o => [o, new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).length()] as const).sort((a, b) => a[1] - b[1]).map(a => a[0]);
+    const keep = Math.min(c.length, Math.max(Math.min(2, c.length), Math.ceil(c.length * k))); c.forEach((o, i) => { o.visible = i < keep; });
+  }
   view(eye: V3, aim: V3, fov: number) { this.eye.set(...eye); this.aim.set(...aim); this.fov = fov; }
   base(bg: string, fog: string, k: number, sky?: THREE.Mesh) { const s = this.scene; s.background = new THREE.Color(bg); s.fog = new THREE.FogExp2(fog, k); if (sky) { this.own.push(sky.geometry, sky.material as THREE.Material, (sky.material as THREE.MeshBasicMaterial).map!); s.add(sky); } }
   ground(map: THREE.Texture, w: number, d: number, z: number, wet: number, o: THREE.MeshStandardMaterialParameters = {}) { const g = this.floor = new WetGround(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(0, 0, z), map, wet, o); this.scene.add(g.mesh); return g; }
@@ -44,7 +52,7 @@ export class Arena implements StageHost {
   private last = 0;
   update(e: Engine, t: number, dt = Math.min(.05, Math.max(0, t - this.last))) {
     this.last = t; this.seen += dt; const q = e.settings.quality; if (q !== this.q) { this.q = q; this.def.quality?.[q]?.(this); }
-    this.react(dt, this.seen, e.settings.reducedMotion); this.ticks.forEach(f => f(t, e.settings.reducedMotion)); if (this.floor) { this.floor.on = q !== 'low'; this.floor.reflect(e.gl, this.scene, e.cam); }
+    this.crowd(typeof e.settings.crowd === 'number' ? e.settings.crowd : 1); this.react(dt, this.seen, e.settings.reducedMotion); this.ticks.forEach(f => f(t, e.settings.reducedMotion)); if (this.floor) { this.floor.on = q !== 'low'; this.floor.reflect(e.gl, this.scene, e.cam); }
   }
   dispose() { if (this.gone) return; this.gone = true; Arena.live--; this.floor?.dispose(); this.scene.traverse(o => { const l = o as THREE.DirectionalLight; if (l.isLight) { l.shadow?.map?.dispose(); l.dispose?.(); } }); this.own.forEach(o => o.dispose()); }
 }

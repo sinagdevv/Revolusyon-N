@@ -1,0 +1,14 @@
+{
+ "hardware": "RTX 4060 Laptop (ANGLE D3D11), Chrome 159, 1920x1080, prod build, shared with other agents' browsers/builds; Intel iGPU NOT measured",
+ "note": "Baseline only: this round added no measured speedup. Runs of tools/perf/fight.mjs; first-use stalls vary 118-2402 ms run to run, so they are noise-bounded.",
+ "fightPhasesBaseline_cleanRun": {
+  "intro": {"avgFps":131.7,"low1pctFps":70.9,"p95Ms":13.8,"worstMs":90.1,"calls":57},
+  "plan_first": {"avgFps":96.4,"low1pctFps":47.6,"p95Ms":14.2,"worstMs":222,"calls":54},
+  "act_first": {"avgFps":30.7,"low1pctFps":1.9,"p95Ms":48.7,"worstMs":2402.5,"calls":76},
+  "plan_second": {"avgFps":101,"low1pctFps":68.5,"p95Ms":14.2,"worstMs":20.8,"calls":55},
+  "act_second": {"avgFps":94.4,"low1pctFps":36,"p95Ms":20.9,"worstMs":55.7,"calls":69}
+ },
+ "rematchMemory_10x_cleanRun": {"heapMB":"237.2 to 239.8 (flat)","geometries":290,"textures":521,"programs":156,"plateau":"yes, from rematch 1"},
+ "screenSwitch_cycles": "fight -> menu -> new fight with a different pair added textures 521->745->793 (new fighters' textures cached, not a leak); same-pair cycles could not be completed (UI automation flaked at pick2), so no plateau claim for full fight re-entry",
+ "firstUseStallDiagnosis": "slow frames had no new programs/textures/geometries (renderer.info) and <=5 ms script in long-animation-frame entries: GPU/driver-side, not JS shader compile"
+}
