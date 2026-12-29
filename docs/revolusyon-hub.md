@@ -3,9 +3,10 @@
 3D simultaneous-turn fighting game, Next.js + Three.js. Design: `docs/superpowers/specs/2026-12-28-revolusyon-web-design.md`. All six phases built 2026-12-28.
 
 ## Map
-- `src/engine`: one persistent canvas, painted materials, sound, scenes (crossing, alley, barangay, arenas).
+- `src/engine`: one persistent canvas, painted materials, sound, scenes (crossing, alley, café (leaves by turning right and walking down the street), barangay, arenas).
 - `src/battle/rules`: turn rules, bot, one file per fighter. No drawing here.
 - `src/battle/show`: fighters, choreography, props, lasting effects, victory picture.
+- `src/suntukan`: the second game mode, real time (added 2026-12-29). `moves` turns each kit into 17 commands, `sim` is the rules at 60 steps a second, `bot`, `combos` and `pilot` (plays a written combo), `keys`, `puppet` (state to animation), `noise` (events to sounds), `stage` (rounds, camera, demonstrations).
 - `src/battle/ult`: the film of each super (7 to 8 s, a set of its own; the fight waits, Skip or Escape ends it). One file per fighter, listed in `film.ts`; `shoot.ts` is the shared camera and lights, `parts.ts` and `props.ts` the shared pieces. Not shown to someone who asked for less motion. What they say and when: `src/voice/script/film.ts`. Each has a score written to its cuts: `tools/audio/render_film_scores.py`, played by `music.score()`, which follows the film's clock.
 - `src/ui`: React on top of the canvas. `tools`: model conversion and Blender scenes.
 
@@ -16,14 +17,24 @@
 - `Revolusyon-U` is read-only. New model: `node tools/convert-fighters.mjs <Name>`. Only the Mayor is still a stand-in.
 - No Exit button and no roster strip (Gab's decisions).
 
+- `Match.game` is hintayan (turns) or suntukan. The café after the alley chooses it; training skips the café and is always hintayan.
+- Suntukan rules: `src/suntukan/sim.ts` draws nothing and must stay deterministic. Damage comes from the turn kits; tune a fighter with `POWER` in `moves.ts`, not by changing the kit.
+- Every combo listed in `combos.ts` must connect on a partner who blocks as soon as they can (tested for all fighters).
+- Esc pauses, not P, because P is next to player 2's O key.
+
+## Suntukan controls
+Player 1: WASD, F light, G heavy, R special, T super. Player 2: arrows, K L I O or numpad 1 2 4 5. Hold away to block, tap a direction twice to dash, hop or sidestep.
+
 ## Measured
+- Suntukan, 672 normal-bot rounds: every fighter wins 42 to 54%, a round lasts 43 s (median). Normal beats easy 78%, hard beats normal 91%.
+- Suntukan: about 70 fps, memory flat over 4 rematches.
 - 69 to 72 fps during a super in every arena (1440x810, RTX 2050). First hit can drop one frame of about 60 ms, once per browser profile.
 - Memory flat over 3 rematches (109 geometries, 227 textures).
 - Balance, 840 normal-bot fights, 210 per fighter, about 7 points of error: Suga-Roll 62, Promptita 62, Lola 51, Boy Bakal 50, Hoardencia 48, Tomas 43, Marites 42, Mayor 42 (% won). Average 25 turns.
 
 ## Checks
-- `npx vitest run`: 167 tests. `tests/pairs` plays all pairings; `tests/show.test.ts` performs every pairing's choreography without a screen.
-- In dev: `/lab?fight=suga-roll,marites,kanto,bot,normal` (also `pvp`, `malacanan`, `datacenter`) skips straight to a fight.
+- `npx vitest run`: 167 tests before Suntukan, 332 with it. `tests/pairs` plays all pairings; `tests/show.test.ts` performs every pairing's choreography without a screen.
+- In dev: `/lab?fight=suga-roll,marites,kanto,bot,normal` (also `pvp`, `malacanan`, `datacenter`) skips straight to a fight. Add `,suntukan` for the real-time mode.
 - In dev: `/lab?ult=suga-roll/jackpot` plays one film over and over (`boy-bakal/demo`, `marites/town`, `lola-volta/mecha`, `promptita/master`, `tomas-tagay/karaoke`, `hoardencia/avalanche`, `mayor-bulsa/approved`). Click once for sound.
 
 ## Open

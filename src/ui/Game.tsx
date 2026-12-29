@@ -4,8 +4,10 @@ import { Engine } from '@/engine/engine';
 import { Crossing, type SignId } from '@/engine/scenes/crossing';
 import { Alley } from '@/engine/scenes/alley';
 import { Barangay } from '@/engine/scenes/barangay';
+import { Cafe } from '@/engine/scenes/cafe';
 import { Arenas } from '@/engine/scenes/arenas';
 import { Battle } from '@/battle/battle';
+import { Suntukan as Brawl } from '@/suntukan/stage';
 import { sound } from '@/engine/sound';
 import { music } from '@/audio';
 import { useSettings } from '@/state/settings';
@@ -17,40 +19,41 @@ import { Fight } from './Fight';
 import { Options } from './Options';
 import { Select } from './Select';
 import { Subtitles } from './Subtitles';
+import { Suntukan } from './Suntukan';
 
 type Screen = 'loading' | 'menu' | 'diving' | 'select' | 'fight' | 'error';
 const SIGNS: [SignId, string][] = [['options', 'Options'], ['start', 'Huss it out']];
 
 export function Game() {
   const root = useRef<HTMLElement>(null), closing = useRef(false), done = useRef(() => {}), host = useRef<HTMLDivElement>(null), eng = useRef<Engine | null>(null), city = useRef<Crossing | null>(null), btns = useRef<Partial<Record<SignId, HTMLButtonElement | null>>>({});
-  const [screen, setScreen] = useState<Screen>('loading'), [open, setOpen] = useState(false), [tries, setTries] = useState(0), [alley, setAlley] = useState<Alley | null>(null), [town, setTown] = useState<Barangay | null>(null), [arenas, setArenas] = useState<Arenas | null>(null), [engine, setEngine] = useState<Engine | null>(null), ready = useRef(false), broken = useRef(false), step = useMatch(m => m.step), [fight, setFight] = useState<Battle | null>(null), bout = useRef<Battle | null>(null);
+  const [screen, setScreen] = useState<Screen>('loading'), [open, setOpen] = useState(false), [tries, setTries] = useState(0), [alley, setAlley] = useState<Alley | null>(null), [cafe, setCafe] = useState<Cafe | null>(null), [town, setTown] = useState<Barangay | null>(null), [arenas, setArenas] = useState<Arenas | null>(null), [engine, setEngine] = useState<Engine | null>(null), ready = useRef(false), broken = useRef(false), step = useMatch(m => m.step), [fight, setFight] = useState<Battle | Brawl | null>(null), bout = useRef<Battle | Brawl | null>(null);
 
   useEffect(() => {
-    let live = true, raf = 0, later = 0, l: Alley | undefined, b: Barangay | undefined, a: Arenas | undefined; broken.current = ready.current = false; useMatch.getState().go(START); void useSettings.persist.rehydrate(); void useProgress.persist.rehydrate(); let e: Engine;
+    let live = true, raf = 0, later = 0, l: Alley | undefined, k: Cafe | undefined, b: Barangay | undefined, a: Arenas | undefined; broken.current = ready.current = false; useMatch.getState().go(START); void useSettings.persist.rehydrate(); void useProgress.persist.rehydrate(); let e: Engine;
     // a fresh canvas each time: letting go of the old one is the only way to hand all its graphics memory back
     const cv = document.createElement('canvas'); cv.className = 'stage'; host.current!.replaceChildren(cv);
     try { e = eng.current = new Engine(cv); } catch (x) { console.error(x); setScreen('error'); return; }
     Crossing.load(e).then(c => {
       if (!live) return c.dispose(); city.current = c; e.stage = c; setScreen('menu'); setEngine(e); c.nextReady = false;
-      // the alley, the barangay, then the arenas load behind the menu
-      later = window.setTimeout(async () => { e.loading = true; try { l = await Alley.load(e); if (!live) return l.dispose(); setAlley(l); ready.current = c.nextReady = true; b = await Barangay.load(e); if (!live) return b.dispose(); setTown(b); if (process.env.NODE_ENV === 'development') Object.assign(window, { alley: l, town: b }); a = await Arenas.load(e); if (!live) return a.dispose(); setArenas(a); if (process.env.NODE_ENV === 'development') Object.assign(window, { arenas: a }); e.loading = false; } catch (x) { console.error(x); if (live) { broken.current = true; c.nextReady = true; if (e.stage !== c) setScreen('error'); } } }, 900);
+      // the alley, the café, the barangay, then the arenas load behind the menu
+      later = window.setTimeout(async () => { e.loading = true; try { l = await Alley.load(e); if (!live) return l.dispose(); setAlley(l); ready.current = c.nextReady = true; k = await Cafe.load(e); if (!live) return k.dispose(); setCafe(k); b = await Barangay.load(e); if (!live) return b.dispose(); setTown(b); if (process.env.NODE_ENV === 'development') Object.assign(window, { alley: l, cafe: k, town: b }); a = await Arenas.load(e); if (!live) return a.dispose(); setArenas(a); if (process.env.NODE_ENV === 'development') Object.assign(window, { arenas: a }); e.loading = false; } catch (x) { console.error(x); if (live) { broken.current = true; c.nextReady = true; if (e.stage !== c) setScreen('error'); } } }, 900);
       if (process.env.NODE_ENV === 'development') Object.assign(window, { rev: { e, city: c }, snd: sound });
       // the real buttons ride on top of the signs as the camera moves
       const follow = () => { raf = requestAnimationFrame(follow); const p = c.optionsView; root.current?.style.setProperty('--p', p.toFixed(4)); if (closing.current && p < .3) { closing.current = false; done.current(); } const w = innerWidth, h = innerHeight; for (const [id] of SIGNS) { const b = btns.current[id], r = b && c.rect(id, w, h); if (!b || !r) continue; const loose = r.x + r.w * .2 < 0 || r.x + r.w * .8 > w; b.classList.toggle('loose', loose); if (loose) { b.style.cssText = ''; continue; } const bw = Math.max(48, r.w + 16), bh = Math.max(48, r.h + 16); b.style.transform = `translate(${r.x + r.w / 2 - bw / 2}px,${r.y + r.h / 2 - bh / 2}px)`; b.style.width = bw + 'px'; b.style.height = bh + 'px'; } }; follow();
     }).catch(x => { console.error(x); if (live) setScreen('error'); });
     const wake = () => sound.wake(); addEventListener('pointerdown', wake); addEventListener('keydown', wake); sound.ambience('street'); music.play('menu', 'menu');
-    return () => { live = false; cancelAnimationFrame(raf); clearTimeout(later); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); sound.ambience(null); const c = city.current; bout.current?.dispose(); bout.current = null; setFight(null); city.current = null; eng.current = null; e.dispose(); c?.dispose(); l?.dispose(); b?.dispose(); a?.dispose(); e.gl.forceContextLoss(); cv.remove(); };
+    return () => { live = false; cancelAnimationFrame(raf); clearTimeout(later); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); sound.ambience(null); const c = city.current; bout.current?.dispose(); bout.current = null; setFight(null); city.current = null; eng.current = null; e.dispose(); c?.dispose(); l?.dispose(); k?.dispose(); b?.dispose(); a?.dispose(); e.gl.forceContextLoss(); cv.remove(); };
   }, [tries]);
 
   // everything is picked: build the fight in the arena that is already on screen, then cut to it
   useEffect(() => {
     if (step !== 'ready' || screen !== 'select' || !engine || !arenas) return; let live = true; const m = useMatch.getState();
     // the tutorial skips the stage screen, so its stage may not be loaded yet
-    Promise.resolve(m.drill === 'tutorial' ? arenas.show(m.arena!) : true).then(() => Battle.load(engine, arenas.place(m.arena!), m)).then(b => { if (!live) return b.dispose(); bout.current = b; setFight(b); engine.swap(b, .8); arenas.leave(); setScreen('fight'); if (process.env.NODE_ENV === 'development') Object.assign(window, { fight: b }); }, x => { console.error(x); if (live) setScreen('error'); });
+    Promise.resolve(m.drill === 'tutorial' ? arenas.show(m.arena!) : true).then((): Promise<Battle | Brawl> => (m.game === 'suntukan' ? Brawl : Battle).load(engine, arenas.place(m.arena!), m)).then(b => { if (!live) return b.dispose(); bout.current = b; setFight(b); engine.swap(b, .8); arenas.leave(); setScreen('fight'); if (process.env.NODE_ENV === 'development') Object.assign(window, { fight: b }); }, x => { console.error(x); if (live) setScreen('error'); });
     return () => { live = false; };
   }, [step, screen, engine, arenas]);
   const endFight = () => { const b = bout.current; bout.current = null; setFight(null); if (b) setTimeout(() => b.dispose(), 0); };
-  const toFighters = () => { const { mode, level } = useMatch.getState(); useMatch.getState().go({ ...START, step: 'p1', mode, level }); setScreen('select'); endFight(); music.play('select', 'select'); };
+  const toFighters = () => { const { mode, level, game } = useMatch.getState(); useMatch.getState().go({ ...START, step: 'p1', mode, level, game }); setScreen('select'); endFight(); music.play('select', 'select'); };
   const toMenu = () => { back(); useMatch.getState().go(START); endFight(); };
 
   const hover = (id: SignId | null) => { const c = city.current; if (!c || c.diving) return; if (id && c.hover !== id) sound.hover(); c.hover = id; };
@@ -68,9 +71,9 @@ export function Game() {
     {screen === 'menu' && <nav aria-label="Main menu">{SIGNS.map(([id, label], i) => <button key={id} ref={b => { btns.current[id] = b; }} className="sign" aria-label={label} onPointerEnter={() => hover(id)} onPointerLeave={() => hover(null)} onFocus={() => hover(id)} onBlur={() => hover(null)} onKeyDown={e => arrows(e, i)} onClick={() => press(id)}><span aria-hidden="true">{label}</span></button>)}</nav>}
     {open && <Options onReplay={replay} onLeave={() => { closing.current = true; city.current?.focusOptions(false); }} />}
     {screen === 'loading' && <p className="center" role="status">Loading</p>}
-    {screen === 'error' && <div className="center" role="alert"><h2>The street didn&apos;t load</h2><p>Check your connection, and that this browser has 3D graphics (WebGL) turned on.</p><button className="btn main" onClick={() => { setScreen('loading'); setAlley(null); setTown(null); setArenas(null); setTries(t => t + 1); }}>Try again</button></div>}
-    {screen === 'select' && engine && alley && <Select e={engine} alley={alley} town={town} arenas={arenas} onLeave={back} />}
-    {screen === 'fight' && fight && <Fight b={fight} onFighters={toFighters} onMenu={toMenu} />}
+    {screen === 'error' && <div className="center" role="alert"><h2>The street didn&apos;t load</h2><p>Check your connection, and that this browser has 3D graphics (WebGL) turned on.</p><button className="btn main" onClick={() => { setScreen('loading'); setAlley(null); setCafe(null); setTown(null); setArenas(null); setTries(t => t + 1); }}>Try again</button></div>}
+    {screen === 'select' && engine && alley && <Select e={engine} alley={alley} cafe={cafe} town={town} arenas={arenas} onLeave={back} />}
+    {screen === 'fight' && fight && (fight instanceof Brawl ? <Suntukan b={fight} onFighters={toFighters} onMenu={toMenu} /> : <Fight b={fight} onFighters={toFighters} onMenu={toMenu} />)}
     <Subtitles />
   </main>;
 }
