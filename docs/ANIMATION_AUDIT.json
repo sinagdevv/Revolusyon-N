@@ -1,0 +1,905 @@
+[
+ {
+  "id": "suga-roll",
+  "srcMoves": 11,
+  "glbClips": 27,
+  "rows": [
+   {
+    "skill": "Slow Spin",
+    "srcClip": "SlowSpin",
+    "inGlb": true,
+    "ourMove": "late",
+    "ourClip": "Heavy",
+    "match": false
+   },
+   {
+    "skill": "Lever Pull",
+    "srcClip": "LeverPull",
+    "inGlb": true,
+    "ourMove": "heavy",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Borrow Money",
+    "srcClip": "BorrowMoney",
+    "inGlb": true,
+    "ourMove": "grab",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Double or Nothing",
+    "srcClip": "DoubleOrNothing",
+    "inGlb": true,
+    "ourMove": "parry",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Lucky Slip",
+    "srcClip": "LuckySlip",
+    "inGlb": true,
+    "ourMove": "dodge",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Reel Shot",
+    "srcClip": "ReelShot",
+    "inGlb": true,
+    "ourMove": "reel",
+    "ourClip": "Special",
+    "match": false
+   },
+   {
+    "skill": "Power Bank Boost",
+    "srcClip": "PowerBankBoost",
+    "inGlb": true,
+    "ourMove": "boost",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Coin Scatter",
+    "srcClip": "CoinScatter",
+    "inGlb": true,
+    "ourMove": "coins",
+    "ourClip": "Special",
+    "match": false
+   },
+   {
+    "skill": "Jackpot 777",
+    "srcClip": "Jackpot777",
+    "inGlb": true,
+    "ourMove": "jackpot",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Chase the Loss",
+    "srcClip": "ChaseTheLoss",
+    "inGlb": true,
+    "ourMove": "dash",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Cash Out",
+    "srcClip": "CashOut",
+    "inGlb": true,
+    "ourMove": "back",
+    "ourClip": null,
+    "match": false
+   }
+  ],
+  "glbUnused": [
+   "Air",
+   "Block",
+   "BlockCrouch",
+   "Crouch",
+   "CrouchLight",
+   "Hit",
+   "Idle",
+   "Jump",
+   "KnockedOut",
+   "TurnPoses",
+   "Victory",
+   "WalkBack",
+   "WalkForward"
+  ]
+ },
+ {
+  "id": "boy-bakal",
+  "srcMoves": 11,
+  "glbClips": 29,
+  "rows": [
+   {
+    "skill": "Steel Swing",
+    "srcClip": "SteelSwing",
+    "inGlb": true,
+    "ourMove": "mid",
+    "ourClip": "SteelSwing",
+    "match": true
+   },
+   {
+    "skill": "Late Shift",
+    "srcClip": "LateShift",
+    "inGlb": true,
+    "ourMove": "late",
+    "ourClip": "LateShift",
+    "match": true
+   },
+   {
+    "skill": "Site Eviction",
+    "srcClip": "SiteEviction",
+    "inGlb": true,
+    "ourMove": "grab",
+    "ourClip": "SiteEviction",
+    "match": true
+   },
+   {
+    "skill": "Hard Hat Parry",
+    "srcClip": "HardHatParry",
+    "inGlb": true,
+    "ourMove": "parry",
+    "ourClip": "HardHatParry",
+    "match": true
+   },
+   {
+    "skill": "Duck and Roll",
+    "srcClip": "DuckAndRoll",
+    "inGlb": true,
+    "ourMove": "dodge",
+    "ourClip": "DuckAndRoll",
+    "match": true
+   },
+   {
+    "skill": "Pipe Toss",
+    "srcClip": "PipeToss",
+    "inGlb": true,
+    "ourMove": "pipe",
+    "ourClip": "PipeToss",
+    "match": true
+   },
+   {
+    "skill": "Smoke Break",
+    "srcClip": "SmokeBreak",
+    "inGlb": true,
+    "ourMove": "smoke",
+    "ourClip": "SmokeBreak",
+    "match": true
+   },
+   {
+    "skill": "Energy Splash",
+    "srcClip": "EnergySplash",
+    "inGlb": true,
+    "ourMove": "splash",
+    "ourClip": "EnergySplash",
+    "match": true
+   },
+   {
+    "skill": "Overtime",
+    "srcClip": "Overtime",
+    "inGlb": true,
+    "ourMove": "overtime",
+    "ourClip": "Overtime",
+    "match": true
+   },
+   {
+    "skill": "Bulldoze",
+    "srcClip": "Bulldoze",
+    "inGlb": true,
+    "ourMove": "dash",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Back Off",
+    "srcClip": "BackOff",
+    "inGlb": true,
+    "ourMove": "back",
+    "ourClip": null,
+    "match": false
+   }
+  ],
+  "glbUnused": [
+   "Air",
+   "Block",
+   "BlockCrouch",
+   "Crouch",
+   "Hit",
+   "Hold",
+   "Idle",
+   "Jump",
+   "KnockedOut",
+   "SideStepLeft",
+   "SideStepRight",
+   "Victory",
+   "WalkBack",
+   "WalkForward"
+  ]
+ },
+ {
+  "id": "marites",
+  "srcMoves": 11,
+  "glbClips": 30,
+  "rows": [
+   {
+    "skill": "Towel Whip",
+    "srcClip": "TowelWhip",
+    "inGlb": true,
+    "ourMove": "mid",
+    "ourClip": "TowelWhip",
+    "match": true
+   },
+   {
+    "skill": "Wait, There's More!",
+    "srcClip": "WaitTheresMore",
+    "inGlb": true,
+    "ourMove": "late",
+    "ourClip": "WaitTheresMore",
+    "match": true
+   },
+   {
+    "skill": "Ear Pinch",
+    "srcClip": "EarPinch",
+    "inGlb": true,
+    "ourMove": "grab",
+    "ourClip": "EarPinch",
+    "match": true
+   },
+   {
+    "skill": "Talk to the Fan",
+    "srcClip": "TalkToTheFan",
+    "inGlb": true,
+    "ourMove": "parry",
+    "ourClip": "TalkToTheFan",
+    "match": true
+   },
+   {
+    "skill": "Who, Me?",
+    "srcClip": "WhoMe",
+    "inGlb": true,
+    "ourMove": "dodge",
+    "ourClip": "WhoMe",
+    "match": true
+   },
+   {
+    "skill": "Spread Rumor",
+    "srcClip": "SpreadRumor",
+    "inGlb": true,
+    "ourMove": "rumor",
+    "ourClip": "SpreadRumor",
+    "match": true
+   },
+   {
+    "skill": "Eavesdrop",
+    "srcClip": "Eavesdrop",
+    "inGlb": true,
+    "ourMove": "boost",
+    "ourClip": "Eavesdrop",
+    "match": true
+   },
+   {
+    "skill": "Fan Gust",
+    "srcClip": "FanGust",
+    "inGlb": true,
+    "ourMove": "gust",
+    "ourClip": "FanGust",
+    "match": true
+   },
+   {
+    "skill": "Talk of the Town",
+    "srcClip": "TalkOfTheTown",
+    "inGlb": true,
+    "ourMove": "town",
+    "ourClip": "TalkOfTheTown",
+    "match": true
+   },
+   {
+    "skill": "Rush to the Scene",
+    "srcClip": "RushToTheScene",
+    "inGlb": true,
+    "ourMove": "dash",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Not My Business",
+    "srcClip": "NotMyBusiness",
+    "inGlb": true,
+    "ourMove": "back",
+    "ourClip": null,
+    "match": false
+   }
+  ],
+  "glbUnused": [
+   "Air",
+   "Block",
+   "BlockCrouch",
+   "Crouch",
+   "Hit",
+   "Hold",
+   "Idle",
+   "Jump",
+   "KnockedOut",
+   "SideStepLeft",
+   "SideStepRight",
+   "TurnPoses",
+   "Victory",
+   "WalkBack",
+   "WalkForward"
+  ]
+ },
+ {
+  "id": "lola-volta",
+  "srcMoves": 8,
+  "glbClips": 54,
+  "rows": [
+   {
+    "skill": "Tail Swing",
+    "srcClip": "MechaTailSwing",
+    "inGlb": true,
+    "ourMove": "mid",
+    "ourClip": "TailSwing",
+    "match": false
+   },
+   {
+    "skill": "Left Signal, Right Turn",
+    "srcClip": "MechaSignal",
+    "inGlb": true,
+    "ourMove": "late",
+    "ourClip": "LeftSignalRightTurn",
+    "match": false
+   },
+   {
+    "skill": "Free Ride",
+    "srcClip": "MechaFreeRide",
+    "inGlb": true,
+    "ourMove": "grab",
+    "ourClip": "FreeRide",
+    "match": false
+   },
+   {
+    "skill": "Horn Blast",
+    "srcClip": "MechaHorn",
+    "inGlb": true,
+    "ourMove": "parry",
+    "ourClip": "HornBlast",
+    "match": false
+   },
+   {
+    "skill": "Sudden U-Turn",
+    "srcClip": "MechaUTurn",
+    "inGlb": true,
+    "ourMove": "dodge",
+    "ourClip": "SuddenUTurn",
+    "match": false
+   },
+   {
+    "skill": "Quick Charge",
+    "srcClip": "MechaCharge",
+    "inGlb": true,
+    "ourMove": "charge",
+    "ourClip": "QuickCharge",
+    "match": false
+   },
+   {
+    "skill": "Full Throttle",
+    "srcClip": "MechaFullThrottle",
+    "inGlb": true,
+    "ourMove": "dash",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Reverse",
+    "srcClip": "MechaReverse",
+    "inGlb": true,
+    "ourMove": "back",
+    "ourClip": null,
+    "match": false
+   }
+  ],
+  "glbUnused": [
+   "Air",
+   "Block",
+   "BlockCrouch",
+   "Crouch",
+   "Entrance",
+   "FullThrottle",
+   "Hit",
+   "Hold",
+   "Idle",
+   "Jump",
+   "KnockedOut",
+   "LaneChangeLeft",
+   "LaneChangeRight",
+   "MechaBlockCrouch",
+   "MechaCrouch",
+   "MechaHit",
+   "MechaIdle",
+   "MechaJump",
+   "MechaKnockedOut",
+   "MechaReturn",
+   "MechaWalk",
+   "MechaWalkBack",
+   "Reverse",
+   "Victory",
+   "WalkBack",
+   "WalkForward"
+  ]
+ },
+ {
+  "id": "promptita",
+  "srcMoves": 11,
+  "glbClips": 32,
+  "rows": [
+   {
+    "skill": "Sleeve Slash",
+    "srcClip": "SleeveSlash",
+    "inGlb": true,
+    "ourMove": "mid",
+    "ourClip": "SleeveSlash",
+    "match": true
+   },
+   {
+    "skill": "Loading...",
+    "srcClip": "Loading",
+    "inGlb": true,
+    "ourMove": "late",
+    "ourClip": "Loading",
+    "match": true
+   },
+   {
+    "skill": "Forced Selfie",
+    "srcClip": "ForcedSelfie",
+    "inGlb": true,
+    "ourMove": "grab",
+    "ourClip": "ForcedSelfie",
+    "match": true
+   },
+   {
+    "skill": "Access Denied",
+    "srcClip": "AccessDenied",
+    "inGlb": true,
+    "ourMove": "parry",
+    "ourClip": "AccessDenied",
+    "match": true
+   },
+   {
+    "skill": "Glitch Out",
+    "srcClip": "GlitchOut",
+    "inGlb": true,
+    "ourMove": "dodge",
+    "ourClip": "GlitchOut",
+    "match": true
+   },
+   {
+    "skill": "Winged Cat",
+    "srcClip": "WingedCat",
+    "inGlb": true,
+    "ourMove": "cat",
+    "ourClip": "WingedCat",
+    "match": true
+   },
+   {
+    "skill": "Golden Wall",
+    "srcClip": "GoldenWall",
+    "inGlb": true,
+    "ourMove": "wall",
+    "ourClip": "GoldenWall",
+    "match": true
+   },
+   {
+    "skill": "Copy-Paste",
+    "srcClip": "CopyPaste",
+    "inGlb": true,
+    "ourMove": "copy",
+    "ourClip": "CopyPaste",
+    "match": true
+   },
+   {
+    "skill": "Duplicate",
+    "srcClip": "Duplicate",
+    "inGlb": true,
+    "ourMove": "twin",
+    "ourClip": "Duplicate",
+    "match": true
+   },
+   {
+    "skill": "Fast Forward",
+    "srcClip": "FastForward",
+    "inGlb": true,
+    "ourMove": "dash",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Backspace",
+    "srcClip": "Backspace",
+    "inGlb": true,
+    "ourMove": "back",
+    "ourClip": null,
+    "match": false
+   }
+  ],
+  "glbUnused": [
+   "Air",
+   "Block",
+   "BlockCrouch",
+   "Crouch",
+   "Generate",
+   "GenerateFail",
+   "Hit",
+   "Hold",
+   "Idle",
+   "Jump",
+   "KnockedOut",
+   "SwipeLeft",
+   "SwipeRight",
+   "Victory",
+   "WalkBack",
+   "WalkForward"
+  ]
+ },
+ {
+  "id": "tomas-tagay",
+  "srcMoves": 12,
+  "glbClips": 30,
+  "rows": [
+   {
+    "skill": "Chair Swing",
+    "srcClip": "ChairSwing",
+    "inGlb": true,
+    "ourMove": "mid",
+    "ourClip": "ChairSwing",
+    "match": true
+   },
+   {
+    "skill": "Fake Nap",
+    "srcClip": "FakeNap",
+    "inGlb": true,
+    "ourMove": "late",
+    "ourClip": "FakeNap",
+    "match": true
+   },
+   {
+    "skill": "Drinking Buddy",
+    "srcClip": "DrinkingBuddy",
+    "inGlb": true,
+    "ourMove": "buddy",
+    "ourClip": "DrinkingBuddy",
+    "match": true
+   },
+   {
+    "skill": "Come Here",
+    "srcClip": "ComeHere",
+    "inGlb": true,
+    "ourMove": "grab",
+    "ourClip": "ComeHere",
+    "match": true
+   },
+   {
+    "skill": "Towel Snap",
+    "srcClip": "TowelSnap",
+    "inGlb": true,
+    "ourMove": "parry",
+    "ourClip": "TowelSnap",
+    "match": true
+   },
+   {
+    "skill": "Drunken Sway",
+    "srcClip": "DrunkenSway",
+    "inGlb": true,
+    "ourMove": "dodge",
+    "ourClip": "DrunkenSway",
+    "match": true
+   },
+   {
+    "skill": "Flying Chair",
+    "srcClip": "FlyingChair",
+    "inGlb": true,
+    "ourMove": "chair",
+    "ourClip": "FlyingChair",
+    "match": true
+   },
+   {
+    "skill": "Bottoms Up",
+    "srcClip": "BottomsUp",
+    "inGlb": true,
+    "ourMove": "drink",
+    "ourClip": "BottomsUp",
+    "match": true
+   },
+   {
+    "skill": "Beer Spray",
+    "srcClip": "BeerSpray",
+    "inGlb": true,
+    "ourMove": "spray",
+    "ourClip": "BeerSpray",
+    "match": true
+   },
+   {
+    "skill": "Last Round",
+    "srcClip": "LastRound",
+    "inGlb": true,
+    "ourMove": "lastround",
+    "ourClip": "LastRound",
+    "match": true
+   },
+   {
+    "skill": "Chair Slide",
+    "srcClip": "ChairSlide",
+    "inGlb": true,
+    "ourMove": "dash",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Not Today",
+    "srcClip": "NotToday",
+    "inGlb": true,
+    "ourMove": "back",
+    "ourClip": null,
+    "match": false
+   }
+  ],
+  "glbUnused": [
+   "Air",
+   "Block",
+   "BlockCrouch",
+   "Crouch",
+   "Hit",
+   "Hold",
+   "Idle",
+   "Jump",
+   "KnockedOut",
+   "StumbleLeft",
+   "StumbleRight",
+   "Victory",
+   "WalkBack",
+   "WalkForward"
+  ]
+ },
+ {
+  "id": "hoardencia",
+  "srcMoves": 12,
+  "glbClips": 30,
+  "rows": [
+   {
+    "skill": "Bag Swing",
+    "srcClip": "BagSwing",
+    "inGlb": true,
+    "ourMove": "mid",
+    "ourClip": "BagSwing",
+    "match": true
+   },
+   {
+    "skill": "Checking the Label",
+    "srcClip": "CheckLabel",
+    "inGlb": true,
+    "ourMove": "late",
+    "ourClip": "CheckLabel",
+    "match": true
+   },
+   {
+    "skill": "Cart Shove",
+    "srcClip": "CartShove",
+    "inGlb": true,
+    "ourMove": "cart",
+    "ourClip": "CartShove",
+    "match": true
+   },
+   {
+    "skill": "That's Mine!",
+    "srcClip": "ThatsMine",
+    "inGlb": true,
+    "ourMove": "grab",
+    "ourClip": "ThatsMine",
+    "match": true
+   },
+   {
+    "skill": "Members Only",
+    "srcClip": "MembersOnly",
+    "inGlb": true,
+    "ourMove": "parry",
+    "ourClip": "MembersOnly",
+    "match": true
+   },
+   {
+    "skill": "Aisle Dodge",
+    "srcClip": "AisleDodge",
+    "inGlb": true,
+    "ourMove": "dodge",
+    "ourClip": "AisleDodge",
+    "match": true
+   },
+   {
+    "skill": "Bundt Bomb",
+    "srcClip": "BundtBomb",
+    "inGlb": true,
+    "ourMove": "cake",
+    "ourClip": "BundtBomb",
+    "match": true
+   },
+   {
+    "skill": "Free Taste",
+    "srcClip": "FreeTaste",
+    "inGlb": true,
+    "ourMove": "taste",
+    "ourClip": "FreeTaste",
+    "match": true
+   },
+   {
+    "skill": "Choco Roller",
+    "srcClip": "ChocoRoller",
+    "inGlb": true,
+    "ourMove": "choco",
+    "ourClip": "ChocoRoller",
+    "match": true
+   },
+   {
+    "skill": "Panic Buying",
+    "srcClip": "PanicBuying",
+    "inGlb": true,
+    "ourMove": "panic",
+    "ourClip": "PanicBuying",
+    "match": true
+   },
+   {
+    "skill": "Doors Open",
+    "srcClip": "DoorsOpen",
+    "inGlb": true,
+    "ourMove": "dash",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Wrong Aisle",
+    "srcClip": "WrongAisle",
+    "inGlb": true,
+    "ourMove": "back",
+    "ourClip": null,
+    "match": false
+   }
+  ],
+  "glbUnused": [
+   "Air",
+   "Block",
+   "BlockCrouch",
+   "Crouch",
+   "CutLeft",
+   "CutRight",
+   "Hit",
+   "Hold",
+   "Idle",
+   "Jump",
+   "KnockedOut",
+   "Victory",
+   "WalkBack",
+   "WalkForward",
+   "WetFloor"
+  ]
+ },
+ {
+  "id": "mayor-bulsa",
+  "srcMoves": 12,
+  "glbClips": 30,
+  "rows": [
+   {
+    "skill": "Briefcase Swing",
+    "srcClip": "BriefcaseSwing",
+    "inGlb": true,
+    "ourMove": "mid",
+    "ourClip": "BriefcaseSwing",
+    "match": true
+   },
+   {
+    "skill": "Under Review",
+    "srcClip": "UnderReview",
+    "inGlb": true,
+    "ourMove": "late",
+    "ourClip": "UnderReview",
+    "match": true
+   },
+   {
+    "skill": "Ribbon Cutting",
+    "srcClip": "RibbonCutting",
+    "inGlb": true,
+    "ourMove": "ribbon",
+    "ourClip": "RibbonCutting",
+    "match": true
+   },
+   {
+    "skill": "Shakedown",
+    "srcClip": "Shakedown",
+    "inGlb": true,
+    "ourMove": "grab",
+    "ourClip": "Shakedown",
+    "match": true
+   },
+   {
+    "skill": "Request Denied",
+    "srcClip": "RequestDenied",
+    "inGlb": true,
+    "ourMove": "parry",
+    "ourClip": "RequestDenied",
+    "match": true
+   },
+   {
+    "skill": "No Comment",
+    "srcClip": "NoComment",
+    "inGlb": true,
+    "ourMove": "dodge",
+    "ourClip": "NoComment",
+    "match": true
+   },
+   {
+    "skill": "Red Tape",
+    "srcClip": "RedTape",
+    "inGlb": true,
+    "ourMove": "tape",
+    "ourClip": "RedTape",
+    "match": true
+   },
+   {
+    "skill": "Bodyguard",
+    "srcClip": "Bodyguard",
+    "inGlb": true,
+    "ourMove": "bodyguard",
+    "ourClip": "Bodyguard",
+    "match": true
+   },
+   {
+    "skill": "Bribe",
+    "srcClip": "Bribe",
+    "inGlb": true,
+    "ourMove": "bribe",
+    "ourClip": "Bribe",
+    "match": true
+   },
+   {
+    "skill": "New Ordinance",
+    "srcClip": "NewOrdinance",
+    "inGlb": true,
+    "ourMove": "law",
+    "ourClip": "NewOrdinance",
+    "match": true
+   },
+   {
+    "skill": "Motorcade",
+    "srcClip": "Motorcade",
+    "inGlb": true,
+    "ourMove": "dash",
+    "ourClip": null,
+    "match": false
+   },
+   {
+    "skill": "Official Leave",
+    "srcClip": "OfficialLeave",
+    "inGlb": true,
+    "ourMove": "back",
+    "ourClip": null,
+    "match": false
+   }
+  ],
+  "glbUnused": [
+   "Air",
+   "Block",
+   "BlockCrouch",
+   "Crouch",
+   "Hit",
+   "Hold",
+   "Idle",
+   "Jump",
+   "KnockedOut",
+   "SidestepLeft",
+   "SidestepRight",
+   "Victory",
+   "WalkBack",
+   "WalkForward"
+  ]
+ }
+]
