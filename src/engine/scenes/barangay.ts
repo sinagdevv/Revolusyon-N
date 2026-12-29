@@ -26,7 +26,7 @@ const SEATS: Record<string, Seat> = {
   'tomas-tagay': { x: 3.45, z: .7, turn: .55, pose: 'BottomsUp', view: -.15 },
 };
 /** short hover reactions (played ~1s, then back to idle) */
-const REACT: Record<string, string> = { 'marites': 'FanGust', 'promptita': 'PhoneFlash', 'lola-volta': 'MechaIdle', 'mayor-bulsa': 'Approved', 'boy-bakal': 'Overtime' };
+const REACT: Record<string, string> = { 'marites': 'FanGust', 'promptita': 'PhoneFlash', 'lola-volta': 'MechaIdle', 'mayor-bulsa': 'Approved', 'boy-bakal': 'Overtime', 'tomas-tagay': 'BottomsUp', 'hoardencia': 'MembersOnly', 'suga-roll': 'Victory' };
 interface Who { id: string; m: FighterModel; seat: Seat; rest?: Rest; sit: Spring; turn: Spring; lit: Spring; home: number; posing: number; shade: THREE.Mesh; tall: number }
 
 /** Character select: everyone round an ihawan in the barangay at night. */
