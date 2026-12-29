@@ -28,7 +28,7 @@ export function skillsOf(S: State, who: number, cat: WheelCat): Move[] {
 export function facts(m: Move): { top: string[]; low: string[] } {
   const top: string[] = [], low: string[] = [];
   if (m.dmg) top.push(`${m.dmg} damage`); if (isAttack(m) && m.range) top.push(rangeWord(m));
-  if (m.lock) low.push(`Lock: ${plural(m.lock, 'turn')}`); else if (m.cat !== 'Movement' && m.cat !== 'Control' && m.kind !== 'mod') low.push('Lock: none');
+  if (m.lock) low.push(`Cooldown: ${plural(m.lock, 'turn')}`); else if (m.cat !== 'Movement' && m.cat !== 'Control' && m.kind !== 'mod') low.push('Cooldown: none');
   if (m.bars) low.push(plural(m.bars, 'bar')); if (m.cost) low.push(`${m.cost} HP`); if (isAttack(m) && m.h && HEIGHT[m.h]) low.push(HEIGHT[m.h]); if (m.heavy) low.push('Heavy');
   return { top, low };
 }
@@ -141,6 +141,7 @@ export function Radial({ b, open, idle, onLeave }: { b: Battle; open: boolean; i
           <button type="button" role="tab" aria-selected={!guess} onClick={() => { setGuess(false); setLevel(0); }}>Your move</button>
           <button type="button" role="tab" aria-selected={guess} onClick={() => { setGuess(true); setLevel(0); }} title="Pick what you expect them to do. The ghosts show how your move plays against it.">Their guess<kbd>G</kbd></button>
         </div>
+        <p className="rstate" data-s={guess ? 'guess' : selected ? (ready ? 'planned' : 'blocked') : 'pick'} role="status">{guess ? 'Guessing their move. Nothing is locked in.' : selected ? (ready ? 'Planned, not locked in yet. Press Enter to confirm.' : 'This skill cannot be used right now.') : 'Planning: pick a skill'}</p>
         {rumor && <p className="rrumor"><b>Rumor:</b> they will use {rumor}</p>}
         <div ref={wrap} className="rwheel" data-n={n} data-key={`${level}-${cat}-${who}`} onPointerEnter={measure} onPointerMove={onMove} onPointerLeave={() => setFocus(null)} onClick={onClick} onContextMenu={e => { e.preventDefault(); back(); }} role="listbox" aria-label={level === 0 ? 'Categories' : `${cat} skills`} aria-activedescendant={cur ? `ri-${cur.key}` : undefined}>
           <svg viewBox={`${-VIEW / 2} ${-VIEW / 2} ${VIEW} ${VIEW}`} aria-hidden="true">
