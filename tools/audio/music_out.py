@@ -208,6 +208,7 @@ def run(TRACKS, which):
     mp = OUT / 'music.manifest.json'
     man = json.loads(mp.read_text()) if mp.exists() else {'version': 1, 'tracks': {}, 'stingers': {}}
     for name in [w for w in which if w in TRACKS]:
+        if man['tracks'].get(name, {}).get('produced'): print(f'{name}: a produced song (cut_loop.py), left alone'); continue
         c, S, gains, roles = TRACKS[name]()
         st, gr, frac = master(S, gains)
         full = sum(st.values())

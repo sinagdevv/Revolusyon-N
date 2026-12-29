@@ -24,11 +24,10 @@ describe('audio decisions', () => {
   });
   it('rate-limits repeats and lands accents on the beat grid', () => { expect(cooled(undefined, 0, 50)).toBe(true); expect(cooled(100, 130, 50)).toBe(false); expect(cooled(100, 150, 50)).toBe(true);
     expect(nextGrid(10.01, 10, 120, 4)).toBeCloseTo(10.125, 5); expect(nextGrid(10, 10, 120, 4)).toBeCloseTo(10, 5); });
-  it('has a quieter mix for planning than for the clash, and extra layers only when critical', () => {
-    const sum = (m: Record<string, number>) => Object.values(m).reduce((a, b) => a + b, 0);
-    expect(sum(mixFor('battle', 'plan', false))).toBeLessThan(sum(mixFor('battle', 'act', false)));
-    expect(mixFor('battle', 'act', true).arp).toBeGreaterThan(0); expect(mixFor('battle', 'act', false).arp ?? 0).toBe(0);
-    expect(mixFor('battle', 'plan', true).drums2 ?? 0).toBe(0);                                          // critical adds tension to planning without the aggressive layers
+  it('has a quieter mix for planning than for the clash, and the whole band only for the clash', () => {
+    expect(mixFor('battle', 'plan', false)).toEqual({ calm: 1 }); expect(mixFor('battle', 'plan', true)).toEqual({ calm: 1 });   // thinking stays calm, near death too; `calm` itself is the quieter recording
+    expect(mixFor('battle', 'act', false).full).toBe(1); expect(mixFor('battle', 'act', false).calm ?? 0).toBe(0);
+    expect(mixFor('battle', 'act', true).full).toBeGreaterThan(1);
     expect(MIXES.menu.mode!.perc).toBeGreaterThan(MIXES.menu.menu!.perc ?? 0);                          // mode selection adds percussion on the same track
     expect(CRITICAL_HP).toBe(25);
   });
@@ -91,6 +90,7 @@ describe('shipped audio manifests', () => {
   it('keeps every stem of a track the same length and every file present', () => {
     const p = 'public/audio/music/music.manifest.json'; if (!existsSync(p)) return; const m = read(p);
     for (const [name, t] of Object.entries<{ loopSeconds: number; stems: Record<string, { file: string }> }>(m.tracks)) { expect(t.loopSeconds, name).toBeGreaterThan(5); for (const s of Object.values(t.stems)) expect(existsSync(`public/audio/${s.file}`), s.file).toBe(true); }
+    for (const [name, mixes] of Object.entries(MIXES)) for (const mix of Object.values(mixes)) for (const stem of Object.keys(mix!)) expect(m.tracks[name].stems[stem], `${name}.${stem}`).toBeTruthy();   // no state asks for a stem that is not there
     for (const [name, s] of Object.entries<{ file: string }>(m.stingers)) expect(existsSync(`public/audio/${s.file}`), name).toBe(true);
     for (const [name, s] of Object.entries<{ file: string }>(m.scores)) expect(existsSync(`public/audio/${s.file}`), name).toBe(true);
   });
