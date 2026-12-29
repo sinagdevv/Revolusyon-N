@@ -22,7 +22,7 @@ export function Intro({ ready, onHeld, onLeave, onDone }: { ready: boolean; onHe
   }, []);
   // long enough to read the title
   useEffect(() => { if (!title) return; const f = fire.current!; f.muted = true; if (!matchMedia('(prefers-reduced-motion:reduce)').matches && !useSettings.getState().reducedMotion) f.play().catch(() => {}); const t = setTimeout(() => setHeld(true), 1900); return () => clearTimeout(t); }, [title]);
-  useEffect(() => { const skip = () => { setTitle(true); if (ready) setHeld(true); }; addEventListener('pointerdown', skip); addEventListener('keydown', skip); return () => { removeEventListener('pointerdown', skip); removeEventListener('keydown', skip); }; }, [ready]);
+  useEffect(() => { const skip = () => { film.current?.pause(); setTitle(true); if (ready) setHeld(true); }; addEventListener('pointerdown', skip); addEventListener('keydown', skip); return () => { removeEventListener('pointerdown', skip); removeEventListener('keydown', skip); }; }, [ready]);
   // two frames of the crossing are drawn behind the picture before it opens
   useEffect(() => { if (!ready || !held) return; call.current.onHeld(); let raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => { call.current.onLeave(); setOut(true); }); }); return () => cancelAnimationFrame(raf); }, [ready, held]);
   useEffect(() => { if (!out) return; const t = setTimeout(() => call.current.onDone(), 1300); return () => clearTimeout(t); }, [out]);
