@@ -5,7 +5,7 @@ import type { FeedbackEvent, FeedbackKind } from '../feedback/events';
 import type { Beat, Move, Prop, State, Style, Turn, Vec } from '../rules/types';
 import type { Fighter, Joint } from './fighter';
 import { flow, type Cue, type Timed } from './flow';
-import type { Fx } from './fx';
+import { koAccent, parryBurst, shardPal, type Fx } from './fx';
 import { HOT } from './looks';
 import type { PoseName } from './poses';
 
@@ -28,9 +28,6 @@ const V = THREE.Vector3, clamp = THREE.MathUtils.clamp, rnd = (a: number, b: num
 export function showKit(e: Engine, fx: Fx) {
 const post = e.post, cam = e.cam, vA = new V(), vB = new V(), vC = new V(), vD = new V();
 const colorOf=(f: Fighter)=>f.tones;
-const PAL: Record<string,string[]>={tomas:['#ffb52e','#2ee0d0'],marites:['#a98aff','#7a4cff'],promptita:['#5fe4ff','#ffd24a'],hoardencia:['#ffb52e','#8a4a26'],mayor:['#ff5038','#ffb52e'],boy:['#ff8a2a','#ffd24a'],suga:['#ff7ac8','#ffd24a'],lola:['#2a7dff','#ff7ac8']};
-const palCache=new Map<string,THREE.Color[]>();
-const shardPal=(who: string,fb: THREE.Color[])=>{const k=Object.keys(PAL).find(n=>who.includes(n));if(!k)return fb;let c=palCache.get(k);if(!c){c=PAL[k].map(h=>new THREE.Color(h).multiplyScalar(2));palCache.set(k,c)}return c};
 class Show{
   /* scheduling state: q what happens when, tw what is moving */
   t=0;c=0;q: Timed[]=[];tw: Tween[]=[];stop=0;slow=1;slowT=0;combo=0;done=true;end=0;rate=1;P: Vec[]=[{x:0,y:0},{x:0,y:0}];R!: Turn;view: Shot={t:0};lastImp=-9;
@@ -117,7 +114,7 @@ class Show{
       this.go(i,{x:e.x,y:e.y,z:0},.24,'out');this.unspin(i,.02);this.face(i,s,.02);
       this.pose(i,e.y>.05?(re?'curl':'air'):re?'dizzy':m.kind==='block'&&R.beats.some(b=>b.k==='block')?(m.h==='low'?'guardlo':'guard'):'idle',16,.03);this.at(.25,()=>{const f=this.F[i];f.idle=e.y<.05?1:0;f.jit=0;f.white=0})});
     const from=(R as Turn&{from?: State}).from;if(from&&!this.ghost){const ch=changes(from,R.S);this.at(.05,()=>{for(const p of ch.passives)this.ev('passive',{a:p.i,b:1-p.i,level:p.level,stack:p.stack,beat:-1});for(const x of ch.effects)this.ev('effect',{a:x.i,b:1-x.i,beat:-1});for(const i of ch.heals)this.ev('heal',{a:i,b:1-i,beat:-1});for(const i of ch.critical)this.ev('critical',{a:i,b:1-i,beat:-1})})}
-    const over=R.S.over;if(over&&over<3&&!this.ghost){const w=over-1;this.at(.12,()=>{this.hold(.2);this.cb.ko?.();this.ev('ko',{a:w,b:1-w,beat:-1})});this.wait(1.15);this.at(0,()=>{this.cb.crown?.(w);this.ev('finished',{a:w,b:1-w,winner:w,beat:-1})})}else if(over&&!this.ghost){this.at(.12,()=>{this.cb.ko?.();this.ev('doubleKo',{a:0,b:1,beat:-1})});this.at(.9,()=>this.ev('finished',{a:0,b:1,winner:-1,beat:-1}))}
+    const over=R.S.over;if(over&&over<3&&!this.ghost){const w=over-1;this.at(.12,()=>{this.hold(.2);this.cb.ko?.();this.ev('ko',{a:w,b:1-w,beat:-1});const L=this.F[1-w];L.mid(vA);koAccent(fx,vA.clone(),shardPal(this.F[w].who,colorOf(this.F[w])))});this.wait(1.15);this.at(0,()=>{this.cb.crown?.(w);this.ev('finished',{a:w,b:1-w,winner:w,beat:-1})})}else if(over&&!this.ghost){this.at(.12,()=>{this.cb.ko?.();this.ev('doubleKo',{a:0,b:1,beat:-1})});this.at(.9,()=>this.ev('finished',{a:0,b:1,winner:-1,beat:-1}))}
     this.wait(over===3?1.4:over?.3:.36);this.end=this.c;flow(this.q).sort((a,b)=>a[0]-b[0]);return this;
   }
   // a cancel: the body flashes, a ring snaps shut around it and recovery is gone
@@ -329,7 +326,7 @@ class Show{
     this.go(v,{x:b.end[v].x},.3);this.fx(0,()=>this.dust(this.F[v].x,10,s));this.go(a,{x:b.end[a].x,y:0},.26,'hang',phys?.5:0);if(phys){this.pose(a,'back',36);this.num(a,'spin',s*6.283,.25);this.unspin(a,.26);this.pose(a,'land',44,.24)}this.wait(.32)}
   do_parry(b: Beat){this.incoming(b);const{a,b:v}=b,s=this.dir(a),phys=b.m.kind==='strike'||b.m.style==='rush';
     this.pose(v,'parry',160);this.own(v,b.vs,.05,{follow:.14,from:.25});this.wait(.02);
-    this.fx(0,()=>{const f=this.F[v];f.mid(vA);vA.x-=s*.4;vA.y+=.35;const p=vA.clone();f.white=1;this.ev('parry',{a,b:v});if(f.look.ride)this.ev('flourish',{a:v,note:'fx.horn'});this.dim(.86,.42);this.hold(.26);fx.put(fx.wedges,p,{size:2.7,ang:rnd(0,6),col:colorOf(f)[0],col2:colorOf(f)[1],life:.55});fx.put(fx.rings,p,{size:2.6,col:HOT.white,life:.4});fx.burst(p,46,{v:11,col:[colorOf(f)[0],colorOf(f)[1],HOT.white],size:.09,life:.7,g:0,drag:2.6});this.shot({r:3.9,a:s*.45,y:1.3,t:.7});this.punch(.13,.07,p.x,p.y);this.cb.note?.(v,'Parry!');this.impact(.06)});
+    this.fx(0,()=>{const f=this.F[v];f.mid(vA);vA.x-=s*.4;vA.y+=.35;const p=vA.clone();f.white=1;this.ev('parry',{a,b:v});if(f.look.ride)this.ev('flourish',{a:v,note:'fx.horn'});this.dim(.86,.42);this.hold(.26);fx.put(fx.wedges,p,{size:2.7,ang:rnd(0,6),col:colorOf(f)[0],col2:colorOf(f)[1],life:.55});fx.put(fx.rings,p,{size:2.6,col:HOT.white,life:.4});parryBurst(fx,p,shardPal(f.who,colorOf(f)));fx.burst(p,46,{v:11,col:[colorOf(f)[0],colorOf(f)[1],HOT.white],size:.09,life:.7,g:0,drag:2.6});this.shot({r:3.9,a:s*.45,y:1.3,t:.7});this.punch(.13,.07,p.x,p.y);this.cb.note?.(v,'Parry!');this.impact(.06)});
     this.wait(.07);this.fx(.03,()=>{this.F[v].white=0});
     if(phys){ // the counter: one clean push that sends them tumbling
       this.pose(a,'star',70);this.wait(.1);this.pose(v,'kick',90);this.swing(v,{size:1.3,sq:.4,col:HOT.cyan,col2:HOT.blue,trail:'footR'});this.wait(.05);this.fx(0,()=>{const f=this.F[a];f.flash=.6;f.mid(vA);fx.burst(vA.clone(),14,{v:8,col:HOT.cyan});this.ev('hit',{a:v,b:a,power:.3,combo:1});this.punch(.06,.05,f.x,1)});this.fly(a,b.end[a].x-s*.2,0,.36,{arc:.9});this.num(a,'spin',s*6.283,.34);this.unspin(a,.35);this.pose(a,'dizzy',30,.36);this.wait(.4)}

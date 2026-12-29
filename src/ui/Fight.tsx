@@ -26,10 +26,10 @@ export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => 
   useEffect(() => { const m = b.marks = new Marks(floats.current!, hits.current!, call.current!, locks.current, () => useSettings.getState().reducedMotion); m.warm(); return () => { m.clear(); b.marks = null; }; }, [b]);
   const reduced = useSettings(s => s.reducedMotion);
   useEffect(() => { main.current?.focus({ preventScroll: true }); }, [phase, seat]);
-  // the radial wheel stays mounted for a moment after planning ends, so it can close smoothly
-  const layout = useSettings(s => s.skillLayout), [shown, setShown] = useState(phase === 'plan');
+  // the radial wheel is mounted (hidden) during the intro so its first-use cost is paid before the first plan; it also stays mounted for a moment after planning ends, so it can close smoothly
+  const layout = useSettings(s => s.skillLayout), [shown, setShown] = useState(phase === 'plan' || phase === 'intro');
   useEffect(() => { b.planLift = layout === 'radial' ? .05 : .17; }, [b, layout]);
-  useEffect(() => { if (phase === 'plan') { setShown(true); return; } const t = setTimeout(() => setShown(false), 190); return () => clearTimeout(t); }, [phase]);
+  useEffect(() => { if (phase === 'plan' || phase === 'intro') { setShown(true); return; } const t = setTimeout(() => setShown(false), 190); return () => clearTimeout(t); }, [phase]);
   useEffect(() => { if (phase !== 'intro' && phase !== 'replay') return; const h = (e: KeyboardEvent) => { if (!e.repeat && ['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); if (phase === 'intro') b.skipIntro(); else b.skipReplay(); } }; addEventListener('keydown', h); return () => removeEventListener('keydown', h); }, [phase, b]);
   useEffect(() => { if (film < 0) return; const h = (e: KeyboardEvent) => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) b.skipFilm(); } }; addEventListener('keydown', h, true); return () => removeEventListener('keydown', h, true); }, [film, b]);
   // Training: scripted opponent, coach and practice tools for this one battle. Never set up in VS BOT or PVP.
@@ -50,7 +50,7 @@ export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => 
 
     {phase === 'intro' && <>{card && (spot === 0 || spot === 1) && <div className="intro" key={spot} data-side={spot} style={css({ '--c': b.colors[spot] })}><p>{who(spot)}</p><h2>{card.name}</h2>{card.title && <h3>{card.title}</h3>}</div>}{spot === 2 && <div className={`faceoff${reduced ? ' calm' : ''}`} aria-hidden><span className="n">{b.names[0]}</span><span className="vs">VS</span><span className="n">{b.names[1]}</span></div>}<button className="back skip" onClick={() => b.skipIntro()}>Skip</button></>}
     {phase === 'cover' && <div className="cover" style={css({ '--c': b.colors[seat] })} role="dialog" aria-label={`Pass to Player ${seat + 1}`}><h2>Pass to Player {seat + 1}</h2><p>Player {2 - seat}, look away while {b.names[seat]} picks.</p><button ref={main} className="btn main" onClick={() => b.ready()}>I&apos;m Player {seat + 1}</button><button className="back" onClick={onMenu}>Leave the fight</button></div>}
-    {layout === 'radial' ? shown && <Radial key={`${S.turn}-${seat}`} b={b} open={plan} onLeave={onMenu} /> : plan && <Deck key={`${S.turn}-${seat}`} b={b} caption={caption} onLeave={onMenu} />}
+    {layout === 'radial' ? shown && <Radial key={`${S.turn}-${seat}`} b={b} open={plan} idle={phase === 'intro'} onLeave={onMenu} /> : plan && <Deck key={`${S.turn}-${seat}`} b={b} caption={caption} onLeave={onMenu} />}
     {film >= 0 && <button className="back skip" onClick={() => b.skipFilm()}>Skip</button>}
     {phase === 'replay' && film < 0 && <button className="back skip" onClick={() => b.skipReplay()}>Skip replay</button>}
     {train && <TrainingHud b={b} session={train} onFighters={onFighters} onMenu={onMenu} />}<ControlsKey show={plan} />

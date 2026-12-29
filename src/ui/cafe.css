@@ -1,4 +1,13 @@
 /* the café: one line about the sign the pointer is on */
-.cafe-says{position:absolute;left:0;right:0;bottom:max(6vh,env(safe-area-inset-bottom));margin:0;padding-inline:var(--pad);text-align:center;font-size:clamp(24px,2.6vw,40px);line-height:1.05;color:var(--ink);text-shadow:0 0 14px #05090e,0 3px 0 #05060b;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .22s cubic-bezier(.16,1,.3,1)}
+.cafe-says{position:absolute;left:0;right:0;bottom:max(6vh,env(safe-area-inset-bottom));margin:0;padding-inline:var(--pad);text-align:center;font-size:clamp(18px,1.8vw,28px);line-height:1.2;display:flex;flex-direction:column;gap:6px;align-items:center;color:var(--ink);text-shadow:0 0 14px #05090e,0 3px 0 #05060b;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .22s cubic-bezier(.16,1,.3,1)}
 .cafe-says[data-on]{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.cafe-says{transition:none}}
+
+.cafe-says b{font-size:1.1em;letter-spacing:.18em}
+.cafe-says span{max-width:34ch;font-size:.8em;opacity:.9}
+.cafe-says[data-game=hintayan] b{color:#ffd36a;text-shadow:0 0 16px #1fd1c4}
+.cafe-says[data-game=suntukan] b{color:#ffb020;text-shadow:0 0 16px #e0243c}
+.cafe-go{position:absolute;inset:0;pointer-events:none;animation:cafego .6s ease-in forwards;background:radial-gradient(circle,transparent 30%,#1fd1c455)}
+.cafe-go[data-game=suntukan]{background:radial-gradient(circle,transparent 30%,#e0243c66)}
+@keyframes cafego{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.cafe-go{animation:none;opacity:1}}

@@ -9,7 +9,7 @@ import { kit } from '@/battle/rules/rules';
 import type { Prop, State } from '@/battle/rules/types';
 import { Aura } from '@/battle/show/aura';
 import { Fighter } from '@/battle/show/fighter';
-import { Fx, type Director } from '@/battle/show/fx';
+import { Fx, koAccent, parryBurst, shardPal, type Director } from '@/battle/show/fx';
 import { HOT } from '@/battle/show/looks';
 import type { Marks } from '@/battle/show/marks';
 import { Poster } from '@/battle/show/poster';
@@ -122,7 +122,7 @@ export class Suntukan implements Stage {
         case 'hop': this.dust(b.x, 7, b.face); fx.after(f, .24, .5); break; case 'side': this.dust(b.x, 6); fx.after(f, .3, .6); break; case 'jump': this.dust(b.x, 8); break; case 'land': this.dust(b.x, 6); break; case 'down': this.dust(b.x, 14); fx.shake = Math.max(fx.shake, .04); break;
         case 'bounce': fx.crack(b.x, 2.6); fx.put(fx.rings, new V(b.x, .05, 0), { size: 2.6, flat: 1, col: HOT.gold, life: .45, thick: .35 }); this.dust(b.x, 16); this.punch(.06, .09, b.x, .4); this.arena.impact(1); break;
         case 'splat': { const w = new V(b.x + Math.sign(b.x) * .3, b.y + 1, 0); fx.put(fx.wedges, w, { size: 1.8, col: HOT.white, col2: T[0], life: .3 }); fx.put(fx.rings, w, { size: 2.2, col: HOT.white, life: .35, thick: .4 }); fx.burst(w, 20, { v: 8, col: [HOT.dust, HOT.white], size: .09, life: .6, g: 12, sp: 8 }); this.punch(.08, .11, b.x, 1); this.arena.impact(2); break; }
-        case 'parry': f.flash = 1; fx.put(fx.rings, at, { size: 2, col: HOT.white, life: .35, thick: .5 }); fx.put(fx.wedges, at, { size: 1.6, col: HOT.white, col2: HOT.cyan, life: .3 }); note('Parry', '#fff8ea'); this.punch(.08, .04, b.x, 1.1); d.dimV = .7; d.dimT = .22; break;
+        case 'parry': f.flash = 1; parryBurst(fx, at, shardPal(f.who, f.tones), .8); fx.put(fx.rings, at, { size: 2, col: HOT.white, life: .35, thick: .5 }); fx.put(fx.wedges, at, { size: 1.6, col: HOT.white, col2: HOT.cyan, life: .3 }); note('Parry', '#fff8ea'); this.punch(.08, .04, b.x, 1.1); d.dimV = .7; d.dimT = .22; break;
         case 'tech': fx.put(fx.rings, at, { size: 1.6, col: HOT.gold, life: .3, thick: .5 }); note('Grab broken', '#fff8ea'); break;
         case 'cancel': f.flash = 1; fx.after(f, .4, .8, 1); fx.put(fx.rings, at, { size: 1.8, col: HOT.cyan, life: .32, thick: .5 }); fx.burst(at, 18, { v: 7, col: [HOT.cyan, HOT.white], size: .06, life: .4, g: 0 }); note('Instant Cancel', '#7fdcff'); break;
         case 'burst': f.flash = 1; fx.put(fx.rings, at, { size: 3.4, col: HOT.fire, life: .45, thick: .6 }); fx.put(fx.wedges, at, { size: 3, col: HOT.gold, col2: HOT.fire, life: .35 }); fx.burst(at, 30, { v: 11, col: [HOT.fire, HOT.gold, HOT.white], size: .08, life: .5 }); this.marks?.shout('Burst', '#ff7a3c', .5); this.punch(.14, .1, b.x, 1.1); this.arena.impact(2); break;
@@ -131,14 +131,14 @@ export class Suntukan implements Stage {
         case 'armor': f.flash = .8; fx.put(fx.rings, at, { size: 1.2, col: HOT.fire, life: .25, thick: .5 }); break; case 'guarded': note('Bodyguard'); fx.put(fx.rings, at, { size: 1.5, col: HOT.green, life: .3, thick: .5 }); break; case 'full': note(`${kit(b.who).stack} full`); break; case 'empty': this.marks?.float('Not ready', b.x, b.y + 2.1); break;
         case 'spawn': this.spawn(e.ent); break; case 'gone': this.drop(e.ent); break;
         case 'cine': { const q = mv(b.who, e.mv!), x = (b.x + S.f[1 - e.i].x) / 2; if (q.act === 'super') { const t = S.cine ? S.cine.len / 60 : 1; this.shot = { t: t + .15, x, y: 1.5, r: 4.4, a: b.face * .5 }; d.dimV = .9; d.dimT = t; } else this.shot = { t: .62, x, y: 1.45, r: 3.9, a: b.face * .32 }; break; }
-        case 'ko': if (this.v.phase === 'fight') { this.wait = 2.5; this.slowT = 1.05; this.set({ phase: 'end' }); music.stinger('ko_break'); this.marks?.shout(S.over === 3 ? 'Double K.O.!' : 'K.O.!', '#ff3b30', 1.2); this.impact(); this.arena.impact(3); this.shot = { t: 1.1, x: b.x, y: 1.4, r: 4.4, a: b.face * .3 }; } break;
+        case 'ko': if (this.v.phase === 'fight') { this.wait = 2.5; this.slowT = 1.05; this.set({ phase: 'end' }); music.stinger('ko_break'); if (S.over < 3) { const W = this.P[S.over - 1].f; koAccent(this.fx, new V(b.x, b.y + 1, .3), shardPal(W.who, W.tones), .7); } this.marks?.shout(S.over === 3 ? 'Double K.O.!' : 'K.O.!', '#ff3b30', 1.2); this.impact(); this.arena.impact(3); this.shot = { t: 1.1, x: b.x, y: 1.4, r: 4.4, a: b.face * .3 }; } break;
       }
     }
     if (!this.demo && S.over && this.v.phase === 'fight') { this.wait = 2; this.set({ phase: 'end' }); this.marks?.shout('Time', '#f0b03c', 1.1); sound.spot(); }
     if (!this.demo && ev.some(e => e.k === 'hit')) music.setHealth(Math.min(S.f[0].hp, S.f[1].hp) / HP);
   }
   private hit(e: Extract<Ev, { k: 'hit' | 'block' }>, S: Sim) {
-    const { fx, d } = this, A = this.P[e.i].f, B = this.P[e.v].f, q = mv(A.who, e.mv), s = S.f[e.i].face, pw = e.pw, p = new V(e.x, e.y, .15), bits = BITS[q.src.prop!] ?? [HOT.gold, HOT.fire], g = q.slam ? -Math.PI / 2 : q.launch ? Math.PI / 2 - s * .5 : s > 0 ? .35 : Math.PI - .35; B.flash = .5 + pw * .4;
+    const { fx, d } = this, A = this.P[e.i].f, B = this.P[e.v].f, q = mv(A.who, e.mv), s = S.f[e.i].face, pw = e.pw, p = new V(e.x, e.y, .15), bits = shardPal(A.who, A.tones), g = q.slam ? -Math.PI / 2 : q.launch ? Math.PI / 2 - s * .5 : s > 0 ? .35 : Math.PI - .35; B.flash = .5 + pw * .4;
     fx.burst(p, Math.round(7 + pw * 20), { dir: g, wide: pw > .7 ? 5 : 2.4, v: 6 + pw * 8, col: [bits[0], HOT.white, bits[1]], size: .055 + pw * .05, life: .4 + pw * .3 });
     if (pw > .3) { fx.put(fx.wedges, p, { size: .55 + pw * 1.15, ang: rnd(0, 6), col: bits[0], col2: bits[1], life: .2 + pw * .16 }); fx.put(fx.rings, p, { size: .7 + pw * 1.6, col: bits[0], life: .3, thick: .35 }); } else fx.put(fx.wedges, p, { size: .45, ang: rnd(0, 6), col: HOT.white, col2: bits[0], life: .14 });
     this.punch(.02 + pw * .1, .012 + pw * .08, e.x, e.y); if (pw > .7) this.arena.impact(2); if (e.counter) { this.marks?.float('Counter', e.x, e.y + 1.1, { big: true, color: '#ff7a3c' }); fx.put(fx.rings, p, { size: 2, col: HOT.fire, life: .35, thick: .5 }); }

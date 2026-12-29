@@ -5,6 +5,7 @@ import { sound } from '@/engine/sound';
 import type { Game } from '@/state/match';
 import './cafe.css';
 
+const INFO: Record<Game, [string, string]> = { hintayan: ['TURN-BASED STRATEGY', 'Choose your move in secret. Predict your opponent. Make every turn count.'], suntukan: ['REAL-TIME FIGHTING', 'Fight in real time. Chain attacks, counter your opponent, and dominate the arena.'] };
 const GAMES: [id: Game, name: string, says: string][] = [['hintayan', 'Hintayan', 'Take turns. You both pick a move in secret, then clash.'], ['suntukan', 'Suntukan', 'Real time. Punch, block, juggle and combo with the same skills.']];
 /** The two neon signs in the shop windows: real buttons laid over them, moved along with the camera. */
 export function CafeSigns({ cafe, onPick, busy }: { cafe: Cafe; onPick: (g: Game) => void; busy: (on: boolean) => void }) {
@@ -16,5 +17,6 @@ export function CafeSigns({ cafe, onPick, busy }: { cafe: Cafe; onPick: (g: Game
   const go = (id: Game) => { if (cafe.flying) return; sound.press(); sound.whip(); setGone(true); busy(true); cafe.fly(id, () => { busy(false); onPick(id); }); };
   const arrows = (e: React.KeyboardEvent) => { if (!e.key.startsWith('Arrow')) return; e.preventDefault(); const i = GAMES.findIndex(([id]) => btns.current[id] === document.activeElement); btns.current[GAMES[i === 0 ? 1 : 0][0]]?.focus(); }, says = GAMES.find(g => g[0] === on);
   return <><nav aria-label="Game mode" onKeyDown={arrows}>{GAMES.map(([id, name, text]) => <button key={id} ref={b => { btns.current[id] = b; }} className="sign" aria-label={`${name}. ${text}`} onPointerEnter={() => light(id)} onPointerLeave={() => light(null)} onFocus={() => light(id)} onBlur={() => light(null)} onClick={() => go(id)} />)}</nav>
-    {!gone && <p className="cafe-says" data-on={says ? '' : undefined} data-game={says?.[0]}>{says ? says[2] + (touch && says[0] === 'suntukan' ? ' Needs a keyboard.' : '') : ' '}</p>}</>;
+    {!gone && <aside className="cafe-says" data-on={says ? '' : undefined} data-game={says?.[0]} aria-hidden="true"><b>{says ? INFO[says[0]][0] : ' '}</b><span>{says ? INFO[says[0]][1] + (touch && says[0] === 'suntukan' ? ' Needs a keyboard.' : '') : ' '}</span></aside>}
+    {gone && <div className="cafe-go" data-game={on ?? undefined} aria-hidden="true" />}</>;
 }

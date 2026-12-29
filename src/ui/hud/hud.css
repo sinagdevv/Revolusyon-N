@@ -174,4 +174,46 @@
 @keyframes faceHit { 0% { transform: translate(0, 0); filter: brightness(2); } 30% { transform: translate(-4px, 2px) rotate(-3deg); } 60% { transform: translate(3px, -1px); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hb-face { animation: none !important; } }
 .hb[data-side="1"] { margin-left: auto; }
-.hb--lola-volta .hb-face { border-color: #ff7ac8; }
+
+/* ---- polish pass: stronger per-fighter matter, states, legibility (transform/opacity only) ---- */
+.hb-n { -webkit-text-stroke: clamp(5px, .45vw, 7px) #0b0e10; text-shadow: 0 2px 0 #05090e, 0 0 10px #05090e; }
+.hb-id b { text-shadow: 0 2px 0 #05090e, 0 0 3px #05090e, 0 0 10px #05090e; }
+.hb-tag { background: #05090ecc; }
+.hb-pn { background: #05090ecc; text-shadow: 0 1px 0 #05090e, 0 0 4px #05090e; }
+@media (max-width: 1400px) { .hb-n { font-size: clamp(22px, 2.2vw, 34px); } .hb-id b { font-size: clamp(24px, 2.6vw, 38px); } }
+/* effect visibility: bigger, brighter matter */
+.hb--tomas-tagay .hb-fill::before { background-size: 44px 50%; background-image: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, .18) 0 3px, rgba(255, 255, 255, .95) 3.5px 4.5px, transparent 5px), radial-gradient(circle at 75% 30%, rgba(255, 255, 255, .15) 0 2px, rgba(255, 255, 255, .9) 2.5px 3.5px, transparent 4px); }
+.hb--tomas-tagay .hb-fill::after { opacity: .9; background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .85) 0 2px, transparent 3px); }
+.hb--marites .hb-fill::before, .hb--marites .hb-fill::after { opacity: 1; background-image: radial-gradient(ellipse 26px 8px at 30% 35%, rgba(90, 30, 190, .8), transparent), radial-gradient(ellipse 32px 9px at 75% 70%, rgba(205, 160, 255, .75), transparent); }
+.hb--promptita .hb-fill::before, .hb--promptita .hb-fill::after { background-size: 6px 6px, 6px 6px, 6px 6px; }
+.hb--promptita .hb-tex { opacity: 1; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .22) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .25) 0 1px, transparent 1px 8px); }
+.hb--hoardencia .hb-fill::before { background-size: 34px 50%; background-image: radial-gradient(circle at 25% 30%, #fff1c2 0 2.6px, transparent 3.4px), radial-gradient(circle at 70% 75%, #4a2410 0 2.4px, transparent 3.2px); }
+.hb--hoardencia .hb-fill::after { opacity: 1; background-image: radial-gradient(circle at 50% 50%, #ffd77a 0 2px, transparent 3px); }
+.hb--mayor-bulsa .hb-fill::before { background-image: radial-gradient(circle at 30% 60%, #fff0a0 0 2.2px, rgba(255, 212, 90, .5) 3px, transparent 4px), radial-gradient(circle at 80% 25%, #ffd45a 0 1.8px, transparent 3px); }
+.hb--boy-bakal .hb-fill::before { background-image: radial-gradient(circle at 20% 70%, #fff0a0 0 2.2px, #ff8a2a 3px, transparent 4.5px), radial-gradient(circle at 65% 40%, #ffb347 0 2px, transparent 3.4px); }
+.hb--boy-bakal .hb-fill::after { opacity: 1; background-image: radial-gradient(circle at 50% 50%, #ff6a14 0 1.8px, transparent 3px); }
+.hb--suga-roll .hb-fill::before { opacity: 1; }
+.hb--lola-volta .hb-fill::before { background: linear-gradient(90deg, transparent 38%, #fff 50%, transparent 62%); }
+.hb--lola-volta .hb-fill::after { animation-name: hbflick; background: radial-gradient(circle at 50% 50%, #fff, transparent 60%); }
+@keyframes hbflick { 0%, 100% { opacity: 0; } 20% { opacity: .6; } 25% { opacity: 0; } 60% { opacity: .45; } 65% { opacity: 0; } }
+/* critical: a red pulse over the whole bar (opacity only) */
+.hb-region::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: #ff2a1a; opacity: 0; }
+.hb[data-critical] .hb-region::after { animation: hbredpulse 1.2s ease-in-out infinite; }
+.hb[data-critical] .hb-n { animation: hbnpulse 1.2s ease-in-out infinite; }
+@keyframes hbredpulse { 50% { opacity: .28; } }
+@keyframes hbnpulse { 50% { opacity: .72; } }
+/* damage trail: brighter, with a bright leading edge */
+.hb-trail { box-shadow: inset 6px 0 0 rgba(255, 255, 255, .55); }
+/* KO: one themed discharge flash across the emptied bar, then dark */
+.hb[data-empty] .hb-region::after { background: var(--trail); animation: hbko .7s ease-out forwards; }
+@keyframes hbko { 0% { opacity: .85; } 100% { opacity: 0; } }
+.hb[data-empty] .hb-n { opacity: .6; }
+/* passive pips: lit pips glow in the fighter's accent, a fresh stack pops */
+.hb-pip[data-on] { filter: drop-shadow(0 0 3px var(--maxglow, #ffd26a)) drop-shadow(0 1px 0 #05090e); animation: hbpippop .3s ease-out; }
+.hb[data-max] .hb-pip[data-on] { filter: drop-shadow(0 0 6px var(--maxglow, #ffd26a)); animation: hbmax 1.8s ease-in-out infinite; }
+@keyframes hbpippop { 0% { transform: scale(1.35); } 100% { transform: translateY(-1px); } }
+/* reduced motion / calm / still: states stay legible without movement */
+.hb[data-still] .hb-region::after, .hb[data-calm] .hb-region::after, .hb[data-still] .hb-n, .hb[data-calm] .hb-n { animation: none !important; }
+.hb[data-critical][data-still] .hb-region::after, .hb[data-critical][data-calm] .hb-region::after { opacity: .14; }
+.hb[data-empty][data-still] .hb-region::after, .hb[data-empty][data-calm] .hb-region::after { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .hb-region::after, .hb-n, .hb-pip { animation: none !important; } .hb[data-critical] .hb-region::after { opacity: .14; } .hb[data-empty] .hb-region::after { opacity: 0; } }

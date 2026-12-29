@@ -135,3 +135,18 @@ export class Fx {
   dispose() { this.dark = 0; this.clear(); for (const p of [this.slashes, this.wedges, this.rings]) p.a.forEach(m => m.removeFromParent()); this.trails.forEach(t => t.m.removeFromParent()); this.cracks.forEach(m => m.removeFromParent()); this.shards.removeFromParent(); this.sheet.removeFromParent(); for (const P of this.echo.values()) for (const e of P.a) { e.mat.dispose(); e.m.forEach(m => { m.mesh.removeFromParent(); m.still.dispose(); }); } this.own.forEach(o => o.dispose()); this.things.dispose(); }
 }
 export type { Tones };
+
+const PAL: Record<string,string[]>={tomas:['#ffb52e','#2ee0d0'],marites:['#a98aff','#7a4cff'],promptita:['#5fe4ff','#ffd24a'],hoardencia:['#ffb52e','#8a4a26'],mayor:['#ff5038','#ffb52e'],boy:['#ff8a2a','#ffd24a'],suga:['#ff7ac8','#ffd24a'],lola:['#2a7dff','#ff7ac8']};
+const palCache=new Map<string,THREE.Color[]>();
+export const shardPal=(who: string,fb: THREE.Color[])=>{const k=Object.keys(PAL).find(n=>who.includes(n));if(!k)return fb;let c=palCache.get(k);if(!c){c=PAL[k].map(h=>new THREE.Color(h).multiplyScalar(2));palCache.set(k,c)}return c};
+/** one finishing accent in the winner's tones; `k` scales it (Suntukan uses less). Skipped under reduced motion. */
+export function koAccent(fx: Fx, p: THREE.Vector3, pal: THREE.Color[], k = 1) {
+  if (fx.still) return;
+  for (let n = 0; n < 2; n++) fx.put(fx.wedges, p, { size: (3.6 + n * 1.4) * k, ang: n * .7, col: n ? HOT.white : pal[0], col2: pal[1] ?? pal[0], life: .45, wait: n * .06 });
+  fx.put(fx.rings, p, { size: 4.4 * k, col: pal[0], life: .5, thick: .4 }); fx.burst(p, Math.round(26 * k), { v: 12, col: [pal[0], HOT.white, pal[1] ?? pal[0]], size: .09, life: .7, g: 2, drag: 2 });
+}
+/** parry: a crisp double ring and an X of slashes, tinted by the defender, unlike any hit */
+export function parryBurst(fx: Fx, p: THREE.Vector3, pal: THREE.Color[], k = 1) {
+  fx.put(fx.rings, p, { size: 2.6 * k, col: HOT.white, life: .4, thick: .5 }); fx.put(fx.rings, p, { size: 1.6 * k, col: pal[0], life: .3, thick: .6, wait: .05 });
+  for (let n = 0; n < 2; n++) fx.put(fx.slashes, p, { size: 1.6 * k, ang: Math.PI / 4 + n * Math.PI / 2, a0: -1.4, sweep: 2.8, sq: .1, thick: .3, col: HOT.white, col2: pal[0], life: .2 });
+}

@@ -67,5 +67,5 @@ export function kantoDetail(h: StageHost) {
   const garments: THREE.Group[] = [], mat = paint({ vertexColors: false, roughness: .95, side: THREE.DoubleSide, color: '#ffffff' }, { strength: .4, steps: .5 }); h.own.push(mat);
   const cols = ['#e8e0d0', '#d6463a', '#2f78c0', '#f0c030', '#7ab648', '#e8e0d0'], geo = new THREE.BoxGeometry(.34, .5, .015); h.own.push(geo);
   cols.forEach((c, i) => { const g = new THREE.Group(), m = new THREE.Mesh(geo, mat.clone()); (m.material as THREE.MeshStandardMaterial).color.set(c); h.own.push(m.material as THREE.Material); m.position.y = -.25; m.scale.set(.8 + R() * .5, .7 + R() * .6, 1); g.add(m); g.position.set(-11.1 + i * 1.0, 4.6 - Math.sin((i + .5) / 6 * Math.PI) * .12 + .18, -3.7); g.userData.ph = R() * 6.3; g.userData.amp = .05 + R() * .06; garments.push(g); s.add(g); });
-  h.tick((t, still) => { for (const g of garments) g.rotation.z = still ? 0 : Math.sin(t * 1.4 + g.userData.ph) * g.userData.amp + Math.sin(t * .37 + g.userData.ph * 2) * .04; });
+  h.tick((t, still) => { for (const g of garments) g.rotation.z = still ? 0 : Math.sin(t * 1.4 + g.userData.ph) * g.userData.amp * (1 + Math.min(1.4, h.hit) * 3) + Math.sin(t * .37 + g.userData.ph * 2) * .04; });
 }

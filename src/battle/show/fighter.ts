@@ -18,7 +18,7 @@ const RIG: [bone: string, limb: Limb, share: number, child?: string, rest?: [num
 /** how close to the ground each part of the body may come */
 const FLOOR: [string, number][] = [['Head', .02], ['HeadTop_End', .02], ['Spine2', .14], ['Hips', .13], ['LeftHand', .05], ['RightHand', .05], ['LeftLeg', .06], ['RightLeg', .06]];
 /** idle breathing per fighter: spine nod (radians), speed, side sway. Tomas sways heavy and slow, Marites is quick, Boy stands grounded, Lola settles mechanically */
-const BREATH: Record<string, [number, number, number]> = { 'tomas-tagay': [.03, 1.1, .045], marites: [.014, 3.1, .02], 'boy-bakal': [.012, 1.5, .006], 'lola-volta': [.02, 1.3, .004] };
+const BREATH: Record<string, [number, number, number]> = { 'tomas-tagay': [.03, 1.1, .045], marites: [.014, 3.1, .02], 'boy-bakal': [.012, 1.5, .006], 'lola-volta': [.02, 1.3, .004], 'mayor-bulsa': [.01, 1.2, .008], 'suga-roll': [.016, 2.6, .028], promptita: [.014, 1.7, .03], hoardencia: [.018, 2.8, .012] };
 const SOLID = new Set(['Ink']);
 /** How long each part of the body takes to follow, and how firmly it stops. The hips lead, the chest and the head come after, the hands arrive last and swing a little past. */
 const WEIGHTS: [on: RegExp, time: number, damping: number][] = [[/^Hips/, .035, 1], [/^Spine/, .045, 1], [/^(Neck|Head)/, .075, .82], [/Shoulder/, .045, 1], [/(Right|Left)Arm/, .045, .95], [/ForeArm/, .055, .85], [/Hand/, .07, .8], [/UpLeg/, .045, 1], [/Leg/, .05, 1], [/Foot|Toe/, .055, 1], [/./, .06, .9]];

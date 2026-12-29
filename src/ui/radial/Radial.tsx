@@ -27,13 +27,13 @@ export function skillsOf(S: State, who: number, cat: WheelCat): Move[] {
 /** what a skill is, in a few short facts */
 export function facts(m: Move): { top: string[]; low: string[] } {
   const top: string[] = [], low: string[] = [];
-  if (m.dmg) top.push(`${m.dmg} DMG`); if (isAttack(m) && m.range) top.push(rangeWord(m));
-  if (m.lock) low.push(`Locks ${plural(m.lock, 'turn')}`); else if (m.cat !== 'Movement' && m.cat !== 'Control' && m.kind !== 'mod') low.push('No lock');
+  if (m.dmg) top.push(`${m.dmg} damage`); if (isAttack(m) && m.range) top.push(rangeWord(m));
+  if (m.lock) low.push(`Lock: ${plural(m.lock, 'turn')}`); else if (m.cat !== 'Movement' && m.cat !== 'Control' && m.kind !== 'mod') low.push('Lock: none');
   if (m.bars) low.push(plural(m.bars, 'bar')); if (m.cost) low.push(`${m.cost} HP`); if (isAttack(m) && m.h && HEIGHT[m.h]) low.push(HEIGHT[m.h]); if (m.heavy) low.push('Heavy');
   return { top, low };
 }
 
-export function Radial({ b, open, onLeave }: { b: Battle; open: boolean; onLeave: () => void }) {
+export function Radial({ b, open, idle, onLeave }: { b: Battle; open: boolean; idle?: boolean; onLeave: () => void }) {
   const { seat, draft, rumor, caption, S } = useStore(b.view), st = useSettings(), foe = 1 - seat, coach = useStore(b.coach), hint = coach.hint;
   const isHint = (it: Item) => !!hint && (it.cat ? hint.cat === it.cat : !!it.move && hint.skill === it.move.id), isDim = (it: Item) => !!it.move && !!coach.only && !coach.only.includes(it.move.id);
   const [level, setLevel] = useState<0 | 1>(0), [cat, setCat] = useState<WheelCat>(lastCat ?? 'Attack'), [focus, setFocus] = useState<number | null>(lastCat ? CATS.findIndex(c => c.cat === lastCat) : null);
@@ -132,7 +132,7 @@ export function Radial({ b, open, onLeave }: { b: Battle; open: boolean; onLeave
   const stateOf = (it: Item): GlyphState => it.move ? (it.reason ? (it.turns ? 'locked' : 'unavailable') : it.move.id === selected ? 'selected' : items[focus ?? -1] === it ? 'hover' : 'available') : 'available';
   const fx = kit(eyes.f[who].who), place = st.radialPlace === 'auto' ? 'right' : st.radialPlace;   // the camera always frames the picking fighter in the left foreground, so the right side is the free one
 
-  return <section className="radial" data-open={open || undefined} data-place={place} data-level={level} data-guess={guess || undefined} data-still={st.reducedMotion || undefined} aria-label="Choose your move">
+  return <section className="radial" data-open={open || undefined} data-idle={idle || undefined} data-place={place} data-level={level} data-guess={guess || undefined} data-still={st.reducedMotion || undefined} aria-label="Choose your move">
     {hint?.text && <p className="rhint" role="status">{hint.text}</p>}
     {caption && !hint?.text && <p className="rcaption" role="status">{caption}</p>}
     <div className="rrow">

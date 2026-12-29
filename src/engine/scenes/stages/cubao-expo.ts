@@ -11,7 +11,7 @@ import type { StageDef, StageHost } from './types';
 
 /** AFTER HOURS — Cubao Expo, 11:43 PM. Low-rise retail, a retro neon gateway, string lights, an impromptu street gig. All storefront names and artwork are original. */
 const PAL = { midnight: '#141D2D', amber: '#E7A352', crimson: '#AA4148', turquoise: '#54C2B0', violet: '#745579', cream: '#E1CEAB' };
-interface St { sp: Sprites; discs: THREE.Mesh[]; strings: THREE.Group; neon: THREE.Object3D[]; amp: THREE.MeshBasicMaterial; wires: Wires; seen: number }
+interface St { sw: number; sp: Sprites; discs: THREE.Mesh[]; strings: THREE.Group; neon: THREE.Object3D[]; amp: THREE.MeshBasicMaterial; wires: Wires; seen: number }
 const S = new WeakMap<StageHost, St>();
 
 const def: StageDef = {
@@ -48,13 +48,13 @@ const def: StageDef = {
     const ampMeshes = new THREE.Group(); for (const x of [-26.5, -22.4]) for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(ag, amp); m.position.set(x - .3 + i * .2, 1.95, -5.33); ampMeshes.add(m); } s.add(ampMeshes);
 
     // --- retro neon signs, the gateway lettering, vintage TVs ---
-    const neon: THREE.Object3D[] = [], signs = new THREE.Group();
+    const hang = new THREE.Group(), neon: THREE.Object3D[] = [], signs = new THREE.Group();
     for (const [x, w, name, c] of shops) { const p = plate(h, signTex(name, undefined, '#0c1018', c, { w: 512, h: 128, border: c, weight: 400, glow: true }), Math.min(5, w - .8), 1.15, [x, 5.6, -8.7], 0, 1.35); signs.add(p); neon.push(p); }
     const gate = plate(h, signTex('CUBAO EXPO', 'EST. NIGHT MARKET', '#120a14', PAL.amber, { w: 768, h: 256, border: PAL.amber, weight: 400, glow: true }), 9.4, 2.3, [0, 9.6, -12.4], 0, 1.4); signs.add(gate); neon.push(gate);
     { const S2 = 512, ct = document.createElement('canvas'); ct.width = ct.height = S2; const g = ct.getContext('2d')!, c = S2 / 2;
       g.beginPath(); g.arc(c, c, c - 4, 0, 7); g.fillStyle = '#d4202a'; g.fill(); g.beginPath(); g.arc(c, c, c - 40, 0, 7); g.fillStyle = '#ffd21f'; g.fill();
       g.fillStyle = '#b3151f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 78px Arial, sans-serif'; g.fillText('CUBAO', c, c - 80); g.fillText('EXPO', c, c); g.font = '800 54px Arial, sans-serif'; g.fillText('ENTRANCE', c, c + 90);
-      const dt = new THREE.CanvasTexture(ct); dt.colorSpace = THREE.SRGBColorSpace; const dsk = plate(h, dt, 2.2, 2.2, [0, 1.7, -3.8], 0, 1.1); dsk.material.transparent = true; dsk.material.alphaTest = .05; s.add(dsk); h.jump.push(dsk); }
+      const dt = new THREE.CanvasTexture(ct); dt.colorSpace = THREE.SRGBColorSpace; const dsk = plate(h, dt, 2.2, 2.2, [0, -1.1, 0], 0, 1.1); dsk.material.transparent = true; dsk.material.alphaTest = .05; hang.position.set(0, 4.5, -6.2); hang.add(dsk); s.add(hang); }   // one landmark for both cameras: hangs at z -6.2, above and behind the fight (checked against the Hintayan plan and Suntukan side cameras)
     const tv = plate(h, signTex('NOW PLAYING', 'GIG TONIGHT · 12MN', '#06161a', PAL.turquoise, { w: 384, h: 192, border: '#2a8a98', weight: 400, glow: true }), 2.1, 1.05, [-12, 2.3, -8.7], 0, 1.2); signs.add(tv); s.add(signs); h.jump.push(signs);
     // spinning vinyl on the record shop front
     const dg = new THREE.CylinderGeometry(.42, .42, .03, 28).rotateX(Math.PI / 2), dm = new THREE.MeshStandardMaterial({ color: '#15151a', roughness: .4, metalness: .2, emissive: '#2a2a3a', emissiveIntensity: .3 }), discs: THREE.Mesh[] = []; own.push(dg, dm);
@@ -70,11 +70,11 @@ const def: StageDef = {
     const wm = windowsTex('#141c2c', ['#ffcf8a', '#ffe6b8', '#8fe4ee', '#ff9a78'], 31, .14), tl: Tower[] = [];
     for (let i = 0; i < 24; i++) tl.push({ x: -112 + i * 9.8 + R() * 4, z: -48 - R() * 22, w: 5 + R() * 7, d: 7, h: 12 + Math.pow(R(), 1.7) * 34, tint: i % 3 ? '#4a5878' : '#5a4a68' }); towers(h, tl, wm, '#121c2c', .5);
 
-    const sp = new Sprites(h, 260); const st: St = { sp, discs, strings, neon, amp, wires, seen: 0 }; S.set(h, st);
+    const sp = new Sprites(h, 260); const st: St = { sw: 0, sp, discs, strings, neon, amp, wires, seen: 0 }; S.set(h, st);
     const o = new THREE.Object3D(), last = { t: 0 };
     h.tick((t, still) => {
       const T = still ? 4 : t, dt = Math.min(.05, Math.max(0, t - last.t)); last.t = t; const k = still ? 0 : 1, q = h.quality === 'low' ? 0 : h.quality === 'medium' ? 1 : 2, hit = Math.min(1.4, h.hit);
-      discs.forEach((d, i) => { d.rotation.z = T * (1.3 + i * .15) * k; }); strings.rotation.z = Math.sin(T * .8) * .004 * k + hit * Math.sin(T * 23) * .01; strings.position.y = Math.sin(T * 1.3) * .03 * k;
+      discs.forEach((d, i) => { d.rotation.z = T * (1.3 + i * .15) * k; }); st.sw *= Math.exp(-dt * 1.5); hang.rotation.z = Math.sin(T * .9) * .02 * k + Math.sin(T * 4.6) * st.sw * k; hang.rotation.x = Math.sin(T * 3.7 + 1) * st.sw * .4 * k; strings.rotation.z = Math.sin(T * .8) * .004 * k + hit * Math.sin(T * 23) * .01 + Math.sin(T * 3.1) * st.sw * .06 * k; strings.position.y = Math.sin(T * 1.3) * .03 * k;
       wires.update(T, still ? 0 : hit); amp.color.setRGB(1.4 + hit * 2, .5 + hit, .3 + hit * .4).multiplyScalar(still ? 1 : .8 + .2 * Math.sin(T * 8.3));
       neon.forEach((n, i) => { n.visible = still || h.quality === 'low' || !(i === 1 && Math.sin(T * 17) * Math.sin(T * 2.3) > .93) && !(i === 5 && Math.sin(T * 11 + 1) * Math.sin(T * 1.7) > .95); });   // the odd flicker: a tube that is on its last legs
       if (!still && dt > 0) { if (q > 0 && Math.random() < dt * 4) sp.spawn(22.2 + (Math.random() - .5) * .6, 1.4, -6.2, (Math.random() - .5) * .2, .7, 0, 2.2, .32, '#dfe6ee', .18, .2);   // food-stall steam
@@ -84,7 +84,7 @@ const def: StageDef = {
     h.view([0, 1.9, 9.6], [0, 2.8, -10], 50);
   },
   reactions(h, level) {
-    const st = S.get(h); if (!st || h.reducedMotion) return; const sp = st.sp, r = Math.random, n = h.scale([0, 10, 24, 44][level]);
+    const st = S.get(h); if (!st || h.reducedMotion) return; if (level >= 2) st.sw = Math.max(st.sw, level === 3 ? .22 : .12); const sp = st.sp, r = Math.random, n = h.scale([0, 10, 24, 44][level]);
     for (let i = 0; i < n; i++) { const a = r() * 6.28, v = .6 + r() * (1 + level); sp.spawn((r() - .5) * 5, .05, (r() - .5) * 2, Math.cos(a) * v, .5 + r() * level, Math.sin(a) * v * .5, .9 + r() * .7, .2 + r() * .1, '#cfc4b0', .3, -1); }   // dust
     if (level >= 2) for (let i = 0; i < h.scale(14); i++) sp.spawn(-12 + r() * 26, 2.5 + r() * 3, -7 + r() * 2, (r() - .5) * 1.4, -.4, (r() - .5), 2.2, .12, '#f0e4c8', .8, -.7);   // posters and flyers flutter down
     if (level === 3) for (let i = 0; i < h.scale(30); i++) sp.spawn(-26 + r() * 52, 3 + r() * 4, -5 + r() * 3, (r() - .5) * 3, 1.5 + r() * 2, 0, 1.4, .1, [PAL.turquoise, PAL.amber, PAL.crimson][i % 3], .9, -4);   // the crowd throws confetti
