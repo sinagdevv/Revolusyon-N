@@ -3,7 +3,7 @@
 3D simultaneous-turn fighting game, Next.js + Three.js. Design: `docs/superpowers/specs/2026-12-28-revolusyon-web-design.md`. All six phases built 2026-12-28.
 
 ## Map
-- `src/engine`: one persistent canvas, painted materials, sound, scenes (crossing, alley, café (leaves by turning right and walking down the street), barangay, arenas).
+- `src/engine`: one persistent canvas, painted materials, sound, scenes (crossing, alley, café (leaves by turning right and walking down the street, under `arch.ts`: its opening shows the real barangay, so there is no cut; `Barangay.walkIn` takes over the camera), barangay, arenas).
 - `src/battle/rules`: turn rules, bot, one file per fighter. No drawing here.
 - `src/battle/show`: fighters, choreography, props, lasting effects, victory picture.
 - `src/suntukan`: the second game mode, real time (added 2026-12-29). `moves` turns each kit into 17 commands, `sim` is the rules at 60 steps a second, `bot`, `combos` and `pilot` (plays a written combo), `keys`, `puppet` (state to animation), `noise` (events to sounds), `stage` (rounds, camera, demonstrations).
@@ -15,6 +15,7 @@
 - Randomness only from the stored seed, or replays break.
 - In PvP a locked pick lives only in `Battle.#locked`, never in the view store.
 - `Revolusyon-U` is read-only. New model: `node tools/convert-fighters.mjs <Name>`. Only the Mayor is still a stand-in.
+- The opening (`ui/Intro.tsx`) is a film of the game itself, `public/video/`. After changing the café street, barangay or fighters, reshoot it: `node tools/film-intro.mjs` with `pnpm dev` running and ffmpeg (`FFMPEG=path`); add `preview` for a contact sheet. The canvas is paused and later scenes wait until the film ends.
 - No Exit button and no roster strip (Gab's decisions).
 
 - `Match.game` is hintayan (turns) or suntukan. The café after the alley chooses it; training skips the café and is always hintayan.
