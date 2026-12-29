@@ -23,7 +23,7 @@ export function ControlsGuide({ pvp, first, onClose }: { pvp: boolean; first?: b
       <h2 id="qs-h">{first ? 'How to fight' : 'Controls'}</h2>
       <div className="qs-cols" data-n={players.length}>{players.map(p => <section key={p} aria-label={`Player ${p + 1} controls`}>
         <h3>{pvp ? `Player ${p + 1}` : 'You'}</h3>
-        <dl>{ACTIONS.filter(a => a !== 'pause' || p === 0).map(a => <div key={a}><dt><kbd>{labelFor(b[p][a])}</kbd></dt><dd>{WHAT[a]}</dd></div>)}</dl>
+        <dl>{ACTIONS.filter(a => a !== 'pause' || p === 0).map(a => <div key={a}><dt><kbd>{labelFor(b[p][a][0])}</kbd></dt><dd>{WHAT[a]}</dd></div>)}</dl>
       </section>)}</div>
       <p className="qs-pad">{PAD}</p>
       <p className="qs-tip">Change keys any time in Settings, Controls. Open this guide again from the pause menu.</p>

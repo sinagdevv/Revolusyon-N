@@ -16,6 +16,8 @@ import { Crest } from './hud/Crest';
 import { HealthBar } from './hud/HealthBar';
 import { SkillIcon } from './icons/SkillIcon';
 import { Options } from './Options';
+import { ControlsGuide } from './onboarding/QuickStart';
+import { labelFor, useBindings } from '@/state/bindings';
 import './suntukan.css';
 
 const css = (o: Record<string, string | number>) => o as React.CSSProperties;
@@ -48,7 +50,7 @@ export function Suntukan({ b, onFighters, onMenu }: { b: Fight; onFighters: () =
     {phase !== 'over' && <footer className="skt-foot">{[0, 1].map(i => { const id = b.match[i ? 'p2' : 'p1']!; return <section key={i} ref={el => { bars.current[i] = el; }} data-side={i} style={css({ '--c': b.colors[i] })}>
       <div className="skt-sp">{SPECIALS.map((c, n) => <span key={c} style={css({ '--cd': `var(--c${n},0)` })}><SkillIcon fighter={id} skill={cmdOf(id, c).src.id} size={44} title={cmdOf(id, c).name} /><i /><kbd>{(i || !b.pvp) && !(b.pvp || i) ? <Keycap c={c} caps={caps(0)} face={1} /> : <Keycap c={c} caps={caps(i)} face={i ? -1 : 1} />}</kbd></span>)}</div>
       <div className="skt-meter" data-full={sides[i].full || undefined} role="img" aria-label="Super meter"><i /><i /><i /></div><div className="skt-burst" data-full={sides[i].burst || undefined}><i /><span>{sides[i].burst ? 'Burst ready' : 'Burst'}</span></div></section>; })}</footer>}
-    {phase !== 'over' && !demo && <div key={round} className="skt-hint" aria-hidden="true">{[0, 1].map(i => { const c = CAPS[b.pvp ? i : 0]; return (i === 0 || b.pvp) && <p key={i} style={css({ '--c': b.colors[i] })}><b>{b.pvp ? `P${i + 1}` : 'You'}</b><kbd>{c[0]}</kbd><kbd>{c[1]}</kbd> move <kbd>{c[4]}</kbd> light <kbd>{c[5]}</kbd> heavy <kbd>{c[6]}</kbd> special <kbd>{c[7]}</kbd> super</p>; })}<p>Esc: pause and move list</p></div>}
+    {phase !== 'over' && !demo && <div key={round} className="skt-hint" aria-hidden="true">{[0, 1].map(i => { const c = CAPS[b.pvp ? i : 0]; return (i === 0 || b.pvp) && <p key={i} style={css({ '--c': b.colors[i] })}><b>{b.pvp ? `P${i + 1}` : 'You'}</b><kbd>{c[0]}</kbd><kbd>{c[1]}</kbd> move <kbd>{c[4]}</kbd> light <kbd>{c[5]}</kbd> heavy <kbd>{c[6]}</kbd> special <kbd>{c[7]}</kbd> super <kbd>{labelFor(useBindings.getState().bindings[(b.pvp ? i : 0) as 0 | 1].block[0] ?? '')}</kbd> block <kbd>{labelFor(useBindings.getState().bindings[(b.pvp ? i : 0) as 0 | 1].grab[0] ?? '')}</kbd> grab</p>; })}<p>Esc: pause and move list</p></div>}
     {phase !== 'over' && !paused && <button className="back skt-pause" onClick={() => { sound.press(); b.pause(true); }}>Pause <kbd>Esc</kbd></button>}
     {paused && <Pause b={b} onMenu={onMenu} />}
     {phase === 'over' && won !== null && <Result b={b} won={won} who={who} wins={wins} onFighters={onFighters} onMenu={onMenu} />}
@@ -60,17 +62,18 @@ function Keycap({ c, caps, face }: { c: Cmd; caps: string[]; face: number }) { r
 /** the keys of a command as printed on the keyboard, for someone who looks this way */
 function keysFor(c: Cmd, caps: string[], face = 1) { const at: Record<string, string> = { '6': caps[face > 0 ? 1 : 0], '4': caps[face > 0 ? 0 : 1], '2': caps[3], j: caps[2], L: caps[4], H: caps[5], S: caps[6], U: caps[7] }; return [...c].map(x => at[x]); }
 
-type Page = 'menu' | 'moves' | 'settings';
+type Page = 'menu' | 'moves' | 'settings' | 'controls';
 function Pause({ b, onMenu }: { b: Fight; onMenu: () => void }) {
   const [page, setPage] = useState<Page>('menu'), [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), from = useRef<Page>('menu');
   const back = useCallback(() => { sound.back(); if (page === 'menu') b.pause(false); else { from.current = page; b.teach(null); setPage('menu'); } }, [page, b]);
   useEffect(() => { if (page === 'settings') return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); back(); } }; const t = setTimeout(() => addEventListener('keydown', k)); return () => { clearTimeout(t); removeEventListener('keydown', k); }; }, [page, back]);
-  useEffect(() => { if (page === 'menu') box.current?.querySelectorAll<HTMLButtonElement>('nav button')[from.current === 'moves' ? 1 : from.current === 'settings' ? 2 : 0]?.focus({ preventScroll: true }); if (page !== 'settings') return; const r = requestAnimationFrame(() => setOpen(true)); return () => cancelAnimationFrame(r); }, [page]);
+  useEffect(() => { if (page === 'menu') box.current?.querySelectorAll<HTMLButtonElement>('nav button')[from.current === 'moves' ? 1 : from.current === 'settings' ? 3 : from.current === 'controls' ? 2 : 0]?.focus({ preventScroll: true }); if (page !== 'settings') return; const r = requestAnimationFrame(() => setOpen(true)); return () => cancelAnimationFrame(r); }, [page]);
   const go = (p: Page) => { sound.press(); setPage(p); };
   if (page === 'moves') return <Moves b={b} onBack={back} />;
+  if (page === 'controls') return <ControlsGuide pvp={b.pvp} onClose={back} />;
   if (page === 'settings') return <div className="skt-set" data-open={open || undefined}><Options onLeave={() => { setOpen(false); setTimeout(() => { from.current = 'settings'; setPage('menu'); }, 260); }} /></div>;
   return <div ref={box} className="skt-menu" role="dialog" aria-modal="true" aria-label="Paused"><h2>Paused</h2><nav onKeyDown={arrows}>
-    <button onClick={() => { sound.press(); b.pause(false); }}>Resume</button><button onClick={() => go('moves')}>Character Moves</button><button onClick={() => go('settings')}>Settings</button><button onClick={() => { sound.press(); onMenu(); }}>Back to Main Menu</button></nav></div>;
+    <button onClick={() => { sound.press(); b.pause(false); }}>Resume</button><button onClick={() => go('moves')}>Character Moves</button><button onClick={() => go('controls')}>Controls</button><button onClick={() => go('settings')}>Settings</button><button onClick={() => { sound.press(); onMenu(); }}>Back to Main Menu</button></nav></div>;
 }
 
 const GROUPS: [string, Cmd[]][] = [['Attacks', ['L', '2L', 'H', '6H', 'LH', 'jL', 'jH']], ['Specials', ['S', '6S', '2S', '4S']], ['Supers', ['U', '6U', '2U']], ['Defense', ['HS', 'LS', '4U']]];

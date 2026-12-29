@@ -52,14 +52,14 @@ function Keys() {
     // capture the next key before anything else sees it; Escape cancels
     const h = (e: KeyboardEvent) => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if (e.code === 'Escape' && wait !== 'pause') { setWait(null); setMsg('Cancelled.'); return; }
       const hit = conflicts(e.code).filter(c => !(c.player === p && c.action === wait)); rebind(p, wait, e.code); setWait(null);
-      setMsg(hit.length ? `${labelFor(e.code)} is also used by ${hit.map(c => `Player ${c.player + 1} ${ACTION_LABEL[c.action]}`).join(', ')}. Both will fire.` : `${ACTION_LABEL[wait]} is now ${labelFor(e.code)}.`); };
+      setMsg(hit.length ? `${labelFor(e.code)} is also used by ${hit.map(c => `Player ${c.player + 1} ${ACTION_LABEL[c.action]}`).join(', ')}. It was taken off that action.` : `${ACTION_LABEL[wait]} is now ${labelFor(e.code)}.`); };
     addEventListener('keydown', h, true); return () => removeEventListener('keydown', h, true);
   }, [wait, p, rebind, conflicts]);
   return <>
     <Seg<Player> name="who" label="Player" v={p} on={v => { setP(v); setWait(null); }} opts={[[0, 'Player 1'], [1, 'Player 2']]} />
-    <ul className="st-keys">{ACTIONS.map(a => { const dup = conflicts(b[a]).filter(c => !(c.player === p && c.action === a)); return <li key={a} data-bad={dup.length || undefined}>
+    <ul className="st-keys">{ACTIONS.map(a => { const dup = conflicts(b[a][0]).filter(c => !(c.player === p && c.action === a)); return <li key={a} data-bad={dup.length || undefined}>
       <span>{ACTION_LABEL[a]}</span>
-      <button type="button" className="st-btn" aria-label={`${ACTION_LABEL[a]}: ${labelFor(b[a])}. Press to rebind`} onClick={() => { setWait(wait === a ? null : a); setMsg(''); sound.press(); }}>{wait === a ? 'Press a key...' : <kbd>{labelFor(b[a])}</kbd>}</button>
+      <button type="button" className="st-btn" aria-label={`${ACTION_LABEL[a]}: ${labelFor(b[a][0])}. Press to rebind`} onClick={() => { setWait(wait === a ? null : a); setMsg(''); sound.press(); }}>{wait === a ? 'Press a key...' : <kbd>{labelFor(b[a][0])}</kbd>}</button>
       {dup.length > 0 && <em role="note">Shared with {dup.map(c => `P${c.player + 1} ${ACTION_LABEL[c.action]}`).join(', ')}</em>}</li>; })}</ul>
     <p className="st-note" role="status" aria-live="polite">{wait ? `Press the new key for ${ACTION_LABEL[wait]}. Esc cancels.` : msg || 'Select an action, then press the key you want.'}</p>
     <button type="button" className="st-btn" onClick={() => { reset(p); setMsg(`Player ${p + 1} controls reset.`); sound.press(); }}>Reset Player {p + 1} to default</button>
