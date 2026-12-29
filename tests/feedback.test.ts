@@ -28,7 +28,7 @@ describe('audio decisions', () => {
     expect(mixFor('battle', 'plan', false)).toEqual({ calm: 1 }); expect(mixFor('battle', 'plan', true)).toEqual({ calm: 1 });   // thinking stays calm, near death too; `calm` itself is the quieter recording
     expect(mixFor('battle', 'act', false).full).toBe(1); expect(mixFor('battle', 'act', false).calm ?? 0).toBe(0);
     expect(mixFor('battle', 'act', true).full).toBeGreaterThan(1);
-    expect(MIXES.menu.mode!.perc).toBeGreaterThan(MIXES.menu.menu!.perc ?? 0);                          // mode selection adds percussion on the same track
+    expect(MIXES.menu.mode!.full).toBeGreaterThan(MIXES.menu.menu!.full);   // choosing a mode brings the same song forward
     expect(CRITICAL_HP).toBe(25);
   });
 });
