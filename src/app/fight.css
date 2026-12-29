@@ -19,6 +19,9 @@
 .skip{position:absolute;right:var(--pad);top:clamp(10px,2vh,20px);padding:0}.fight[data-phase=replay] .skip{top:auto;bottom:24px}
 .cover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;background:#080d15f5}.cover h2{font-size:clamp(54px,9vw,140px);line-height:.88;color:var(--c)}.cover p{margin:0;font-size:24px}.cover .btn{min-height:60px;font-size:28px;margin-top:10px}.cover .back{padding:0;color:var(--dim)}
 .deck .caption{position:absolute;bottom:100%;left:0;right:0;margin:0;padding:34px 24px 10px;text-align:center;font-family:var(--ui);letter-spacing:.03em;font-size:23px;line-height:1.1;background:linear-gradient(transparent,#05090ec0);pointer-events:none}
+/* a super's film: the bars go, the picture is framed */
+.fight::before,.fight::after{content:"";position:absolute;inset:0 0 auto;height:8.5vh;background:#020305;transform:translateY(-101%);transition:transform .28s cubic-bezier(.16,1,.3,1)}.fight::after{inset:auto 0 0;transform:translateY(101%)}.fight[data-film]::before,.fight[data-film]::after{transform:none}
+.fight[data-film] :is(.hud,.combo,.shout,.floats){visibility:hidden}.fight[data-film] .skip{top:auto;bottom:0;height:8.5vh;z-index:1}
 /* the result: words on the left, the winner on the right (drawn in 3D) */
 .fight[data-phase=over] .hud{display:none}.fight .result{pointer-events:auto}
 .result{position:absolute;inset:0 auto 0 0;width:min(56vw,860px);padding:28px 0 max(34px,env(safe-area-inset-bottom)) calc(var(--pad)*1.6);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(12px,2.6vh,26px)}

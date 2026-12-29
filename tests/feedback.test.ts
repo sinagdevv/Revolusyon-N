@@ -88,5 +88,6 @@ describe('shipped audio manifests', () => {
     const p = 'public/audio/music/music.manifest.json'; if (!existsSync(p)) return; const m = read(p);
     for (const [name, t] of Object.entries<{ loopSeconds: number; stems: Record<string, { file: string }> }>(m.tracks)) { expect(t.loopSeconds, name).toBeGreaterThan(5); for (const s of Object.values(t.stems)) expect(existsSync(`public/audio/${s.file}`), s.file).toBe(true); }
     for (const [name, s] of Object.entries<{ file: string }>(m.stingers)) expect(existsSync(`public/audio/${s.file}`), name).toBe(true);
+    for (const [name, s] of Object.entries<{ file: string }>(m.scores)) expect(existsSync(`public/audio/${s.file}`), name).toBe(true);
   });
 });

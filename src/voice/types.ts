@@ -1,6 +1,6 @@
 /** Every voiced moment. Lines are written per slot; skills and supers add a key (the move id). */
 export type PoolSlot = 'hover' | 'pick' | 'intro' | 'atk' | 'heavy' | 'guard' | 'parry' | 'dodge' | 'hit' | 'hurt' | 'passive' | 'low' | 'win' | 'lose' | 'rematch' | 'idle';
-export type Slot = PoolSlot | 'skill' | 'super' | 'matchup' | 'announcer';
+export type Slot = PoolSlot | 'skill' | 'super' | 'film' | 'matchup' | 'announcer';
 export type Script = Record<PoolSlot, string[]> & { skill: Record<string, string[]>; super: Record<string, string[]> };
 /** SCRIPTED: written only. TEMPORARY: placeholder audio. RECORDED: a take exists. REVIEWED: a Filipino speaker has listened. APPROVED: signed off for release. */
 export type Status = 'SCRIPTED' | 'TEMPORARY' | 'RECORDED' | 'REVIEWED' | 'APPROVED';

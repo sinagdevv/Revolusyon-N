@@ -21,7 +21,7 @@ import { TrainingHud } from './training/TrainingHud';
 const EFFECT: Record<Effect, string> = { overtime: 'Overtime', mecha: 'Mecha Lola', twin: 'Duplicate', smoke: 'Locks hidden', guard: 'Bodyguard', slow: 'Slowed', bound: 'Tied up', blind: 'Blinded', law: 'New Ordinance' };
 const css = (o: Record<string, string | number>) => o as React.CSSProperties;
 export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => void; onMenu: () => void }) {
-  const { phase, S, hp, seat, caption, spot, replay, turns } = useStore(b.view), floats = useRef<HTMLDivElement>(null), hits = useRef<HTMLDivElement>(null), call = useRef<HTMLDivElement>(null), locks = useRef<HTMLDivElement[]>([]), drag = useRef<[number, number] | null>(null), main = useRef<HTMLButtonElement>(null);
+  const { phase, S, hp, seat, caption, spot, replay, turns, film } = useStore(b.view), floats = useRef<HTMLDivElement>(null), hits = useRef<HTMLDivElement>(null), call = useRef<HTMLDivElement>(null), locks = useRef<HTMLDivElement[]>([]), drag = useRef<[number, number] | null>(null), main = useRef<HTMLButtonElement>(null);
   useEffect(() => { const m = b.marks = new Marks(floats.current!, hits.current!, call.current!, locks.current, () => useSettings.getState().reducedMotion); m.warm(); return () => { m.clear(); b.marks = null; }; }, [b]);
   useEffect(() => { main.current?.focus({ preventScroll: true }); }, [phase, seat]);
   // the radial wheel stays mounted for a moment after planning ends, so it can close smoothly
@@ -29,12 +29,13 @@ export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => 
   useEffect(() => { b.planLift = layout === 'radial' ? .05 : .17; }, [b, layout]);
   useEffect(() => { if (phase === 'plan') { setShown(true); return; } const t = setTimeout(() => setShown(false), 190); return () => clearTimeout(t); }, [phase]);
   useEffect(() => { if (phase !== 'intro' && phase !== 'replay') return; const h = (e: KeyboardEvent) => { if (!e.repeat && ['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); if (phase === 'intro') b.skipIntro(); else b.skipReplay(); } }; addEventListener('keydown', h); return () => removeEventListener('keydown', h); }, [phase, b]);
+  useEffect(() => { if (film < 0) return; const h = (e: KeyboardEvent) => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) b.skipFilm(); } }; addEventListener('keydown', h, true); return () => removeEventListener('keydown', h, true); }, [film, b]);
   // Training: scripted opponent, coach and practice tools for this one battle. Never set up in VS BOT or PVP.
   const [train, setTrain] = useState<Session | null>(null);
   useEffect(() => { if (b.match.mode !== 'training') return; const s = new Session(b, b.match.drill ?? 'free'); setTrain(s); if (process.env.NODE_ENV === 'development') Object.assign(window, { train: s }); return () => { s.dispose(); setTrain(null); }; }, [b]);
   const plan = phase === 'plan', won = S.over === 3 ? -1 : S.over - 1, card = spot === 0 || spot === 1 ? fighter(S.f[spot].who) : null, who = (i: number) => b.pvp ? `Player ${i + 1}` : i ? (b.match.mode === 'training' ? 'Dummy' : 'Bot') : 'You';
-  return <div className="fight" data-phase={phase}>
-    <div className="catch" data-orbit={plan || undefined} onClick={() => { if (phase === 'intro') b.skipIntro(); }} onPointerDown={e => { if (plan) { e.currentTarget.setPointerCapture(e.pointerId); drag.current = [e.clientX, e.clientY]; } }} onPointerMove={e => { const d = drag.current; if (!d) return; b.turn(e.clientX - d[0], e.clientY - d[1]); drag.current = [e.clientX, e.clientY]; }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onWheel={e => b.zoom(Math.exp(e.deltaY * .001))} />
+  return <div className="fight" data-phase={phase} data-film={film >= 0 || undefined}>
+    <div className="catch" data-orbit={plan || undefined} onClick={() => { if (phase === 'intro') b.skipIntro(); else if (film >= 0) b.skipFilm(); }} onPointerDown={e => { if (plan) { e.currentTarget.setPointerCapture(e.pointerId); drag.current = [e.clientX, e.clientY]; } }} onPointerMove={e => { const d = drag.current; if (!d) return; b.turn(e.clientX - d[0], e.clientY - d[1]); drag.current = [e.clientX, e.clientY]; }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onWheel={e => b.zoom(Math.exp(e.deltaY * .001))} />
 
     {phase !== 'intro' && <header className="hud">{[0, 1].map(i => { const f = S.f[i], K = kit(f.who); return <section key={i} data-side={i} style={css({ '--c': b.colors[i] })} aria-label={`${b.names[i]}, ${Math.round(hp[i])} health`}>
       <HealthBar who={f.who} side={i as 0 | 1} hp={hp[i]} tag={b.pvp ? `P${i + 1}` : i ? 'BOT' : 'YOU'} name={b.names[i]} stack={f.stack} passive={K.stack} />
@@ -48,7 +49,8 @@ export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => 
     {phase === 'intro' && <>{card && (spot === 0 || spot === 1) && <div className="intro" key={spot} data-side={spot} style={css({ '--c': b.colors[spot] })}><p>{who(spot)}</p><h2>{card.name}</h2>{card.title && <h3>{card.title}</h3>}</div>}<button className="back skip" onClick={() => b.skipIntro()}>Skip</button></>}
     {phase === 'cover' && <div className="cover" style={css({ '--c': b.colors[seat] })} role="dialog" aria-label={`Pass to Player ${seat + 1}`}><h2>Pass to Player {seat + 1}</h2><p>Player {2 - seat}, look away while {b.names[seat]} picks.</p><button ref={main} className="btn main" onClick={() => b.ready()}>I&apos;m Player {seat + 1}</button><button className="back" onClick={onMenu}>Leave the fight</button></div>}
     {layout === 'radial' ? shown && <Radial key={`${S.turn}-${seat}`} b={b} open={plan} onLeave={onMenu} /> : plan && <Deck key={`${S.turn}-${seat}`} b={b} caption={caption} onLeave={onMenu} />}
-    {phase === 'replay' && <button className="back skip" onClick={() => b.skipReplay()}>Skip replay</button>}
+    {film >= 0 && <button className="back skip" onClick={() => b.skipFilm()}>Skip</button>}
+    {phase === 'replay' && film < 0 && <button className="back skip" onClick={() => b.skipReplay()}>Skip replay</button>}
     {train && <TrainingHud b={b} session={train} onFighters={onFighters} onMenu={onMenu} />}<ControlsKey show={plan} />
     {phase === 'over' && !train && b.match.mode !== 'training' && <Result b={b} S={S} won={won} who={who} onFighters={onFighters} onMenu={onMenu} />}
   </div>;

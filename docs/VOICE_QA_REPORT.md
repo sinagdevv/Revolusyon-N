@@ -1,5 +1,7 @@
 # Voice QA Report
 
+> **2026-12-29:** 25 lines were added for the films of the supers, with TEMPORARY AI voices (ElevenLabs `eleven_v4`, authorised by Vince). They decode, play and match their captions; loudness was measured (about -17 to -21 LUFS). Nobody has judged pronunciation or acting yet. The rest of this report is about the other 635 lines, which are still silent.
+
 ## Headline
 **The voice playback system is built and tested. No Filipino voice recordings exist yet.** Scripted lines: 635. Recordings available: **0**. Recordings reviewed: **0**. Every character is therefore currently silent in play. Nothing here says anything about how the voices *sound*: that cannot be judged until real performances exist, and must be judged by Filipino listeners.
 

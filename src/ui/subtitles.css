@@ -8,3 +8,8 @@
 @keyframes subIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sub { animation: none; } }
 @media (max-width: 900px) { .subs { width: 86vw; top: clamp(120px, 17vh, 200px); } }
+/* during a super's film: in the black band under the picture, so nothing in it is covered */
+body:has([data-film]) .subs { top: auto; bottom: 0; height: 8.5vh; width: min(70vw, 900px); align-content: center; font-size: min(20px, 3vh); }
+body:has([data-film]) .sub { padding: 0; background: none; border: 0; animation: none; gap: 0; }
+body:has([data-film]) .sub b { display: none; }
+@media (max-width: 900px) { body:has([data-film]) .subs { left: 14px; transform: none; width: calc(100vw - 120px); font-size: 15px; } body:has([data-film]) .sub { text-align: left; } }
