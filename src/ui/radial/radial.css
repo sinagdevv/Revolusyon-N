@@ -105,3 +105,8 @@
 
 /* measured (docs/VISUAL_PERFORMANCE_REPORT.md): transitions inside the wheel made its first uses cost repeated ~250 ms compositor stalls next to the WebGL canvas; state changes snap instead */
 .radial * { transition: none !important; }
+/* planning vs confirmation: the chip above the wheel says which one this is */
+.rstate { margin: 0; padding: 4px 10px; font-size: 13px; font-weight: 700; letter-spacing: .04em; background: rgba(20, 28, 48, .86); border-left: 4px solid #6b7b99; color: #f3ead9; }
+.rstate[data-s=planned] { border-color: #f2b21c; background: rgba(90, 64, 8, .9); }
+.rstate[data-s=blocked] { border-color: #e2432f; }
+.rstate[data-s=guess] { border-color: #9a63f0; }
