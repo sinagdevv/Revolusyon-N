@@ -44,8 +44,18 @@ See the generated tables in `docs/perf/*.json` via `summarize.mjs`. Summary of t
 
 Honest reading: no default-path speedup was achieved or claimed. The gains in this sprint are capabilities (presets, cap, Auto, recovery, a lighter Low tier), not a faster High.
 
-## Low preset (`docs/perf/after-low.json`, partial: the run was still going when this was written)
-Set through `localStorage` (`{"preset":"low"}`), so this is the real code path. Completed screens only: background scene load 6.5 s (default 9.8 s, before 20.2 s), JS heap 195 / 187 MB on menu / alley (default 247 / 243 MB), draw calls 47 and 19 (default 68 and 39), triangles in the menu street unchanged (514 k). Frame cadence on the menu street, alley: 139-144 fps cadence, p95 7.1-7.2 ms. Fighter-select numbers and bytes transferred for Low were not captured. Load-time figures vary 2x between runs on this shared machine, so read the direction, not the ratio.
+## Low preset (`docs/perf/after-low.json`, complete)
+Set through `localStorage` (`{"preset":"low"}`), so this is the real code path. Compared with the default-settings run:
+
+| | before | after (default) | after (Low) |
+|---|---|---|---|
+| Bytes transferred | 53.8 MB (GLB 44.9) | 53.8 MB | **29.9 MB (GLB 21.0)** |
+| Background scene load | 20.2 s | 9.8 s | **6.5 s** |
+| JS heap, menu street | 263 MB | 247 MB | 195 MB |
+| Fighter select: fps cadence / 1% low / p95 / worst | 125 / 36 / 13.9 / 62 ms | 82 / 48 / 20.7 / 21 ms | **110 / 70 / 14.0 / 20.9 ms** |
+| Draw calls (menu street / alley / fighter select) | 53 / 24 / 127 | 68 / 39 / 127 | 47 / 19 / 127 |
+
+Caveats: load times vary about 2x between runs on this shared machine, and frame numbers are display cadence (see above). Triangle counts are unchanged on Low (the geometry is the same); the saving is texture memory and bytes. The fighter-select draw calls are unchanged because the roster is the same eight models.
 
 ## Not done (and why)
 - **Fight-phase profiling, 10-restart memory test**: harness could not reliably drive a match; no numbers.
