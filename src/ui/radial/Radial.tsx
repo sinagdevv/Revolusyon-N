@@ -57,10 +57,11 @@ export function Radial({ b, open, idle, onLeave }: { b: Battle; open: boolean; i
 
   const note = useCallback((id: string) => { if (id !== 'ui.radial_open') audio.play(id, { gain: /move|skill/.test(id) ? .35 : .6 }); }, []);   // the wheel opens by itself every turn: that needs no sound
   const openCat = useCallback((c: WheelCat) => { lastCat = c; setCat(c); setLevel(1); const list = skillsOf(b.eyes(), live.current.who, c), sel = list.findIndex(m => m.id === live.current.selected); setFocus(sel >= 0 ? sel : Math.max(0, list.findIndex(m => !why(b.eyes(), live.current.who, m.id, b.v.draft[live.current.who])))); guard.current.changed(performance.now()); note('ui.radial_category'); b.ui?.({ kind: 'category', cat: c }); }, [b, note]);
-  const back = useCallback(() => {
-    const L = live.current; if (!L.open) return;
-    if (L.level === 1) { setLevel(0); setFocus(CATS.findIndex(c => c.cat === L.cat)); guard.current.changed(performance.now()); note('ui.radial_cancel'); b.ui?.({ kind: 'cancel' }); return; }
-    if (L.selected) { b.patch(L.who, { id: null }); note('ui.radial_cancel'); b.ui?.({ kind: 'cancel' }); }
+  const back = useCallback((): boolean => {
+    const L = live.current; if (!L.open) return true;
+    if (L.level === 1) { setLevel(0); setFocus(CATS.findIndex(c => c.cat === L.cat)); guard.current.changed(performance.now()); note('ui.radial_cancel'); b.ui?.({ kind: 'cancel' }); return true; }
+    if (L.selected) { b.patch(L.who, { id: null }); note('ui.radial_cancel'); b.ui?.({ kind: 'cancel' }); return true; }
+    return false;
   }, [b, note]);
   const choose = useCallback((m: Move) => {
     const L = live.current, now = performance.now();
@@ -95,7 +96,7 @@ export function Radial({ b, open, idle, onLeave }: { b: Battle; open: boolean; i
   const keys = useRef((_: KeyboardEvent) => {});
   useEffect(() => { keys.current = e => {
     const L = live.current; if (!L.open || e.ctrlKey || e.metaKey || e.altKey) return;
-    const el = document.activeElement as HTMLElement | null; if (el?.matches('input,select,textarea,.dial')) return; const k = e.key, K = k.toUpperCase(), now = performance.now();
+    const el = document.activeElement as HTMLElement | null; if (el?.matches('input,select,textarea,.dial') || el?.closest('dialog,[aria-modal=true]')) return; /* a pause menu or dialog has the keyboard */ const k = e.key, K = k.toUpperCase(), now = performance.now();
     const dir: Record<string, number> = { ArrowUp: 90, W: 90, ArrowDown: 270, S: 270, ArrowLeft: 180, A: 180, ArrowRight: 0, D: 0 }, a = k in dir ? dir[k] : K in dir ? dir[K] : null;
     if (a !== null) { if (!rep.current.ok(now, e.repeat)) { e.preventDefault(); return; } const i = toward(a, L.items.map(x => x.angle), L.focus); if (i !== L.focus) { setFocus(i); note(L.level === 0 ? 'ui.radial_move' : 'ui.radial_skill'); } e.preventDefault(); return; }
     if (K === 'Q' || K === 'E') {
@@ -104,7 +105,7 @@ export function Radial({ b, open, idle, onLeave }: { b: Battle; open: boolean; i
     }
     const nk = byNumber(k, L.n); if (nk !== null && /^[1-9]$/.test(k)) { activate(nk); setFocus(nk); e.preventDefault(); return; }
     if ((k === 'Enter' || k === ' ') && !e.repeat) { activate(L.focus); e.preventDefault(); return; }
-    if (k === 'Escape') { if (!e.repeat) back(); e.preventDefault(); return; }
+    if (k === 'Escape') { if (!e.repeat && !back()) dispatchEvent(new Event('rev:pause')); e.preventDefault(); return; }   // nothing left to cancel: Esc opens the pause menu
     if (K === 'H' && !e.repeat) { setMore(v => !v); note('ui.help'); e.preventDefault(); return; }
     if (K === 'G' && !e.repeat) { setGuess(v => !v); setLevel(0); note('ui.radial_category'); e.preventDefault(); return; }
     if (K === 'X' && !e.repeat) { const h = kit(b.v.S.f[L.who].who).moves.find(m => m.id === 'hold'); if (h) choose(h); e.preventDefault(); return; }
@@ -115,11 +116,11 @@ export function Radial({ b, open, idle, onLeave }: { b: Battle; open: boolean; i
   // controller: stick points at a segment, D-pad steps, A selects, B backs out, LB / RB change category
   useEffect(() => {
     let raf = 0, was: boolean[] = [], held = 0; const poll = () => {
-      raf = requestAnimationFrame(poll); const pad = navigator.getGamepads?.().find(p => p && p.connected); if (!pad || !live.current.open) return;
+      raf = requestAnimationFrame(poll); const pad = navigator.getGamepads?.().find(p => p && p.connected); if (!pad || !live.current.open) return; if (document.querySelector('dialog[open],[aria-modal=true]')) { was = pad.buttons.map(x => x.pressed); return; }   // a menu on top has the pad
       const L = live.current, now = performance.now(), btn = pad.buttons.map(x => x.pressed), edge = (i: number) => btn[i] && !was[i];
       const a = stick(pad.axes[0] ?? 0, pad.axes[1] ?? 0); if (a !== null) { const i = toward(a, L.items.map(x => x.angle), L.focus); if (i !== L.focus) { setFocus(i); note(L.level === 0 ? 'ui.radial_move' : 'ui.radial_skill'); } }
       const dp = [[12, 90], [13, 270], [14, 180], [15, 0]].find(([i]) => btn[i]); if (dp && now - held > 170) { held = now; const i = toward(dp[1], L.items.map(x => x.angle), L.focus); if (i !== L.focus) { setFocus(i); note(L.level === 0 ? 'ui.radial_move' : 'ui.radial_skill'); } }
-      if (edge(0)) activate(L.focus); if (edge(1)) back();
+      if (edge(0)) activate(L.focus); if (edge(1) && !back()) dispatchEvent(new Event('rev:pause'));
       if (edge(4) || edge(5)) { const d = edge(5) ? 1 : -1, ci = CATS.findIndex(c => c.cat === L.cat); if (L.level === 0) { setFocus(around(L.focus, d, 5)); } else openCat(CATS[around(ci, d, 5)].cat); }
       was = btn;
     }; raf = requestAnimationFrame(poll); return () => cancelAnimationFrame(raf);
