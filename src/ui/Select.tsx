@@ -112,7 +112,7 @@ export function Select({ e, alley, cafe, town, arenas, onLeave }: { e: Engine; a
 
     {/* the roster: eight portraits rendered from the game models; the selected one lifts, P1's pick is marked in the second round */}
     {picking && <div className="roster" role="group" aria-label="Roster">{RING.map(id => { const c = fighter(id), mine = m.step === 'p2' && m.p1 === id; return <button key={id} type="button" className="rtile" style={css(c)} data-on={(seen ?? over) === id ? '' : undefined} aria-label={c.name} onPointerEnter={() => { if (id !== over) { sound.hover(); setOver(id); } }} onPointerLeave={() => setOver(null)} onClick={() => open(id)}><img src={`/portraits/${id}.webp`} alt="" draggable={false} /><span>{c.name.split(' ')[0]}</span>{mine && <i>{m.mode === 'pvp' ? 'P1' : 'YOU'}</i>}</button>; })}<button type="button" className="rtile rrand" onClick={random}><b aria-hidden="true">?</b><span>Random</span></button></div>}
-    {inArena && !arenas && <><button className="back" style={{ position: 'absolute', left: 'var(--pad)', top: 'var(--pad)', zIndex: 5 }} onClick={back}><span aria-hidden="true">‹ </span>Back</button><p className="center" role="status">Loading the arenas</p></>}
+    {inArena && !arenas && <><button className="back" style={{ position: 'absolute', left: 'var(--pad)', top: 'var(--pad)', zIndex: 5 }} onClick={back}><span aria-hidden="true">â€¹ </span>Back</button><p className="center" role="status">Loading the arenas</p></>}
     {inArena && arenas && <StageSelect arenas={arenas} locked={m.step === 'ready'} onBack={back} onPick={id => { setSeen(null); setOver(null); go(next.arena(useMatch.getState(), id)); }} />}
   </div>;
 }
