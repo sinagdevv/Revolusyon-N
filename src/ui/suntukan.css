@@ -1,0 +1,58 @@
+/* Suntukan: what the real-time mode adds to the fight screen */
+.skt kbd{font-family:var(--pixel);font-weight:400}
+.skt-wins{display:flex;align-items:center;gap:8px;margin:4px 0 0;min-height:22px;font-size:20px;line-height:1;text-shadow:0 2px 0 #05090e}
+.skt-wins i{width:26px;height:12px;transform:skewX(-24deg);background:#05090eb0;box-shadow:inset 0 0 0 2px #f3ead966}.skt-wins i[data-on]{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.skt-wins span{margin-left:8px;color:var(--gold)}section[data-side="1"]>.skt-wins{flex-direction:row-reverse}section[data-side="1"]>.skt-wins span{margin:0 8px 0 0}
+.skt .combo{top:27%}
+
+.skt-foot{position:absolute;inset:auto 0 0;padding:40px max(var(--pad),env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:end;gap:24px;background:linear-gradient(transparent,#05090eb8)}
+.skt-foot section{width:min(400px,40vw);display:grid;gap:7px}.skt-foot section[data-side="1"]{justify-items:end}
+.skt-sp{display:flex;gap:10px}.skt-foot section[data-side="1"] .skt-sp{flex-direction:row-reverse}
+.skt-sp>span{position:relative;display:grid;justify-items:center;gap:3px}.skt-sp .skill-icon{display:block}
+/* the wait runs down over the picture */
+.skt-sp i{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:9px;background:#05090ed0;transform-origin:50% 0;transform:scaleY(var(--cd))}
+.skt-sp kbd{font-size:20px;line-height:1;text-shadow:0 2px 0 #05090e}
+.skt-meter{position:relative;width:100%;height:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;transform:skewX(-20deg)}
+.skt-meter i{position:relative;overflow:hidden;background:#05090ec0;box-shadow:inset 0 0 0 2px #f3ead94d}
+.skt-meter i::after{content:"";position:absolute;inset:0;background:linear-gradient(#8fe4ff,#2a8fe0);transform-origin:0 50%;transform:scaleX(clamp(0,calc(var(--m,0)*3 - var(--n)),1))}
+.skt-meter i:nth-child(1){--n:0}.skt-meter i:nth-child(2){--n:1}.skt-meter i:nth-child(3){--n:2}
+.skt-meter[data-full] i::after{background:linear-gradient(#ffe9a0,#f0a020)}
+.skt-foot section[data-side="1"] .skt-meter{transform:scaleX(-1) skewX(-20deg)}
+.skt-burst{position:relative;width:62%;height:20px;font-size:18px;line-height:20px;color:var(--dim)}.skt-burst i{position:absolute;left:0;right:0;bottom:-3px;height:4px;background:#ff7a3c;transform-origin:0 50%;transform:scaleX(var(--b,0))}
+.skt-burst[data-full]{color:#ff9a5c}.skt-foot section[data-side="1"] .skt-burst{text-align:right}.skt-foot section[data-side="1"] .skt-burst i{transform-origin:100% 50%}
+.skt-pause{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:0 14px}.skt-pause kbd{margin-left:6px;color:var(--dim)}
+
+/* paused */
+.skt[data-paused]>:is(.hud,.skt-foot,.floats,.combo,.shout){visibility:hidden}.skt[data-demo]>:is(.floats,.combo){visibility:visible}.skt[data-demo] .combo{left:auto;right:var(--pad);top:22%;text-align:right;transform-origin:100% 50%}
+.skt-menu{position:absolute;inset:0;pointer-events:auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,3vh,30px);padding-left:clamp(28px,8vw,150px);background:linear-gradient(100deg,#05090ef5 26%,#05090ea8 56%,#05090e40);animation:sktin .26s cubic-bezier(.16,1,.3,1)}
+.skt-menu h2{margin:0;font-weight:400;font-size:clamp(76px,min(12vw,20vh),200px);line-height:.8;color:var(--ink);text-shadow:.03em .035em 0 #05060b}
+.skt-menu nav{display:grid;justify-items:start;gap:2px}
+.skt-menu nav button{min-height:56px;padding:0 26px 0 0;border:0;background:none;color:var(--ink);font-size:clamp(30px,min(3.4vw,6.4vh),52px);line-height:1;text-align:left;cursor:pointer;text-shadow:0 3px 0 #05060b;transition:transform .16s cubic-bezier(.16,1,.3,1),color .12s}
+.skt-menu nav button:is(:hover,:focus-visible){color:var(--gold);transform:translateX(18px);outline:0}
+@keyframes sktin{from{opacity:0;transform:translateX(-30px)}}
+.skt-set{position:absolute;inset:0;--p:0;background:#05090e80}/* past 1, so that the last of the long list of rows arrives too */.skt-set[data-open]{--p:2}.skt-set .options{pointer-events:auto}.skt-set .board{transition:transform .26s cubic-bezier(.16,1,.3,1)}.skt-set .board :is(h2,.row,footer){transition:opacity .2s .08s,transform .26s cubic-bezier(.16,1,.3,1) .06s}
+
+/* character moves: the list on the left, the lesson on the right */
+.skt-moves{position:absolute;inset:0;pointer-events:none}
+.skt-list{position:absolute;inset:0 auto 0 0;width:min(620px,48vw);display:flex;flex-direction:column;pointer-events:auto;background:#0a1118f5;clip-path:polygon(0 0,100% 0,calc(100% - 44px) 100%,0 100%);padding:18px 62px 0 max(24px,env(safe-area-inset-left));animation:sktin .26s cubic-bezier(.16,1,.3,1)}
+.skt-list header{display:flex;flex-wrap:wrap;align-items:center;gap:2px 22px}.skt-list header>div{display:flex;gap:22px}
+.skt-list header div button{min-height:44px;padding:0;border:0;border-bottom:4px solid transparent;background:none;color:var(--dim);font-size:26px;line-height:1;cursor:pointer}.skt-list header div button[aria-pressed=true]{color:var(--c);border-color:var(--c)}.skt-list header div button:hover{color:var(--ink)}
+.skt-moves::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(min(620px,48vw) + 9px);background:var(--c);clip-path:polygon(0 0,100% 0,calc(100% - 44px) 100%,0 100%);animation:sktin .26s cubic-bezier(.16,1,.3,1)}
+.skt-scroll{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:4px 10px 40px 0;scrollbar-color:var(--c) transparent;scrollbar-width:thin}
+.skt-scroll h3{margin:18px 0 4px;font-weight:400;font-size:26px;line-height:1;color:var(--c)}.skt-scroll>p{margin:0;font-size:22px;line-height:1.15}
+.skt-scroll ul{margin:0;padding:0;list-style:none}
+.skt-scroll li button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px;width:100%;min-height:52px;padding:7px 10px;border:0;border-bottom:1px solid #f3ead91f;background:none;color:var(--ink);text-align:left;font-size:22px;line-height:1.05;cursor:pointer}
+.skt-scroll li button b{grid-column:2;font-weight:400}.skt-scroll li .skill-icon{grid-row:1/3}.skt-scroll li small{grid-column:2/4;font-size:19px;color:var(--dim)}
+.skt-scroll li button:hover{background:#f3ead912}.skt-scroll li button[aria-pressed=true]{background:#f3ead91f;box-shadow:inset 5px 0 0 var(--c)}.skt-scroll li button[aria-pressed=true] small{color:var(--ink)}
+.skt-script{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 10px;max-width:260px}.skt-script>span{display:flex;align-items:center;gap:2px}.skt-script em{font-style:normal;font-size:18px;color:var(--dim);margin-right:3px}
+.skt-script kbd{min-width:24px;padding:3px 5px 4px;text-align:center;font-size:20px;line-height:1;color:var(--ink);background:#05090e;box-shadow:inset 0 0 0 2px #f3ead966}
+.skt-script [data-on] kbd{color:#05090e;background:var(--gold);box-shadow:none}.skt-script [data-next] kbd{box-shadow:inset 0 0 0 2px var(--gold)}
+.skt-moves aside{position:absolute;left:min(620px,48vw);right:0;bottom:max(18px,env(safe-area-inset-bottom));padding-inline:20px var(--pad);display:grid;justify-items:center;gap:10px;text-align:center;text-shadow:0 2px 0 #05060b,0 0 12px #05060b}
+.skt-moves aside h2{margin:0;font-weight:400;font-size:clamp(34px,4.4vw,72px);line-height:.9;color:var(--c)}.skt-moves aside p{margin:0;font-size:24px;line-height:1.05}
+.skt-keys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.skt-keys kbd{display:grid;justify-items:center;gap:2px;width:62px;padding:7px 0 6px;font-size:28px;line-height:1;background:#05090ed9;box-shadow:inset 0 0 0 2px #f3ead94d}.skt-keys kbd:nth-child(5){margin-left:16px}.skt-keys small{font-size:17px;color:var(--dim)}
+.skt-keys kbd[data-down]{color:#05090e;background:var(--gold);box-shadow:0 0 18px var(--gold);transform:translateY(3px);text-shadow:none}.skt-keys kbd[data-down] small{color:#05090e}
+
+@media(max-width:900px){.skt-sp{gap:6px}.skt-foot section{width:38vw}.skt-sp>span:nth-child(n+3){display:none}}
+@media(max-aspect-ratio:1/1){.skt-moves::before{display:none}.skt-list{inset:auto 0 0;width:auto;height:56%;clip-path:none;padding:10px 16px 0;background:#0a1118f5;border-top:6px solid var(--c)}.skt-moves aside{left:0;bottom:57%}.skt-moves aside p{display:none}.skt-moves .skt-keys{display:none}.skt-script{max-width:190px}}
+@media(max-height:620px) and (min-aspect-ratio:1/1){.skt-moves aside p{display:none}.skt-keys kbd{padding:4px 0}}
+@media(prefers-reduced-motion:reduce){.skt-menu,.skt-list{animation:none}.skt-menu nav button,.skt-set .board,.skt-set .board *{transition:none!important}}

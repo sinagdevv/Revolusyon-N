@@ -4,6 +4,7 @@ import type { Engine } from '@/engine/engine';
 import type { Alley, AlleySign } from '@/engine/scenes/alley';
 import type { Arenas } from '@/engine/scenes/arenas';
 import type { Barangay } from '@/engine/scenes/barangay';
+import type { Cafe } from '@/engine/scenes/cafe';
 import { sound } from '@/engine/sound';
 import { voice } from '@/voice';
 import { audio, music } from '@/audio';
@@ -12,6 +13,7 @@ import { canFight } from '@/battle/rules/rules';
 import { mirrored, next, START, useMatch, type Level, type Match } from '@/state/match';
 import type { Drill } from '@/training/scenario';
 import { useProgress } from '@/training/progress';
+import { CafeSigns } from './CafeSigns';
 import { StageSelect } from './stages/StageSelect';
 import { last as lastStage } from './stages/last';
 
@@ -33,42 +35,45 @@ function Moves({ f }: { f: Fighter }) {
   </div>;
 }
 
-/** Everything between the main page and the fight: mode, both fighters, arena. The 3D scenes behind it follow these choices. */
-export function Select({ e, alley, town, arenas, onLeave }: { e: Engine; alley: Alley; town: Barangay | null; arenas: Arenas | null; onLeave: () => void }) {
+/** Everything between the main page and the fight: who plays, which game, both fighters, arena. The 3D scenes behind it follow these choices. */
+export function Select({ e, alley, cafe, town, arenas, onLeave }: { e: Engine; alley: Alley; cafe: Cafe | null; town: Barangay | null; arenas: Arenas | null; onLeave: () => void }) {
   const m = useMatch(), go = useMatch(s => s.go), [seen, setSeen] = useState<string | null>(null), [over, setOver] = useState<string | null>(null), tag = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), dots = useRef<Record<string, HTMLButtonElement | null>>({});
   const picking = m.step === 'p1' || m.step === 'p2', f = seen ? fighter(seen) : null, inArena = m.step === 'arena' || m.step === 'ready', twin = m.step === 'p2' && seen === m.p1;
   const who = m.step === 'p1' ? 'Player 1' : 'Player 2';
 
   // which 3D scene is on. Every change of scene goes through e.swap, so nothing ever cuts or fades to black
-  const where = m.step === 'mode' ? 'alley' : picking ? 'town' : 'arenas', last = useRef<string | null>(null);
+  const where = m.step === 'mode' ? 'alley' : m.step === 'game' ? 'cafe' : picking ? 'town' : 'arenas', last = useRef<string | null>(null);
   useEffect(() => {
     const came = last.current;
-    if (where === 'alley') { e.swap(alley); alley.enter(came !== 'town'); sound.ambience('night'); music.play('menu', 'mode'); }
-    if (where === 'town' && town) { e.swap(town, came === 'alley' ? 1.1 : .9); town.enter(came === 'alley'); sound.ambience('barangay'); music.play('select', 'select'); }
+    if (where === 'alley') { e.swap(alley); alley.enter(came === null || came === 'arenas'); sound.ambience('night'); music.play('menu', 'mode'); }
+    if (where === 'cafe' && cafe) { e.swap(cafe, 1.1); cafe.enter(came === 'alley'); sound.ambience('night'); music.play('menu', 'mode'); }
+    if (where === 'town' && town) { const on = came === 'alley' || came === 'cafe'; e.swap(town, on ? 1.1 : .9); town.enter(on); sound.ambience('barangay'); music.play('select', 'select'); }
     if (where === 'arenas') { if (!arenas) return; const { p1, p2 } = useMatch.getState(); void arenas.fighters(p1!, p2!); e.swap(arenas); arenas.enter(lastStage.id); }
     const t = setTimeout(() => { last.current = where; }); return () => { clearTimeout(t); if (where === 'arenas') arenas?.leave(); };
-  }, [where, e, alley, town, arenas]);
+  }, [where, e, alley, cafe, town, arenas]);
   useEffect(() => { if (arenas) arenas.picked = m.step === 'ready'; }, [m.step, arenas, inArena]);
   useEffect(() => { if (inArena || !town) return; town.choose(seen); if (seen) town.tint(seen, twin); }, [seen, twin, town, inArena]);
-  useEffect(() => { alley.nextReady = !!town; }, [alley, town]);
+  useEffect(() => { if (cafe) cafe.nextReady = !!town; }, [cafe, town]);
   useEffect(() => { if (town) town.hover = over; }, [over, town]);
   useEffect(() => { if (picking && over) voice.hover(over); else voice.hoverEnd(); }, [over, picking]);
   useEffect(() => { if (m.step === 'p1') voice.announce('select', .6, 90000); return () => voice.hoverEnd(); }, [m.step]);
   // put the keyboard where the next choice is
-  useEffect(() => { const q = m.step === 'mode' ? '.sign' : m.step === 'arena' ? '.stagesel .tile[aria-pressed=true]' : m.step === 'ready' ? '.done .main' : '.ring button'; box.current?.querySelector<HTMLElement>(q)?.focus({ preventScroll: true }); }, [m.step]);
+  useEffect(() => { const q = m.step === 'mode' || m.step === 'game' ? '.sign' : m.step === 'arena' ? '.stagesel .tile[aria-pressed=true]' : m.step === 'ready' ? '.done .main' : '.ring button'; box.current?.querySelector<HTMLElement>(q)?.focus({ preventScroll: true }); }, [m.step]);
 
   const open = useCallback((id: string | null) => { if (id) { sound.fighterHover(); void audio.preloadFighter(id); } setSeen(id); setOver(null); }, []);
   const step = (n: Match) => { const picked = m.step === 'p1' ? n.p1 : m.step === 'p2' ? n.p2 : null; if (picked) { sound.fighterLock(picked); voice.pick(picked); } else { sound.confirm(); sound.accent(); } setSeen(null); setOver(null); go(n); };
   const [levels, setLevels] = useState(false), [drills, setDrills] = useState(false), [gone, setGone] = useState(false), signs = useRef<Partial<Record<AlleySign, HTMLButtonElement | null>>>({});
   useEffect(() => { alley.levels(levels && m.step === 'mode'); alley.drills(drills && m.step === 'mode'); }, [alley, levels, drills, m.step]);
   const back = useCallback(() => {
-    if (alley.flying && useMatch.getState().step === 'mode') return; if (levels) { sound.hover(); setLevels(false); signs.current.sign_bot?.focus(); return; } if (drills) { sound.hover(); setDrills(false); signs.current.sign_training?.focus(); return; }
+    if (alley.flying && useMatch.getState().step === 'mode' || cafe?.flying) return; if (levels) { sound.hover(); setLevels(false); signs.current.sign_bot?.focus(); return; } if (drills) { sound.hover(); setDrills(false); signs.current.sign_training?.focus(); return; }
     if (seen) { sound.hover(); setSeen(null); dots.current[seen]?.focus(); return; } const n = next.back(useMatch.getState()); sound.press(); setOver(null); if (n) go(n); else { go(START); onLeave(); }
-  }, [seen, go, onLeave, alley, levels, drills]);
+  }, [seen, go, onLeave, alley, cafe, levels, drills]);
   useEffect(() => { const k = (x: KeyboardEvent) => { if (x.key === 'Escape') { x.preventDefault(); back(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [back]);
   // the alley's signs: real buttons laid over them, moved along with the camera
   useEffect(() => { if (m.step !== 'mode') return; let raf = 0; const loop = () => { raf = requestAnimationFrame(loop); for (const [id, b] of Object.entries(signs.current)) { const q = b && alley.rect(id as AlleySign, innerWidth, innerHeight); if (!b) continue; b.style.visibility = q ? 'visible' : 'hidden'; if (!q) continue; const w = Math.max(44, q.w + 8), h = Math.max(LEVEL_SIGNS.some(l => l[0] === id) || DRILL_SIGNS.some(l => l[0] === id) ? 0 : 44, q.h + 6); b.style.transform = `translate(${q.x + q.w / 2 - w / 2}px,${q.y + q.h / 2 - h / 2}px)`; b.style.width = w + 'px'; b.style.height = h + 'px'; } }; loop(); return () => cancelAnimationFrame(raf); }, [m.step, alley, levels, drills]);
-  const leave = (id: AlleySign, n: Match) => { if (alley.flying) return; sound.press(); sound.whip(); setGone(true); alley.fly(id, () => { setGone(false); setLevels(false); setDrills(false); go(n); }); };
+  // the way out of the alley leads to the café, or for training straight to the barangay: wait for whichever it is
+  const flight = useRef(false); useEffect(() => { alley.nextReady = flight.current ? !!town : !!cafe; }, [alley, cafe, town]);
+  const leave = (id: AlleySign, n: Match) => { if (alley.flying) return; sound.press(); sound.whip(); setGone(true); flight.current = n.mode === 'training'; alley.nextReady = flight.current ? !!town : !!cafe; alley.fly(id, () => { setGone(false); setLevels(false); setDrills(false); go(n); }); };
   const sign = (id: AlleySign, label: string, press: () => void) => <button key={id} ref={b => { signs.current[id] = b; }} className="sign" aria-label={label} onPointerEnter={() => { if (alley.hover !== id) sound.hover(); alley.hover = id; }} onPointerLeave={() => { alley.hover = null; }} onFocus={() => { alley.hover = id; }} onBlur={() => { alley.hover = null; }} onClick={press} />;
 
   // the name over whoever the pointer is on
@@ -82,12 +87,15 @@ export function Select({ e, alley, town, arenas, onLeave }: { e: Engine; alley: 
     {picking && <div className="catch" data-hot={over ? '' : undefined} onPointerMove={x => { if (x.pointerType === 'touch') return; const id = spot(x); if (id !== over) { if (id) sound.hover(); setOver(id); } }} onPointerLeave={() => setOver(null)} onClick={x => { const id = spot(x as unknown as React.PointerEvent); if (id && id !== seen) open(id); else if (!id && seen) back(); }} />}
     {!inArena && <header>{!gone && <button className="back" onClick={back}><span aria-hidden="true">‹ </span>Back</button>}
       {m.step === 'mode' && !gone && <h2>{levels ? 'How tough a bot?' : drills ? 'Training' : 'Who\'s fighting?'}</h2>}
+      {m.step === 'game' && !gone && <h2>What&apos;s the game?</h2>}
       {picking && !f && <h2>{m.mode !== 'pvp' ? (m.step === 'p1' ? 'Choose your fighter' : 'Choose who you fight') : `${who}, choose your fighter`}</h2>}
       {picking && !f && <button className="back random" onClick={random}>Random</button>}
     </header>}
 
     {m.step === 'mode' && !gone && <nav aria-label="Who's fighting?" onKeyDown={arrows}>
       {sign('sign_bot', 'Versus bot, 1 player', () => { sound.press(); setDrills(false); setLevels(v => !v); })}{levels && LEVEL_SIGNS.map(([id, l]) => sign(id, `Bot: ${l}`, () => leave(id, next.mode(m, 'bot', l))))}{sign('sign_training', 'Training, tutorial and free practice', () => { sound.press(); setLevels(false); setDrills(v => !v); })}{drills && DRILL_SIGNS.map(([id, d, label]) => sign(id, label, () => { const first = !useProgress.getState().seen; if (first) useProgress.getState().mark({ seen: true }); const n = next.drill(m, first ? 'tutorial' : d); if (n.arena) lastStage.id = n.arena; leave(id, n); }))}{sign('sign_pvp', 'Player versus player, 2 players', () => leave('sign_pvp', next.mode(m, 'pvp')))}</nav>}
+
+    {m.step === 'game' && cafe && <CafeSigns cafe={cafe} busy={setGone} onPick={g => go(next.game(useMatch.getState(), g))} />}
 
     {picking && o && !f && <div ref={tag} className="tag" style={css(o)} aria-hidden="true"><b>{o.name}</b>{o.title && <span>{o.title}</span>}{m.step === 'p2' && m.p1 === o.id && <span>{m.mode === 'pvp' ? 'Player 1 has this one' : 'Your fighter'}</span>}</div>}
     {picking && f && <section className="card" style={css(f)} aria-label={f.name}>
