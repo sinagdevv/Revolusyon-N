@@ -91,7 +91,7 @@ export function Select({ e, alley, town, arenas, onLeave }: { e: Engine; alley: 
 
     {picking && o && !f && <div ref={tag} className="tag" style={css(o)} aria-hidden="true"><b>{o.name}</b>{o.title && <span>{o.title}</span>}{m.step === 'p2' && m.p1 === o.id && <span>{m.mode === 'pvp' ? 'Player 1 has this one' : 'Your fighter'}</span>}</div>}
     {picking && f && <section className="card" style={css(f)} aria-label={f.name}>
-      <div className="head"><h2>{f.name}</h2>{f.title && <p className="title">{f.title}</p>}</div>
+      <div className="head"><img className="cportrait" src={`/portraits/${f.id}.webp`} alt="" draggable={false} /><h2>{f.name}</h2>{f.title && <p className="title">{f.title}</p>}</div>
       <div className="passive"><h3>{f.passive.name}</h3><p>{f.passive.text}</p></div>
       <Moves f={f} key={f.id} />
       <div className="act"><button className="btn main pick" disabled={!canFight(f.id)} onClick={() => step(next.fighter(m, f.id))}>{!canFight(f.id) ? 'Not ready to fight yet' : `${m.step === 'p2' && m.mode !== 'pvp' ? 'Fight against' : 'Select'} ${f.name}`}</button><button className="btn" aria-label="Previous fighter" onClick={() => beside(-1)}>‹</button><button className="btn" aria-label="Next fighter" onClick={() => beside(1)}>›</button></div>
@@ -99,6 +99,8 @@ export function Select({ e, alley, town, arenas, onLeave }: { e: Engine; alley: 
     {/* the fighters themselves are the buttons; these stand in for them on the keyboard and in screen readers */}
     {picking && <nav className="ring" aria-label="Fighters" onKeyDown={arrows}>{RING.map(id => { const c = fighter(id); return <button key={id} ref={b => { dots.current[id] = b; }} aria-pressed={seen === id} aria-label={c.name + (m.p1 === id && m.step === 'p2' ? `, picked by ${m.mode === 'pvp' ? 'player 1' : 'you'}` : '')} onFocus={x => { if (x.currentTarget.matches(':focus-visible')) setOver(id); }} onBlur={() => setOver(null)} onClick={() => open(id)} />; })}</nav>}
 
+    {/* the roster: eight portraits rendered from the game models; the selected one lifts, P1's pick is marked in the second round */}
+    {picking && <div className="roster" role="group" aria-label="Roster">{RING.map(id => { const c = fighter(id), mine = m.step === 'p2' && m.p1 === id; return <button key={id} type="button" className="rtile" style={css(c)} data-on={(seen ?? over) === id ? '' : undefined} aria-label={c.name} onPointerEnter={() => { if (id !== over) { sound.hover(); setOver(id); } }} onPointerLeave={() => setOver(null)} onClick={() => open(id)}><img src={`/portraits/${id}.webp`} alt="" draggable={false} /><span>{c.name.split(' ')[0]}</span>{mine && <i>{m.mode === 'pvp' ? 'P1' : 'YOU'}</i>}</button>; })}<button type="button" className="rtile rrand" onClick={random}><b aria-hidden="true">?</b><span>Random</span></button></div>}
     {inArena && !arenas && <p className="center" role="status">Loading the arenas</p>}
     {inArena && arenas && <StageSelect arenas={arenas} locked={m.step === 'ready'} onBack={back} onPick={id => { setSeen(null); setOver(null); go(next.arena(useMatch.getState(), id)); }} />}
   </div>;

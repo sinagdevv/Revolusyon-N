@@ -157,8 +157,9 @@ export class Battle implements Stage {
     this.G.forEach((f, i) => { f.mecha = has(S.f[i], 'mecha'); });
     if (!q || has(S.f[seat], 'blind')) { this.floor.hide(); this.G.forEach(f => f.show(false)); this.gshow.done = true; return; }
     const T = resolve(S, [this.full(0), this.full(1)]), c = this.full(seat), d = (Math.sign(S.f[1 - seat].x - S.f[seat].x) || 1) * (c.flip ? -1 : 1), aim = q.kind === 'proj' ? Math.sign(c.aim.x) || d : d;
-    this.floor.show(T.moved[seat].x, isAttack(q) ? Math.min(9.2, q.range) * aim : 0, q.kind === 'trap' ? S.f[seat].x + d * c.dist : null, s.ghosts ? T.end.map(p => p.x) : [T.moved[seat].x, null], [this.F[0].tones[0], this.F[1].tones[0]], seat);
-    if (s.ghosts) { this.gshow.play(T); this.loop = 0; this.G.forEach(f => { f.show(true); f.snap('idle'); }); } else { this.G.forEach(f => f.show(false)); this.gshow.done = true; }
+    this.floor.show(T.moved[seat].x, isAttack(q) ? Math.min(9.2, q.range) * aim : 0, q.kind === 'trap' ? S.f[seat].x + d * c.dist : null, [0, 1].map(i => i === seat ? (s.ghosts ? T.end[i].x : T.moved[seat].x) : null),   // only the person planning sees their own predicted spot
+     [this.F[0].tones[0], this.F[1].tones[0]], seat);
+    if (s.ghosts) { this.gshow.play(T); this.loop = 0; this.G.forEach((f, i) => { f.show(i === seat); f.snap('idle'); }); }   /* one translucent preview: the planner's, never the opponent's */ else { this.G.forEach(f => f.show(false)); this.gshow.done = true; }
   }
   /** the deck's switches changed */
   refresh() { this.preview(); }

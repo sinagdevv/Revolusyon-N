@@ -70,3 +70,19 @@ fieldset.row legend{float:left;padding:0}
 @media(max-aspect-ratio:1/1){.card{inset:auto 0 0;width:auto;height:58dvh;padding:30px 20px max(16px,env(safe-area-inset-bottom));clip-path:polygon(0 22px,100% 0,100% 100%,0 100%);animation-name:rise}.moves [role=tablist]{gap:14px}.moves [role=tab]{font-size:18px}.card h2{font-size:38px}.venue{grid-template-columns:1fr}.venue>.btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px}}
 @media(max-height:760px) and (min-aspect-ratio:1/1){.passive p{font-size:16px}.moves li p:last-child{font-size:16px}.pick{min-height:46px}}
 @media(prefers-reduced-motion:reduce){.card,.venue>h2{animation:none}}
+
+/* character selection: portrait roster and the portrait on the card */
+.roster{position:absolute;left:var(--pad);bottom:clamp(12px,2.4vh,28px);display:flex;gap:clamp(4px,.6vw,10px);pointer-events:auto;z-index:3;max-width:calc(100vw - var(--pad) * 2)}
+.select[data-seen] .roster{max-width:calc(100vw - min(600px,46vw) - var(--pad) - 20px)}
+.rtile{position:relative;flex:1 1 0;min-width:0;width:clamp(48px,5.6vw,92px);aspect-ratio:4/5;padding:0;border:0;background:#0a1118;cursor:pointer;overflow:hidden;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);filter:brightness(.62) saturate(.8);transition:transform .12s ease-out,filter .12s ease-out}
+.rtile img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.rtile span{position:absolute;left:0;right:0;bottom:0;padding:10px 0 3px;text-align:center;font-size:clamp(10px,.95vw,15px);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:linear-gradient(transparent,#000d)}
+.rtile::after{content:"";position:absolute;inset:0;border-bottom:4px solid var(--c);opacity:0;transition:opacity .12s}
+.rtile:hover,.rtile:focus-visible{filter:brightness(.9) saturate(1)}
+.rtile[data-on]{filter:none;transform:translateY(-8px) scale(1.07)}.rtile[data-on]::after{opacity:1}
+.rtile i{position:absolute;top:3px;left:16%;font-style:normal;font-size:clamp(9px,.8vw,12px);font-weight:700;background:var(--c);color:#111;padding:0 5px}
+.rrand b{display:grid;place-items:center;height:100%;font-size:clamp(24px,3vw,44px);font-weight:400;color:#f2b21c}
+.card .head{position:relative;padding-right:clamp(96px,10vw,150px)}
+.cportrait{position:absolute;right:0;top:0;width:clamp(84px,9vw,136px);aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;clip-path:polygon(16% 0,100% 0,100% 100%,0 100%);border-bottom:4px solid var(--c)}
+@media (prefers-reduced-motion:reduce){.rtile,.rtile::after{transition:none}}
+.card .head{min-height:clamp(105px,11.25vw,170px)}

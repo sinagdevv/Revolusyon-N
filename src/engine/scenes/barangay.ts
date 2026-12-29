@@ -23,7 +23,7 @@ const SEATS: Record<string, Seat> = {
   'boy-bakal': { x: .95, z: -1.75, rest: sit(.56, { lean: .34 }), pose: 'Overtime', view: -.05 },
   'promptita': { x: -.72, z: -2.35, clip: 'Hold', pose: 'Generate', view: -.62 },
   'mayor-bulsa': { x: 2.72, z: -.52, rest: sit(.66, { lean: .02, thighL: [.6, -.1, 1], thighR: [-.6, -.1, 1], armL: [.75, -.8, .45], armR: [-.75, -.8, .45] }), pose: 'Approved', view: -.1 },
-  'tomas-tagay': { x: 3.45, z: .7, clip: 'Hold', pose: 'BottomsUp', view: -.15 },
+  'tomas-tagay': { x: 3.45, z: .7, turn: .55, pose: 'BottomsUp', view: -.15 },
 };
 interface Who { id: string; m: FighterModel; seat: Seat; rest?: Rest; sit: Spring; turn: Spring; lit: Spring; home: number; posing: number; shade: THREE.Mesh; tall: number }
 
@@ -82,7 +82,7 @@ export class Barangay implements Stage {
       // whoever was sitting steps clear of the seat
       const f = w.rest && w.seat.rest!.hips < .8 ? (1 - s) * .42 : 0; w.m.root.position.set(w.seat.x + Math.sin(w.m.root.rotation.y) * f, 0, w.seat.z + Math.cos(w.m.root.rotation.y) * f);
       if (w.posing > 0 && (w.posing -= dt) <= 0) w.m.play('Idle', { loop: true, fade: .3 }); w.m.update(dt); w.rest?.apply(smooth(s), t + w.home * 3);
-      const away = sel && !on ? blocks(cam.position, sel.m.root.position, w.m.root.position) : false; w.m.root.visible = w.shade.visible = !(away && nk > .35);
+      const away = sel && !on ? blocks(cam.position, sel.m.root.position, w.m.root.position) || closer(cam, sel.m.root.position, w.m.root.position) : false; w.m.root.visible = w.shade.visible = !(away && nk > .35);
     }
     const lit = sel ?? this.who.find(w => w.id === this.hover); if (lit) { const p = lit.m.root.position; this.spot.color.set(CAST.find(f => f.id === lit.id)!.color).lerp(this.col.set('#fff'), .45); v.set(p.x, 4.2, p.z).lerp(cam.position, .35); this.spot.position.lerp(v, Math.min(1, dt * 12)); this.spot.target.position.lerp(this.v.set(p.x, .9, p.z), Math.min(1, dt * 12)); } this.spot.intensity += ((lit && this.intro > .3 ? 15 : 0) - this.spot.intensity) * Math.min(1, dt * 7);
     // fire, embers, smoke
@@ -101,7 +101,10 @@ export class Barangay implements Stage {
   dispose() { if (this.dead) return; this.dead = true; removeEventListener('pointermove', this.onMove); this.who.forEach(w => w.m.dispose()); this.ground.dispose(); this.smoke.dispose(); this.embers.dispose(); this.own.forEach(o => o.dispose()); }
 }
 /** is c standing between a and b, or right in front of a? */
-function blocks(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), t = ((c.x - a.x) * dx + (c.z - a.z) * dz) / (L * L); if (t < -.15 || t > .86) return false; return Math.abs((c.x - a.x) * dz - (c.z - a.z) * dx) / L < .75; }
+const _v = new THREE.Vector3();
+/** somebody nearer the camera than the chosen fighter and inside the picture would crowd the shot (a wide fighter's arm can enter from the edge) */
+function closer(cam: THREE.PerspectiveCamera, sel: THREE.Vector3, c: THREE.Vector3) { if (cam.position.distanceTo(c) > cam.position.distanceTo(sel) - .3) return false; _v.copy(c).project(cam); return Math.abs(_v.x) < 1.25 && _v.z < 1; }
+function blocks(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), t = ((c.x - a.x) * dx + (c.z - a.z) * dz) / (L * L); if (t < -.2 || t > .97) return false; return Math.abs((c.x - a.x) * dz - (c.z - a.z) * dx) / L < 1.5; }   // anyone nearer the camera than the chosen fighter and within 1.5 m of the line of sight (the Mayor alone is over a metre wide)
 export function nightSky(a = '#07141c', b = '#123540', c = '#2a6068') {
   const R = rng(51), w = 2048, h = 1024, cols = [a, '#0c222c', b, '#1a4852', c];
   const t = tex(w, h, g => {

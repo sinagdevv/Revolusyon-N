@@ -52,14 +52,14 @@ export class FighterModel {
       if (!mat) {
         if (kind === 'Ink') mat = INK;
         else {
-          const glass = kind === 'Glass', lit = kind === 'Screen' || kind === 'Glow';
-          const p = paint({ map: src.map, color: lit ? '#fff' : glass && !src.map ? src.color.clone().multiplyScalar(.9) : new THREE.Color(.8, .8, .8), opacity: glass && !src.map ? src.opacity : 1, emissive: '#fff', emissiveMap: src.map, emissiveIntensity: lit ? 1.4 : .3, roughness: src.roughnessMap ? 1 : .88, metalness: src.metalnessMap ? 1 : 0, normalMap: src.normalMap, metalnessMap: src.metalnessMap, roughnessMap: src.roughnessMap, transparent: glass || kind === 'Glow', alphaTest: kind === 'Glow' ? .3 : 0, depthWrite: !glass, side: glass ? THREE.DoubleSide : THREE.FrontSide }, { strength: .12, steps: .18 });   // a light touch: Vince's smooth sculpting and painted skin must read; strong stepping turned cheeks and brows into flat planes
+          const glass = /Glass$/.test(kind), old = kind === 'OldGlass', lit = kind === 'Screen' || kind === 'Glow';
+          const p = paint({ map: old ? null : src.map, color: lit ? '#fff' : old ? new THREE.Color('#d2e6f2') : glass && !src.map ? src.color.clone().multiplyScalar(.9) : new THREE.Color(.8, .8, .8), opacity: old ? .12 : glass && !src.map ? src.opacity : 1, emissive: '#fff', emissiveMap: src.map, emissiveIntensity: lit ? 1.4 : glass ? 0 : .3, roughness: glass ? .15 : src.roughnessMap ? 1 : .88, metalness: src.metalnessMap ? 1 : 0, normalMap: src.normalMap, metalnessMap: src.metalnessMap, roughnessMap: src.roughnessMap, transparent: glass || kind === 'Glow', alphaTest: kind === 'Glow' ? .3 : 0, depthWrite: !glass, side: glass ? THREE.DoubleSide : THREE.FrontSide }, { strength: .12, steps: .18 });   // a light touch: Vince's smooth sculpting and painted skin must read; strong stepping turned cheeks and brows into flat planes
           battleReady(p, /Cloth|Shirt|Barong|Slacks|Leggings|Bike|Mech/.test(kind) ? this.twin : null, this.white, this.shade, this.dulls);
           p.name = kind; this.mats.push(p); mat = p;
         }
         made.set(kind, mat);
       }
-      m.userData.src = src; m.userData.game = mat; m.material = mat; m.castShadow = kind !== 'Ink' && kind !== 'Glass'; m.receiveShadow = m.castShadow; this.meshes.push(m);
+      m.userData.src = src; m.userData.game = mat; m.material = mat; m.castShadow = kind !== 'Ink' && !/Glass$/.test(kind); m.receiveShadow = m.castShadow; this.meshes.push(m);
     });
     this.bones.forEach(b => this.bind.set(b, [b.quaternion.clone(), b.position.clone()]));
     this.mixer = new THREE.AnimationMixer(this.root); for (const c of gltf.animations) this.clips.set(c.name, c);

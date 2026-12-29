@@ -21,7 +21,7 @@ export function HealthBar({ who, side, hp, max = 100, tag, name, stack, passive,
   }, [hp]);
   const critical = hp > 0 && share <= CRITICAL_SHARE, empty = hp <= 0, active = hit.on;
   return <div className={`hb hb--${theme.id}`} data-side={side} data-critical={critical || undefined} data-empty={empty || undefined} data-hit={active ? (hit.heavy ? 'heavy' : 'light') : undefined} data-heal={heal.by > 0 || undefined} data-max={stack >= stackMax || undefined} data-still={still || undefined} data-calm={calm || undefined} data-react={theme.reaction} style={{ '--v': share } as React.CSSProperties}>
-    <p className="hb-id"><b>{name}</b><span className="hb-tag" data-tag={tag}>{tag}</span></p>
+    <p className="hb-id"><img className="hb-face" src={`/portraits/${who}.webp`} alt="" draggable={false} /><b>{name}</b><span className="hb-tag" data-tag={tag}>{tag}</span></p>
     <div className="hb-board" aria-hidden="true">
       <svg className="hb-art" viewBox="0 0 600 60" preserveAspectRatio="none">{theme.Back({ hp: share * 100 })}</svg>
       <div className="hb-region"><div className="hb-bg" /><div className="hb-trail" /><div className="hb-fill"><i className="hb-tex" /></div><i className="hb-edge" />
