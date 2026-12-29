@@ -15,7 +15,7 @@ await pg.goto(`http://localhost:${process.env.PORT ?? 3000}/`, { timeout: 240000
 await pg.waitForTimeout(3000);
 await pg.evaluate(() => [...document.querySelectorAll('button')].find(b => /Huss/.test(b.getAttribute('aria-label') ?? '') || /Huss/.test(b.textContent ?? ''))?.click());
 await pg.waitForTimeout(500); console.log(await pg.evaluate(() => [...document.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent).join(' | ')));
-await clickSign('Training, tutorial and free practice'); await pg.waitForTimeout(600); await clickSign('Training: free practice');
+await clickSign('Versus bot, 1 player'); await pg.waitForTimeout(800); await clickSign('Bot: easy'); await pg.waitForTimeout(6000); console.log(await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].find(b => /hintayan/i.test((b.getAttribute('aria-label') ?? '') + (b.textContent ?? ''))); b?.click(); return !!b; }));
 await pg.waitForTimeout(8000); await pg.screenshot({ path: `${out}/dbg2.png` }); console.log(await pg.evaluate(() => [...document.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent).join(' | '))); await pg.waitForSelector('.roster', { timeout: 60000 }); await pg.waitForTimeout(5000);
 const rect = sel => pg.evaluate(s => [...document.querySelectorAll(s)].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; }), sel);
 const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
