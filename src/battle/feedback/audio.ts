@@ -1,7 +1,13 @@
 import { audio, music } from '@/audio';
 import { CRITICAL_HP } from '@/audio/logic';
-import { cuesFor, type Cue } from './cues';
+import { cuesFor } from './cues';
 import type { FeedbackBus, FeedbackEvent } from './events';
+
+/** plays what an event deserves: the first recording of each cue that exists, and the dip in the music */
+export function playCues(e: FeedbackEvent) {
+  const q = cuesFor(e); if (q.duck) audio.duck(q.duck.db, q.duck.hold, q.duck.release);
+  for (const c of q.sfx) audio.play([c.id, ...(c.alt ?? [])].find(i => audio.has(i)) ?? c.id, { gain: c.gain, delay: c.delay, power: c.power });
+}
 
 /**
  * Turns confirmed combat events into sound and music. Everything it reacts to is public: it sees that a player has locked
@@ -13,12 +19,8 @@ export class AudioFeedback {
   constructor(bus: FeedbackBus, private vsBot: boolean) { this.off = bus.on(e => this.on(e)); }
   dispose() { this.off(); }
 
-  private play(c: Cue) {
-    const id = [c.id, ...(c.alt ?? [])].find(i => audio.has(i)) ?? c.id;
-    audio.play(id, { gain: c.gain, delay: c.delay, power: c.power });
-  }
   private on(e: FeedbackEvent) {
-    const q = cuesFor(e); for (const c of q.sfx) this.play(c); if (q.duck) audio.duck(q.duck.db, q.duck.hold, q.duck.release);
+    playCues(e);
     switch (e.kind) {
       case 'committed': break;
       case 'bothCommitted': music.set('locked', .15); break;

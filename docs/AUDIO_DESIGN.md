@@ -56,6 +56,8 @@ Events from the choreography (`show.ts` calls `this.ev(kind, …)`; ~40 former `
 - **Passives**: only a full passive is heard (`passive_max`).
 - Gab's additional live-synth cues are kept as named fallbacks (`fx.gulp`, `fx.wail` per karaoke note, `fx.horn`, `fx.roll`, `fx.splash`, `fx.spot`).
 
+**Both modes use the same rules.** `src/suntukan/noise.ts` only translates what happened in the real-time mode into these events; `cuesFor` and `gruntsFor` decide the rest, so a change here is heard in both.
+
 Strong synthesised impacts still have transient + body + material + low end + tail, mixed in the renderer.
 
 ## 4. Character identities (all from implemented kits)
