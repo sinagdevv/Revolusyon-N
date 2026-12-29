@@ -62,3 +62,6 @@
 .skt[data-paused] .skt-hint{visibility:hidden}
 @keyframes skt-hint{0%,70%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.skt-hint{animation-duration:6s}}
+/* round-start key hints: bigger, on a dark plate, below the fighters' feet so they never cover the action */
+.skt-hint{top:auto;bottom:clamp(96px,13vh,150px);font-size:clamp(15px,1.5vw,22px);padding:8px 18px 10px;background:rgba(5,9,14,.78);border-top:3px solid var(--c,#f2b21c)}
+.skt-hint p{color:#f3ead9;text-shadow:0 1px 2px #000}
