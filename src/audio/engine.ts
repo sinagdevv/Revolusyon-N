@@ -117,6 +117,8 @@ export class AudioEngine {
     src.start(t); this.note(id); return true;
   }
   private note(id: string) { this.log.push({ id, t: performance.now() }); if (this.log.length > 200) this.log.splice(0, 100); }
+  /** stops every effect whose id contains `part`: a skipped film takes its sounds with it */
+  hush(part: string) { for (const v of [...this.active]) if (v.id.includes(part)) v.stop(); }
   /** how many voices are sounding right now */
   get voices() { return this.active.length; }
 

@@ -503,6 +503,140 @@
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
   },
+  "f.boy-bakal.film.boots": {
+   "files": [
+    "sfx/f.boy-bakal.film.boots.1.ogg",
+    "sfx/f.boy-bakal.film.boots.2.ogg",
+    "sfx/f.boy-bakal.film.boots.3.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 0.33,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: boots on gravel",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.boy-bakal.film.collapse": {
+   "files": [
+    "sfx/f.boy-bakal.film.collapse.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.45,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the building comes down",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.boy-bakal.film.crack": {
+   "files": [
+    "sfx/f.boy-bakal.film.crack.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.08,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the crack runs up the building",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.boy-bakal.film.drag": {
+   "files": [
+    "sfx/f.boy-bakal.film.drag.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.4,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the pipe dragged along the ground",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.boy-bakal.film.pipe": {
+   "files": [
+    "sfx/f.boy-bakal.film.pipe.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.1,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the pipe meets the pillar",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.boy-bakal.film.rebar": {
+   "files": [
+    "sfx/f.boy-bakal.film.rebar.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 0.72,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: a steel bar stabs the ground",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
   "f.boy-bakal.grunt.fall": {
    "files": [
     "sfx/f.boy-bakal.grunt.fall.1.ogg"
@@ -911,6 +1045,94 @@
    "license": "original work for REVOLUSYON (project-owned)",
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.hoardencia.film.avalanche": {
+   "files": [
+    "sfx/f.hoardencia.film.avalanche.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.6,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: everything falls",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.hoardencia.film.box": {
+   "files": [
+    "sfx/f.hoardencia.film.box.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 0.73,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: a box lands",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.hoardencia.film.creak": {
+   "files": [
+    "sfx/f.hoardencia.film.creak.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.35,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the shelf starts to give",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.hoardencia.film.slide": {
+   "files": [
+    "sfx/f.hoardencia.film.slide.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.0,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the box comes off the shelf",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
   },
   "f.hoardencia.grunt.fall": {
    "files": [
@@ -1340,6 +1562,138 @@
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
   },
+  "f.lola-volta.film.armor": {
+   "files": [
+    "sfx/f.lola-volta.film.armor.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 0.69,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: a plate locks on",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.lola-volta.film.engine": {
+   "files": [
+    "sfx/f.lola-volta.film.engine.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.82,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the e-bike starts",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.lola-volta.film.horn": {
+   "files": [
+    "sfx/f.lola-volta.film.horn.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": -1,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.31,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the horn",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.lola-volta.film.lightning": {
+   "files": [
+    "sfx/f.lola-volta.film.lightning.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.5,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: lightning strikes",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.lola-volta.film.rise": {
+   "files": [
+    "sfx/f.lola-volta.film.rise.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.3,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the robot stands up",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.lola-volta.film.stomp": {
+   "files": [
+    "sfx/f.lola-volta.film.stomp.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.6,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the robot's foot lands",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
   "f.lola-volta.grunt.fall": {
    "files": [
     "sfx/f.lola-volta.grunt.fall.1.ogg"
@@ -1745,6 +2099,50 @@
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
   },
+  "f.marites.film.murmur": {
+   "files": [
+    "sfx/f.marites.film.murmur.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.93,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: gossip going round the street",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.marites.film.shutters": {
+   "files": [
+    "sfx/f.marites.film.shutters.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": -1,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.48,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: windows opening down the street",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
   "f.marites.grunt.fall": {
    "files": [
     "sfx/f.marites.grunt.fall.1.ogg"
@@ -2148,6 +2546,94 @@
    "license": "original work for REVOLUSYON (project-owned)",
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.mayor-bulsa.film.coins": {
+   "files": [
+    "sfx/f.mayor-bulsa.film.coins.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.49,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: coins fall out",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.mayor-bulsa.film.giant": {
+   "files": [
+    "sfx/f.mayor-bulsa.film.giant.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.5,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the giant stamp lands",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.mayor-bulsa.film.stamp": {
+   "files": [
+    "sfx/f.mayor-bulsa.film.stamp.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 0.4,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the stamp",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.mayor-bulsa.film.storm": {
+   "files": [
+    "sfx/f.mayor-bulsa.film.storm.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.75,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: something enormous comes over the city",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
   },
   "f.mayor-bulsa.grunt.fall": {
    "files": [
@@ -2576,6 +3062,116 @@
    "license": "original work for REVOLUSYON (project-owned)",
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.promptita.film.beast": {
+   "files": [
+    "sfx/f.promptita.film.beast.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.12,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the winged cat roars",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.promptita.film.enter": {
+   "files": [
+    "sfx/f.promptita.film.enter.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 0.28,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the enter key",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.promptita.film.jam": {
+   "files": [
+    "sfx/f.promptita.film.jam.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.0,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the machine hangs",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.promptita.film.paint": {
+   "files": [
+    "sfx/f.promptita.film.paint.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.37,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the picture paints itself",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.promptita.film.typing": {
+   "files": [
+    "sfx/f.promptita.film.typing.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.26,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: typing the prompt",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
   },
   "f.promptita.generate": {
    "files": [
@@ -3078,6 +3674,138 @@
    "usage": "fighter dodge",
    "replace": "drop a file with the same name into public/audio/sfx"
   },
+  "f.suga-roll.film.coin": {
+   "files": [
+    "sfx/f.suga-roll.film.coin.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 0.92,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: a coin goes in",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.suga-roll.film.heart": {
+   "files": [
+    "sfx/f.suga-roll.film.heart.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.26,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the heart before the last reel",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.suga-roll.film.lever": {
+   "files": [
+    "sfx/f.suga-roll.film.lever.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 0.7,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the lever comes down",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.suga-roll.film.pour": {
+   "files": [
+    "sfx/f.suga-roll.film.pour.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 3.25,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the machine pays out",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.suga-roll.film.reels": {
+   "files": [
+    "sfx/f.suga-roll.film.reels.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.36,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the reels spin",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.suga-roll.film.stop": {
+   "files": [
+    "sfx/f.suga-roll.film.stop.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 0.92,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: a reel stops dead",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
   "f.suga-roll.grunt.fall": {
    "files": [
     "sfx/f.suga-roll.grunt.fall.1.ogg"
@@ -3509,6 +4237,94 @@
    "license": "original work for REVOLUSYON (project-owned)",
    "usage": "drink: gulps + bottle clink + 'ahh'",
    "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "f.tomas-tagay.film.amps": {
+   "files": [
+    "sfx/f.tomas-tagay.film.amps.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": -1,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.0,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the speakers come on",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.tomas-tagay.film.blast": {
+   "files": [
+    "sfx/f.tomas-tagay.film.blast.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.5,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the singing blows through the hall",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.tomas-tagay.film.gulp": {
+   "files": [
+    "sfx/f.tomas-tagay.film.gulp.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.1,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: one more drink",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "f.tomas-tagay.film.roll": {
+   "files": [
+    "sfx/f.tomas-tagay.film.roll.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.15,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: drum roll and cymbal for the score",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
   },
   "f.tomas-tagay.grunt.fall": {
    "files": [
@@ -7803,6 +8619,205 @@
    "license": "original work for REVOLUSYON (project-owned)",
    "usage": "super windup",
    "replace": "drop a file with the same name into public/audio/sfx"
+  },
+  "super.film.boom": {
+   "files": [
+    "sfx/super.film.boom.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.9,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the moment a super lands",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "super.film.cheer": {
+   "files": [
+    "sfx/super.film.cheer.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": -2,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 3.2,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: people cheer",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "super.film.gasp": {
+   "files": [
+    "sfx/super.film.gasp.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": -2,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.0,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: people gasp",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "super.film.glass": {
+   "files": [
+    "sfx/super.film.glass.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.6,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: glass smashing",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "super.film.neon": {
+   "files": [
+    "sfx/super.film.neon.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": -6,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.9,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: a tube light coming on",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "super.film.rumble": {
+   "files": [
+    "sfx/super.film.rumble.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 2.7,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the ground shakes",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "super.film.steel": {
+   "files": [
+    "sfx/super.film.steel.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 1.45,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: steel crashing down",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "super.film.switch": {
+   "files": [
+    "sfx/super.film.switch.1.ogg"
+   ],
+   "bus": "combat",
+   "priority": 80,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": -1,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 0.69,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: big lights thrown on",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
+  },
+  "super.film.title": {
+   "files": [
+    "sfx/super.film.title.1.ogg",
+    "sfx/super.film.title.2.ogg"
+   ],
+   "bus": "combat",
+   "priority": 90,
+   "voices": 4,
+   "cooldownMs": 30,
+   "gainDb": 0,
+   "pitchCents": [
+    -25,
+    25
+   ],
+   "duration": 0.89,
+   "layers": [
+    "recording"
+   ],
+   "source": "ElevenLabs eleven_text_to_sound_v3, cut by tools/audio/cut_film.py",
+   "license": "made with ElevenLabs on the project account: check the plan's terms before release, or replace with a recording",
+   "usage": "film of a super: the name of the super hits the screen",
+   "replace": "new take through tools/audio/cut_film.py, or a file with the same name"
   },
   "super.impact": {
    "files": [

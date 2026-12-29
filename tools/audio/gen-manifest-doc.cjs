@@ -11,6 +11,8 @@ Generated from \`public/audio/sfx/sfx.manifest.json\` and \`public/audio/music/m
 
 **Exception: temporary AI recordings.** The human grunts \`f.<fighter>.grunt.light|heavy|hurt|fall\` and the blows \`hit.flesh.light|medium|heavy\` were made with ElevenLabs (\`eleven_text_to_sound_v3\`) on the project account and cut by \`tools/audio/cut_takes.py\`. They are placeholders: check the plan's terms before release, or record people and run the same tool on a folder of takes (\`boy-bakal.light.wav\`, \`boy-bakal.hurt.wav\`, …). \`render_sfx.py\` leaves them alone. Who makes a sound, and when, is decided in \`src/voice/grunts.ts\`; they follow the Voices volume.
 
+**Exception: the films of the supers.** \`super.film.*\` and \`f.<fighter>.film.*\` were made the same way and cut by \`tools/audio/cut_film.py\`, which also cuts the film and pick lines; the raw takes are not in the repository. The same terms apply.
+
 **Exception: produced music.** All the music that plays was made with ElevenLabs Music (\`eleven_music_v2_5\`) on the project account; the songs are in \`tools/audio/masters/\`. \`cut_loop.py\` cuts the loops, \`cut_score.py\` fits the eight \`film.*\` scores, and \`cut_stings.py\` cuts the short hits from the same songs. Check that the plan covers use in a game before release (https://elevenlabs.io/music-terms).
 
 ## How to replace an asset

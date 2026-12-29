@@ -6,6 +6,8 @@ Generated from `public/audio/sfx/sfx.manifest.json` and `public/audio/music/musi
 
 **Exception: temporary AI recordings.** The human grunts `f.<fighter>.grunt.light|heavy|hurt|fall` and the blows `hit.flesh.light|medium|heavy` were made with ElevenLabs (`eleven_text_to_sound_v3`) on the project account and cut by `tools/audio/cut_takes.py`. They are placeholders: check the plan's terms before release, or record people and run the same tool on a folder of takes (`boy-bakal.light.wav`, `boy-bakal.hurt.wav`, …). `render_sfx.py` leaves them alone. Who makes a sound, and when, is decided in `src/voice/grunts.ts`; they follow the Voices volume.
 
+**Exception: the films of the supers.** `super.film.*` and `f.<fighter>.film.*` were made the same way and cut by `tools/audio/cut_film.py`, which also cuts the film and pick lines; the raw takes are not in the repository. The same terms apply.
+
 **Exception: produced music.** All the music that plays was made with ElevenLabs Music (`eleven_music_v2_5`) on the project account; the songs are in `tools/audio/masters/`. `cut_loop.py` cuts the loops, `cut_score.py` fits the eight `film.*` scores, and `cut_stings.py` cuts the short hits from the same songs. Check that the plan covers use in a game before release (https://elevenlabs.io/music-terms).
 
 ## How to replace an asset
@@ -52,7 +54,7 @@ Stingers
 
 ## SFX — Combat, movement and systems
 
-49 ids.
+58 ids.
 
 | id | files | longest (s) | bus | priority | voices | cooldown ms | KB | usage |
 |---|---|---|---|---|---|---|---|---|
@@ -102,6 +104,15 @@ Stingers
 | `resource.meter` | 1 | 0.20 | combat | 35 | 3 | 60 | 3 | resource meter tick |
 | `sidestep` | 1 | 0.20 | combat | 42 | 3 | 60 | 2 | sidestep |
 | `super.charge` | 1 | 1.71 | combat | 90 | 1 | 500 | 16 | super windup |
+| `super.film.boom` | 1 | 2.90 | combat | 90 | 4 | 30 | 25 | film of a super: the moment a super lands |
+| `super.film.cheer` | 1 | 3.20 | combat | 80 | 4 | 30 | 30 | film of a super: people cheer |
+| `super.film.gasp` | 1 | 2.00 | combat | 80 | 4 | 30 | 19 | film of a super: people gasp |
+| `super.film.glass` | 1 | 1.60 | combat | 90 | 4 | 30 | 15 | film of a super: glass smashing |
+| `super.film.neon` | 1 | 1.90 | combat | 80 | 4 | 30 | 19 | film of a super: a tube light coming on |
+| `super.film.rumble` | 1 | 2.70 | combat | 80 | 4 | 30 | 24 | film of a super: the ground shakes |
+| `super.film.steel` | 1 | 1.45 | combat | 90 | 4 | 30 | 14 | film of a super: steel crashing down |
+| `super.film.switch` | 1 | 0.69 | combat | 80 | 4 | 30 | 7 | film of a super: big lights thrown on |
+| `super.film.title` | 2 | 0.89 | combat | 90 | 4 | 30 | 17 | film of a super: the name of the super hits the screen |
 | `super.impact` | 1 | 3.00 | combat | 92 | 1 | 400 | 21 | super lands |
 | `trap.set` | 1 | 0.50 | combat | 50 | 3 | 80 | 6 | trap placed |
 | `trap.trigger` | 1 | 0.50 | combat | 65 | 3 | 100 | 4 | trap snaps |
@@ -125,11 +136,17 @@ Stingers
 
 ## SFX — Fighter voices and materials (f.<fighter>.*)
 
-143 ids.
+180 ids.
 
 | id | files | longest (s) | bus | priority | voices | cooldown ms | KB | usage |
 |---|---|---|---|---|---|---|---|---|
 | `f.boy-bakal.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.boy-bakal.film.boots` | 3 | 0.33 | combat | 80 | 4 | 30 | 12 | film of a super: boots on gravel |
+| `f.boy-bakal.film.collapse` | 1 | 2.45 | combat | 90 | 4 | 30 | 22 | film of a super: the building comes down |
+| `f.boy-bakal.film.crack` | 1 | 1.08 | combat | 80 | 4 | 30 | 11 | film of a super: the crack runs up the building |
+| `f.boy-bakal.film.drag` | 1 | 1.40 | combat | 80 | 4 | 30 | 14 | film of a super: the pipe dragged along the ground |
+| `f.boy-bakal.film.pipe` | 1 | 1.10 | combat | 90 | 4 | 30 | 12 | film of a super: the pipe meets the pillar |
+| `f.boy-bakal.film.rebar` | 1 | 0.72 | combat | 80 | 4 | 30 | 8 | film of a super: a steel bar stabs the ground |
 | `f.boy-bakal.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 19 | knocked down or out |
 | `f.boy-bakal.grunt.heavy` | 4 | 0.76 | voice | 66 | 2 | 350 | 29 | effort on a heavy attack, a special or a super |
 | `f.boy-bakal.grunt.hurt` | 5 | 0.50 | voice | 60 | 2 | 200 | 22 | taking a blow |
@@ -147,6 +164,10 @@ Stingers
 | `f.boy-bakal.step` | 3 | 0.12 | combat | 40 | 2 | 120 | 6 | fighter footstep |
 | `f.boy-bakal.win` | 1 | 1.91 | combat | 60 | 1 | 500 | 18 | fighter win flourish |
 | `f.hoardencia.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.hoardencia.film.avalanche` | 1 | 2.60 | combat | 90 | 4 | 30 | 23 | film of a super: everything falls |
+| `f.hoardencia.film.box` | 1 | 0.73 | combat | 90 | 4 | 30 | 7 | film of a super: a box lands |
+| `f.hoardencia.film.creak` | 1 | 2.35 | combat | 80 | 4 | 30 | 21 | film of a super: the shelf starts to give |
+| `f.hoardencia.film.slide` | 1 | 1.00 | combat | 80 | 4 | 30 | 10 | film of a super: the box comes off the shelf |
 | `f.hoardencia.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 18 | knocked down or out |
 | `f.hoardencia.grunt.heavy` | 3 | 0.85 | voice | 66 | 2 | 350 | 28 | effort on a heavy attack, a special or a super |
 | `f.hoardencia.grunt.hurt` | 3 | 0.43 | voice | 60 | 2 | 200 | 12 | taking a blow |
@@ -165,6 +186,12 @@ Stingers
 | `f.hoardencia.step` | 3 | 0.17 | combat | 40 | 2 | 120 | 6 | fighter footstep |
 | `f.hoardencia.win` | 1 | 1.25 | combat | 60 | 1 | 500 | 10 | fighter win flourish |
 | `f.lola-volta.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.lola-volta.film.armor` | 1 | 0.69 | combat | 90 | 4 | 30 | 7 | film of a super: a plate locks on |
+| `f.lola-volta.film.engine` | 1 | 1.82 | combat | 80 | 4 | 30 | 18 | film of a super: the e-bike starts |
+| `f.lola-volta.film.horn` | 1 | 1.31 | combat | 80 | 4 | 30 | 16 | film of a super: the horn |
+| `f.lola-volta.film.lightning` | 1 | 2.50 | combat | 90 | 4 | 30 | 22 | film of a super: lightning strikes |
+| `f.lola-volta.film.rise` | 1 | 2.30 | combat | 80 | 4 | 30 | 21 | film of a super: the robot stands up |
+| `f.lola-volta.film.stomp` | 1 | 1.60 | combat | 90 | 4 | 30 | 14 | film of a super: the robot's foot lands |
 | `f.lola-volta.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 18 | knocked down or out |
 | `f.lola-volta.grunt.heavy` | 3 | 0.85 | voice | 66 | 2 | 350 | 27 | effort on a heavy attack, a special or a super |
 | `f.lola-volta.grunt.hurt` | 4 | 0.50 | voice | 60 | 2 | 200 | 21 | taking a blow |
@@ -182,6 +209,8 @@ Stingers
 | `f.lola-volta.step` | 3 | 0.12 | combat | 40 | 2 | 120 | 5 | fighter footstep |
 | `f.lola-volta.win` | 1 | 1.80 | combat | 60 | 1 | 500 | 18 | fighter win flourish |
 | `f.marites.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.marites.film.murmur` | 1 | 2.93 | combat | 80 | 4 | 30 | 27 | film of a super: gossip going round the street |
+| `f.marites.film.shutters` | 1 | 1.48 | combat | 80 | 4 | 30 | 14 | film of a super: windows opening down the street |
 | `f.marites.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 18 | knocked down or out |
 | `f.marites.grunt.heavy` | 3 | 0.85 | voice | 66 | 2 | 350 | 29 | effort on a heavy attack, a special or a super |
 | `f.marites.grunt.hurt` | 4 | 0.50 | voice | 60 | 2 | 200 | 21 | taking a blow |
@@ -199,6 +228,10 @@ Stingers
 | `f.marites.step` | 3 | 0.08 | combat | 40 | 2 | 120 | 4 | fighter footstep |
 | `f.marites.win` | 1 | 1.30 | combat | 60 | 1 | 500 | 12 | fighter win flourish |
 | `f.mayor-bulsa.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.mayor-bulsa.film.coins` | 1 | 1.49 | combat | 80 | 4 | 30 | 16 | film of a super: coins fall out |
+| `f.mayor-bulsa.film.giant` | 1 | 2.50 | combat | 90 | 4 | 30 | 22 | film of a super: the giant stamp lands |
+| `f.mayor-bulsa.film.stamp` | 1 | 0.40 | combat | 90 | 4 | 30 | 4 | film of a super: the stamp |
+| `f.mayor-bulsa.film.storm` | 1 | 2.75 | combat | 80 | 4 | 30 | 24 | film of a super: something enormous comes over the city |
 | `f.mayor-bulsa.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 17 | knocked down or out |
 | `f.mayor-bulsa.grunt.heavy` | 3 | 0.85 | voice | 66 | 2 | 350 | 26 | effort on a heavy attack, a special or a super |
 | `f.mayor-bulsa.grunt.hurt` | 4 | 0.32 | voice | 60 | 2 | 200 | 13 | taking a blow |
@@ -217,6 +250,11 @@ Stingers
 | `f.mayor-bulsa.step` | 3 | 0.06 | combat | 40 | 2 | 120 | 4 | fighter footstep |
 | `f.mayor-bulsa.win` | 1 | 1.79 | combat | 60 | 1 | 500 | 21 | fighter win flourish |
 | `f.promptita.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.promptita.film.beast` | 1 | 2.12 | combat | 90 | 4 | 30 | 21 | film of a super: the winged cat roars |
+| `f.promptita.film.enter` | 1 | 0.28 | combat | 80 | 4 | 30 | 4 | film of a super: the enter key |
+| `f.promptita.film.jam` | 1 | 1.00 | combat | 80 | 4 | 30 | 10 | film of a super: the machine hangs |
+| `f.promptita.film.paint` | 1 | 1.37 | combat | 80 | 4 | 30 | 13 | film of a super: the picture paints itself |
+| `f.promptita.film.typing` | 1 | 1.26 | combat | 80 | 4 | 30 | 16 | film of a super: typing the prompt |
 | `f.promptita.generate` | 1 | 1.86 | combat | 60 | 3 | 100 | 17 | skill appears |
 | `f.promptita.glitch_fail` | 1 | 0.70 | combat | 60 | 3 | 100 | 7 | generation interrupted |
 | `f.promptita.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 18 | knocked down or out |
@@ -238,6 +276,12 @@ Stingers
 | `f.promptita.typing` | 1 | 0.41 | combat | 45 | 3 | 100 | 6 | typing taps |
 | `f.promptita.win` | 1 | 1.38 | combat | 60 | 1 | 500 | 13 | fighter win flourish |
 | `f.suga-roll.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.suga-roll.film.coin` | 1 | 0.92 | combat | 80 | 4 | 30 | 10 | film of a super: a coin goes in |
+| `f.suga-roll.film.heart` | 1 | 1.26 | combat | 80 | 4 | 30 | 11 | film of a super: the heart before the last reel |
+| `f.suga-roll.film.lever` | 1 | 0.70 | combat | 90 | 4 | 30 | 7 | film of a super: the lever comes down |
+| `f.suga-roll.film.pour` | 1 | 3.25 | combat | 80 | 4 | 30 | 31 | film of a super: the machine pays out |
+| `f.suga-roll.film.reels` | 1 | 2.36 | combat | 80 | 4 | 30 | 27 | film of a super: the reels spin |
+| `f.suga-roll.film.stop` | 1 | 0.92 | combat | 90 | 4 | 30 | 10 | film of a super: a reel stops dead |
 | `f.suga-roll.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 19 | knocked down or out |
 | `f.suga-roll.grunt.heavy` | 4 | 0.85 | voice | 66 | 2 | 350 | 31 | effort on a heavy attack, a special or a super |
 | `f.suga-roll.grunt.hurt` | 4 | 0.50 | voice | 60 | 2 | 200 | 21 | taking a blow |
@@ -256,6 +300,10 @@ Stingers
 | `f.suga-roll.win` | 1 | 1.84 | combat | 60 | 1 | 500 | 21 | fighter win flourish |
 | `f.tomas-tagay.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
 | `f.tomas-tagay.drink` | 1 | 0.90 | combat | 50 | 3 | 100 | 10 | drink: gulps + bottle clink + 'ahh' |
+| `f.tomas-tagay.film.amps` | 1 | 2.00 | combat | 80 | 4 | 30 | 19 | film of a super: the speakers come on |
+| `f.tomas-tagay.film.blast` | 1 | 2.50 | combat | 90 | 4 | 30 | 21 | film of a super: the singing blows through the hall |
+| `f.tomas-tagay.film.gulp` | 1 | 1.10 | combat | 80 | 4 | 30 | 10 | film of a super: one more drink |
+| `f.tomas-tagay.film.roll` | 1 | 1.15 | combat | 80 | 4 | 30 | 11 | film of a super: drum roll and cymbal for the score |
 | `f.tomas-tagay.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 17 | knocked down or out |
 | `f.tomas-tagay.grunt.heavy` | 3 | 0.85 | voice | 66 | 2 | 350 | 27 | effort on a heavy attack, a special or a super |
 | `f.tomas-tagay.grunt.hurt` | 3 | 0.41 | voice | 60 | 2 | 200 | 11 | taking a blow |
@@ -445,6 +493,6 @@ Stingers
 
 ## Totals
 
-- SFX: 351 ids, 525 files, 4594 KB
+- SFX: 397 ids, 574 files, 5330 KB
 - Music: 3 tracks (6 stems), 17 stingers, 2856 KB
 - Budget: public/audio ≤ 25 MB (contract)
