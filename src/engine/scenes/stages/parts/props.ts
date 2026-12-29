@@ -35,7 +35,7 @@ export function person(b: Batch, x: number, z: number, ry: number, l: Look, pose
 }
 /** a crowd cluster of n people facing `ry` (toward the fight), one merged mesh in a group the stage can hop on hits */
 export function crowd(host: StageHost, seed: number, spots: [number, number][], ry: (x: number, z: number) => number, cheer = .3) {
-  const R = rng(seed), b = new Batch(seed); for (const [x, z] of spots) person(b, x, z, ry(x, z) + (R() - .5) * .5, looks(R), R() < cheer ? 2 : 0, .92 + R() * .16); const g = b.mesh(host); host.jump.push(g); return g;
+  const R = rng(seed), b = new Batch(seed); for (const [x, z] of spots) person(b, x, z, ry(x, z) + (R() - .5) * .5, looks(R), R() < cheer ? 2 : 0, .92 + R() * .16); const g = b.mesh(host); g.userData.crowd = true; host.jump.push(g); return g;
 }
 
 /** bevelled bench */

@@ -49,11 +49,13 @@ export class Crowd {
     this.umN = Math.max(1, Math.round(n * .05)); this.um = new THREE.InstancedMesh(mesh('umbrella'), paint({ vertexColors: true, side: THREE.DoubleSide }, { strength: .4 }), this.umN); this.um.frustumCulled = false; this.um.castShadow = true; for (let i = 0; i < this.umN; i++) this.um.setColorAt(i, pick(['#2a2f3a', '#7a2f35', '#2f4f6f', '#c9b68a', '#4a5a4a', '#8a5a70'])); this.group.add(this.um);
     this.draw();
   }
-  update(dt: number, walk: boolean) { this.people.update(dt, walk); this.draw(); }
+  /** how many of the people are drawn (the setting `crowd` 0..1 keeps 30%..100%); the rest are culled, not removed, so the sim is unchanged */
+  private lim = Infinity;
+  update(dt: number, walk: boolean, density = 1) { this.lim = Math.ceil(this.people.n * (.3 + .7 * Math.min(1, Math.max(0, density)))); this.people.update(dt, walk); this.draw(); }
   private draw() {
     const { o } = this;
     this.people.all.forEach((p, i) => {
-      const { m, walk } = this.sets[i % 4], k = i >> 2, um = i % 19 === 3 && (i / 19 | 0) < this.umN, on = p.state !== 'off', a = walk.array as Float32Array, [h, w] = this.size[i];
+      const { m, walk } = this.sets[i % 4], k = i >> 2, um = i % 19 === 3 && (i / 19 | 0) < this.umN, on = p.state !== 'off' && i < this.lim, a = walk.array as Float32Array, [h, w] = this.size[i];
       o.position.set(p.x, p.y, p.z); o.rotation.y = p.ry; o.scale.set(w, h, w); if (!on) o.scale.setScalar(0); o.updateMatrix(); m.setMatrixAt(k, o.matrix); if (um) this.um.setMatrixAt(i / 19 | 0, o.matrix);
       a[k * 4] = p.phase + i; a[k * 4 + 1] = p.amt; a[k * 4 + 2] = p.look; a[k * 4 + 3] = um ? 1 : p.phone;
     });

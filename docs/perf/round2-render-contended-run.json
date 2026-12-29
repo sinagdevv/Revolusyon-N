@@ -1,0 +1,510 @@
+{
+ "when": "2026-12-29T19:09:02.289Z",
+ "url": "http://localhost:3101/",
+ "preset": "default",
+ "phases": {
+  "intro": {
+   "n": 375,
+   "seconds": 8.7,
+   "avgFps": 43.4,
+   "low1pctFps": 5.8,
+   "p95Ms": 41.6,
+   "worstMs": 1618,
+   "over33": 36,
+   "over100": 4,
+   "calls": 79
+  },
+  "plan": {
+   "n": 75,
+   "seconds": 4.1,
+   "avgFps": 19.8,
+   "low1pctFps": 0.9,
+   "p95Ms": 62,
+   "worstMs": 1167.1,
+   "over33": 25,
+   "over100": 3,
+   "calls": 76
+  },
+  "act": {
+   "n": 122,
+   "seconds": 11.6,
+   "avgFps": 10.5,
+   "low1pctFps": 2.8,
+   "p95Ms": 97.1,
+   "worstMs": 7430.3,
+   "over33": 38,
+   "over100": 6,
+   "calls": 120
+  },
+  "plan2": {
+   "n": 328,
+   "seconds": 3,
+   "avgFps": 108.6,
+   "low1pctFps": 28.1,
+   "p95Ms": 20.6,
+   "worstMs": 55.4,
+   "over33": 4,
+   "over100": 0,
+   "calls": 56
+  },
+  "act2": {
+   "n": 109,
+   "seconds": 4.1,
+   "avgFps": 26.7,
+   "low1pctFps": 6.9,
+   "p95Ms": 104.1,
+   "worstMs": 535,
+   "over33": 36,
+   "over100": 7,
+   "calls": 117
+  }
+ },
+ "rematches": [
+  {
+   "n": 1,
+   "heapMB": 241,
+   "geos": 315,
+   "tex": 650,
+   "progs": 172,
+   "calls": 59
+  },
+  {
+   "n": 2,
+   "heapMB": 240.8,
+   "geos": 315,
+   "tex": 650,
+   "progs": 172,
+   "calls": 53
+  },
+  {
+   "n": 3,
+   "heapMB": 241,
+   "geos": 315,
+   "tex": 650,
+   "progs": 172,
+   "calls": 58
+  },
+  {
+   "n": 4,
+   "heapMB": 241.3,
+   "geos": 315,
+   "tex": 650,
+   "progs": 172,
+   "calls": 58
+  },
+  {
+   "n": 5,
+   "heapMB": 241.4,
+   "geos": 315,
+   "tex": 650,
+   "progs": 172,
+   "calls": 54
+  },
+  {
+   "n": 6,
+   "heapMB": 241.2,
+   "geos": 315,
+   "tex": 650,
+   "progs": 172,
+   "calls": 58
+  },
+  {
+   "n": 7,
+   "heapMB": 241.1,
+   "geos": 315,
+   "tex": 650,
+   "progs": 172,
+   "calls": 54
+  },
+  {
+   "n": 8,
+   "heapMB": 241.3,
+   "geos": 315,
+   "tex": 650,
+   "progs": 172,
+   "calls": 55
+  },
+  {
+   "n": 9,
+   "heapMB": 241.4,
+   "geos": 315,
+   "tex": 650,
+   "progs": 172,
+   "calls": 54
+  }
+ ],
+ "errors": [],
+ "beforeFight": {
+  "heapMB": 222.9,
+  "geos": 209,
+  "tex": 255,
+  "progs": 77,
+  "calls": 210
+ },
+ "fightStart": {
+  "heapMB": 254.6,
+  "geos": 315,
+  "tex": 649,
+  "progs": 157,
+  "calls": 58
+ },
+ "afterFirstTurns": {
+  "heapMB": 255.1,
+  "geos": 315,
+  "tex": 649,
+  "progs": 171,
+  "calls": 54
+ },
+ "slow": [
+  {
+   "phase": "intro",
+   "at": 85913,
+   "dt": 77,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 95,
+   "tris": 452942
+  },
+  {
+   "phase": "intro",
+   "at": 86558,
+   "dt": 451,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 95,
+   "tris": 452942
+  },
+  {
+   "phase": "intro",
+   "at": 87676,
+   "dt": 965,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 60,
+   "tris": 238399
+  },
+  {
+   "phase": "intro",
+   "at": 90988,
+   "dt": 1618,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 99,
+   "tris": 453198
+  },
+  {
+   "phase": "intro",
+   "at": 91370,
+   "dt": 63,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 99,
+   "tris": 453096
+  },
+  {
+   "phase": "intro",
+   "at": 91440,
+   "dt": 69,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 62,
+   "tris": 238425
+  },
+  {
+   "phase": "intro",
+   "at": 91516,
+   "dt": 77,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 99,
+   "tris": 453096
+  },
+  {
+   "phase": "intro",
+   "at": 92273,
+   "dt": 174,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 62,
+   "tris": 238425
+  },
+  {
+   "phase": "intro",
+   "at": 92939,
+   "dt": 83,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 101,
+   "tris": 453224
+  },
+  {
+   "phase": "intro",
+   "at": 93509,
+   "dt": 69,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 61,
+   "tris": 238525
+  },
+  {
+   "phase": "plan",
+   "at": 96280,
+   "dt": 1167,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 95,
+   "tris": 452964
+  },
+  {
+   "phase": "plan",
+   "at": 96884,
+   "dt": 604,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 58,
+   "tris": 238293
+  },
+  {
+   "phase": "plan",
+   "at": 96995,
+   "dt": 110,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 95,
+   "tris": 452964
+  },
+  {
+   "phase": "plan",
+   "at": 97724,
+   "dt": 62,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 95,
+   "tris": 452964
+  },
+  {
+   "phase": "act",
+   "at": 99363,
+   "dt": 83,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 217,
+   "tris": 1177991
+  },
+  {
+   "phase": "act",
+   "at": 100280,
+   "dt": 111,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 215,
+   "tris": 1177896
+  },
+  {
+   "phase": "act",
+   "at": 100974,
+   "dt": 63,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 217,
+   "tris": 1177991
+  },
+  {
+   "phase": "act",
+   "at": 101044,
+   "dt": 70,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 180,
+   "tris": 963320
+  },
+  {
+   "phase": "act",
+   "at": 101189,
+   "dt": 97,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 178,
+   "tris": 963096
+  },
+  {
+   "phase": "act",
+   "at": 101516,
+   "dt": 284,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 89,
+   "tris": 419591
+  },
+  {
+   "phase": "act",
+   "at": 101877,
+   "dt": 361,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 97,
+   "tris": 453091
+  },
+  {
+   "phase": "act",
+   "at": 102050,
+   "dt": 174,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 60,
+   "tris": 238420
+  },
+  {
+   "phase": "act",
+   "at": 102377,
+   "dt": 327,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 96,
+   "tris": 452979
+  },
+  {
+   "phase": "act",
+   "at": 102439,
+   "dt": 62,
+   "progs": 157,
+   "tex": 649,
+   "geos": 315,
+   "calls": 59,
+   "tris": 238308
+  },
+  {
+   "phase": "act",
+   "at": 102682,
+   "dt": 76,
+   "progs": 169,
+   "tex": 645,
+   "geos": 315,
+   "calls": 54,
+   "tris": 238285
+  },
+  {
+   "phase": "act",
+   "at": 110113,
+   "dt": 7430,
+   "progs": 169,
+   "tex": 649,
+   "geos": 315,
+   "calls": 58,
+   "tris": 238293
+  },
+  {
+   "phase": "act",
+   "at": 114036,
+   "dt": 132,
+   "progs": 171,
+   "tex": 649,
+   "geos": 315,
+   "calls": 144,
+   "tris": 781990
+  },
+  {
+   "phase": "act",
+   "at": 114571,
+   "dt": 535,
+   "progs": 171,
+   "tex": 649,
+   "geos": 315,
+   "calls": 180,
+   "tris": 963320
+  },
+  {
+   "phase": "act",
+   "at": 115022,
+   "dt": 104,
+   "progs": 171,
+   "tex": 649,
+   "geos": 315,
+   "calls": 178,
+   "tris": 963225
+  },
+  {
+   "phase": "act",
+   "at": 115981,
+   "dt": 62,
+   "progs": 171,
+   "tex": 649,
+   "geos": 315,
+   "calls": 147,
+   "tris": 782197
+  },
+  {
+   "phase": "act",
+   "at": 116557,
+   "dt": 76,
+   "progs": 171,
+   "tex": 649,
+   "geos": 315,
+   "calls": 144,
+   "tris": 781815
+  },
+  {
+   "phase": "act",
+   "at": 116668,
+   "dt": 111,
+   "progs": 171,
+   "tex": 649,
+   "geos": 315,
+   "calls": 61,
+   "tris": 238478
+  },
+  {
+   "phase": "act",
+   "at": 116849,
+   "dt": 104,
+   "progs": 171,
+   "tex": 649,
+   "geos": 315,
+   "calls": 56,
+   "tris": 238412
+  },
+  {
+   "phase": "act",
+   "at": 117092,
+   "dt": 146,
+   "progs": 171,
+   "tex": 649,
+   "geos": 315,
+   "calls": 59,
+   "tris": 238308
+  },
+  {
+   "phase": "act",
+   "at": 117244,
+   "dt": 125,
+   "progs": 171,
+   "tex": 649,
+   "geos": 315,
+   "calls": 58,
+   "tris": 238293
+  }
+ ]
+}

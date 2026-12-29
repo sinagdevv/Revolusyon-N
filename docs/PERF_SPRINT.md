@@ -94,3 +94,17 @@ Not verified: how the simplified meshes look on screen (no consumer yet, so no s
 | select | **11.0 MB** | 0.3-0.5 s | 0 | 0.11-0.18 s |
 Times vary 2-3x run to run on this shared machine (localhost, so real networks scale with bytes, not these times). Warm original still re-downloaded 14.5 MB: the headless in-memory cache will not hold the largest files, so the "0" warm figures for smaller tiers are partly a size effect, which is itself an argument for smaller files. Parse/GPU upload time and in-app select-screen frame cost were **not** measured because nothing loads the select tier yet.
 Arena preload: implemented (`preloadArena`) but not wired; a screen that knows the arena choice should call it during select/transition.
+## Round 2: rendering / FPS / memory (Agent B)
+Hardware as above (RTX 4060 laptop, shared machine, Intel iGPU not measured). Raw: `docs/perf/round2-render.json`, `docs/perf/round2-render-contended-run.json` (a run under heavy machine contention, kept to show the noise: worst frame 7.4 s). Harness: `tools/perf/fight.mjs` (drives menu -> fight, reads the Battle off `?perf`, measures intro/plan/act, N rematches, optional leave-and-restart cycles; `LOAF=1` records long-animation-frame attribution).
+
+**Measured**
+- Fight phases (baseline; no round-2 speedup claimed): intro 132 fps / p95 13.8 ms; first plan worst 222 ms; first act worst 2.4 s (1% low 1.9 fps) vs second act worst 56 ms. The first-use stall is real (118-2400 ms across runs), but renderer.info shows no new programs, textures or geometries in those frames and long-animation-frame shows <= 5 ms of script: it is GPU/driver side, so the existing `warm()`/`rehearse()` already covers what JS can reach. **Not fixed.**
+- 10 consecutive rematches (prod, `?perf`): heap 237-240 MB flat, geometries 290, textures 521, programs 156 from the first rematch. `Battle.rematch()` does not leak. A second run (different pair): 241 MB, 315 / 650 / 172, flat over 6 rematches before the browser stalled under load.
+- Full fight re-entry (leave to menu, pick again): textures grew only as new fighters were loaded (cache); a same-pair cycle test was not completed (UI automation flaked), so disposal on full screen switch is unproven.
+
+**Changed (not benchmarked; typecheck and unit tests pass; no production build or visual check run after these edits)**
+- `crowd` setting: arena crowd clusters hidden farthest-first (culled, not deleted; nearest 2 always stay) in `Arena.update`; the menu street draws 30-100% of pedestrians (sim unchanged).
+- `particles` setting trims stage particle counts (`scale()` x 0.5..1); battle fx already used it.
+- `preset`, `fpsCap`, `post`, `shadows` were already read by the engine (round 1).
+
+**Unfinished**: prewarm of first plan/act stalls, instancing review, pooled-particle audit (src/battle/show is not mine), React render counting, distance-based animation rate, Intel/low-end measurement, before/after for the changes above.

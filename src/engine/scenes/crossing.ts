@@ -77,7 +77,7 @@ export class Crossing implements Stage {
   update(dt: number, t: number) {
     const { e } = this, cam = e.cam, set = e.settings, still = set.reducedMotion; this.clock += dt; this.intro = Math.min(1, this.intro + dt / 3.4);
     // lights: cars, side streets, then everyone walks
-    const go = this.lights.step(dt, this.traffic.busy, this.crowd.people.onRoad); this.traffic.update(dt, go); this.crowd.update(dt, this.lights.mayStart);
+    const go = this.lights.step(dt, this.traffic.busy, this.crowd.people.onRoad); this.traffic.update(dt, go); this.crowd.update(dt, this.lights.mayStart, typeof e.settings.crowd === 'number' ? e.settings.crowd : 1);
     this.train.position.x = ((this.clock * 15 + 60) % 420) - 210; const ai = Math.floor(this.clock / 4.2) % ADS.length; if (ai !== this.ad.i) this.drawAd(ai);
     for (const k of Object.keys(this.signs) as SignId[]) { const L = this.lvl[k] += ((this.hover === k ? 1 : 0) - this.lvl[k]) * Math.min(1, dt * 9), m = this.signs[k].material as THREE.MeshBasicMaterial; if (k === 'start') { const f = still ? 1 : Math.sin(t * 23) * Math.sin(t * 3.1) > .93 ? .5 : 1; m.color.setRGB(4.6, .5, .36).multiplyScalar((.8 + L * .7) * f); this.neonLight.intensity = (60 + 60 * L) * f; } else m.color.setScalar(1.05 + L * .9); }
     (this.title.material as THREE.MeshBasicMaterial).color.setScalar(still ? 1.5 : 1.45 + .08 * Math.sin(t * 1.7));
