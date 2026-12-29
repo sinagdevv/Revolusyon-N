@@ -50,7 +50,7 @@ describe('hit stop', () => {
 describe('contact table', () => {
   it('has a measured contact for every attack clip of every fighter, in a sane range', () => {
     for (const { id } of CAST) {
-      const look = LOOKS[id], strikes = ['quick', 'mid', 'bonus', 'heavy', 'late', 'grab'], clips = [...strikes.map(k => look.clips[k]), ...strikes.map(k => look.mecha?.clips[k])].filter(Boolean);
+      const look = LOOKS[id], strikes = ['quick', 'mid', 'bonus', 'heavy', 'late', 'grab'], clips = [...strikes.map(k => look.clips[k]), ...strikes.map(k => look.mecha?.clips[k])].filter((c): c is [string, number] => !!c);
       for (const [clip, guess] of clips) {
         const key = `${id}/${clip}`; if (!(key in table)) continue;   // a clip name the model file lacks falls back to the look's guess
         expect(table[key], key).toBeGreaterThan(0); expect(table[key], key).toBeLessThan(1); expect(contactOf(id, clip, guess)).toBeGreaterThanOrEqual(.22); expect(contactOf(id, clip, guess)).toBeLessThanOrEqual(.9);

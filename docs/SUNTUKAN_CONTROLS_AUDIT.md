@@ -62,3 +62,13 @@ Remap: `useBindings` (src/state/bindings.ts), persisted in localStorage `revolus
 - Escape as the pause key is still fixed in src/ui/Suntukan.tsx (not in my ownership to remap there); the `pause` binding and pad Start are wired through the stage.
 - The on-screen hint (`CAPS`) shows direction/attack caps; Block and Grab caps are not shown (UI owner).
 - Training/tutorial text (src/training) was not re-worded for the new keys.
+
+## Round 2 (Agent C)
+- Pause: the `pause` binding is read by Suntukan.tsx (`isPause`, `pauseLabel` in bindings.ts); hint and button labels follow it.
+- Chord: Light then Heavy (either order) up to 4 frames apart is a Grab. Cause: `begin()` wiped the button timestamps (`bt`) so the second press never saw the first. The wipe is gone; the existing swap in `act()` now works. Combo and bot tests unchanged.
+- Walk: 4 frames to full speed, half speed carried for 2 frames after release (sim.ts). Frame data, dash, hop and bot tuning untouched. Buffer stays 9 frames (no rebalance).
+- Contact frames: `tools/suntukan-contact.mjs` measures every GLB clip (frame where the fastest hand or foot slows after its peak) into `src/suntukan/contacts.json`; `puppet.ts` `contactOf` overrides the looks.ts guess (clamped .22 to .9). Heuristic, not authored markers: re-run after new clips. Guarded by tests/suntukan.round2.test.ts.
+- Block and Grab caps are in `capsOf` (10 caps) and the Moves page; Grab shows as one key.
+- Practice: `stage.drill(true|false)`, `setDummy('stand'|'block'|'bot')`; pause menu has Practice / Leave Practice; a Match with mode 'training' and game 'suntukan' starts in practice (`startPractice(m)` in src/suntukan/practice.ts, for the Opponent step). Moves page demos (Pilot on a dummy, key caps lighting) already existed.
+- `?perf=1` exposes `window.__skt` (the stage) for browser tests.
+- src/training and src/ui/training belong to the turn-based Hintayan tutorial (wheel keys), not Suntukan, so they were left alone.
