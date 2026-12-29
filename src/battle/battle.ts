@@ -201,7 +201,7 @@ export class Battle implements Stage {
     }
     this.F.forEach((f, i) => { const on = spot === 2 || spot === i; f.model.shade.value += ((on ? 1 : .0) - f.model.shade.value) * (1 - Math.exp(-dt * (on ? 26 : 9))); const b = this.beam[i], u = (b.material as THREE.ShaderMaterial).uniforms; u.k.value = f.model.shade.value; b.visible = u.k.value > .02; b.position.x = f.x; });
     if (spot === 0 || spot === 1) { const f = this.F[spot], s = spot ? 1 : -1; this.camK = still ? 60 : 5; const g = s * -.8 + (still ? 0 : (t - a - spot * L) * .12 * s), off = this.e.cam.aspect < 1 ? 0 : -s * 1.05; this.goTo(g, 1.2, 3.7, f.x + Math.cos(g) * off, 1.08, -Math.sin(g) * off); } else this.goTo(0, 1.35, 6.4, 0, 1.15, 0);
-    const on = a + L * 2; if (t > on + .55 && !this.lit) { this.lit = 1; this.fx.dark = 0; sound.huss(); voice.announce('start'); if (!still) { this.show.punch(.16, .1, 0, 1.2); this.show.impT = .09; this.show.lineV = .9; this.show.lineT = .4; this.e.post.u.radial.value = 1; } }
+    const on = a + L * 2; if (t > on + .55 && !this.lit) { this.lit = 1; this.fx.dark = 0; sound.huss(); this.marks?.shout('HUSS!', '#ff3b30', .95); voice.announce('start'); if (!still) { this.show.punch(.16, .1, 0, 1.2); this.show.impT = .09; this.show.lineV = .9; this.show.lineT = .4; this.e.post.u.radial.value = 1; } }
     if (t > on + .55 + 1.05) this.endIntro();
   }
   update(dt: number, _t: number) {

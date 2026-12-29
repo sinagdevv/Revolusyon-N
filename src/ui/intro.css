@@ -2,9 +2,10 @@
 .faceoff .n{font-size:5vmin;animation:fo-in .5s cubic-bezier(.2,.9,.3,1) both}
 .faceoff .n:first-child{--x:-30vw}.faceoff .n:last-child{--x:30vw}
 .faceoff .vs{font-size:16vmin;color:#ffd23c;-webkit-text-stroke:.6vmin #000;transform:rotate(-6deg);animation:fo-vs .55s cubic-bezier(.2,1.6,.4,1) .15s both}
-.faceoff .laban{position:absolute;left:0;right:0;top:56%;text-align:center;font-size:20vmin;color:#ff3b30;-webkit-text-stroke:.8vmin #000;letter-spacing:.02em;transform:rotate(-4deg);opacity:0;animation:fo-laban .7s cubic-bezier(.2,1.8,.4,1) .55s both}
 @keyframes fo-in{from{opacity:0;transform:translateX(var(--x))}}
 @keyframes fo-vs{from{opacity:0;transform:rotate(-20deg) scale(3)}}
-@keyframes fo-laban{0%{opacity:0;transform:rotate(-4deg) scale(3)}30%{opacity:1}100%{opacity:1;transform:rotate(-4deg) scale(1)}}
-@media (prefers-reduced-motion:reduce){.faceoff *{animation:none!important}.faceoff .laban{opacity:1}}
-.faceoff.calm *{animation:none!important}.faceoff.calm .laban{display:none}
+
+/* the faceoff clears just before HUSS! so the two never overlap */
+.faceoff{animation:fo-out .15s .5s both}
+@keyframes fo-out{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.faceoff *{animation:none!important}}

@@ -44,8 +44,8 @@ function make(who: string, slot: Slot, key: string | undefined, raw: string, n: 
 
 /** announcer cues (an original, separate voice identity) */
 export const ANNOUNCER: Record<string, string[]> = {
-  title: ['REVOLUSYON! | REVOLUTION!'], select: ['Piliin ang iyong manlalaban! | Choose your fighter!'], ready: ['Handa na ba kayo? | Are you ready?'], start: ['LABAN! | FIGHT!'],
-  hit: ['TUMAMA! | IT LANDED!', 'SAPUL! | DIRECT HIT!'], ko: ['K.O.!'], doubleKo: ['DOUBLE K.O.!'], win: ['PANALO! | WINNER!'], end: ['TAPOS ANG LABAN! | THE FIGHT IS OVER!'], rematch: ['ISA PA? | ONE MORE?'],
+  title: ['REVOLUSYON! | REVOLUTION!'], select: ['Piliin ang iyong manlalaban! | Choose your fighter!'], ready: ['Handa na ba kayo? | Are you ready?'], start: ['HUSS! | FIGHT!'],
+  hit: ['TUMAMA! | IT LANDED!', 'SAPUL! | DIRECT HIT!'], ko: ['K.O.!'], doubleKo: ['DOUBLE K.O.!'], win: ['PANALO! | WINNER!'], end: ["TAPOS NA! | IT'S OVER!"], rematch: ['ISA PA? | ONE MORE?'],
 };
 
 /** the same matchup in either seat order; lines speak in the order given */

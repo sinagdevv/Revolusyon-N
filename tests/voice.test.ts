@@ -24,7 +24,7 @@ describe('script coverage', () => {
   it('the lines from the creative brief are present', () => {
     const has = (who: string, t: string) => expect(CLIPS.some(c => c.who === who && c.text === t), `${who}: ${t}`).toBe(true);
     has('tomas-tagay', 'Tagay!'); has('promptita', 'Mingming, go!'); has('hoardencia', 'PAKYAWIN NA NATIN!'); has('mayor-bulsa', 'APRUBADO ANG PROYEKTO!');
-    has('marites', 'BUONG BARANGAY MAKAKAALAM!'); has('suga-roll', 'SEVEN! SEVEN! SEVEN!'); has('boy-bakal', 'GIBAIN NA \'YAN!'); has('lola-volta', 'AKALA MO MAHINA NA SI LOLA?'); has('announcer', 'LABAN!');
+    has('marites', 'BUONG BARANGAY MAKAKAALAM!'); has('suga-roll', 'SEVEN! SEVEN! SEVEN!'); has('boy-bakal', 'GIBAIN NA \'YAN!'); has('lola-volta', 'AKALA MO MAHINA NA SI LOLA?'); has('announcer', 'HUSS!');
   });
 });
 
