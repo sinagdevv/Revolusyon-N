@@ -46,6 +46,11 @@ describe('feedback cues', () => {
       if (m.kind === 'strike' && m.cat === 'Attack' && (k === 'dash' || k === 'swing')) expect(q, `${who} ${m.id} ${k}`).toEqual([]);
     }
   });
+  it('does not chime when a passive is full: the screen shows it', () => { expect(cuesFor(ev('passive', { level: 'max' })).sfx).toEqual([]); });
+  it('leaves a super with a film to its film: no other sound over it and no dip in its music', () => {
+    const e = { fighters: ['suga-roll', 'marites'] as [string, string], move: move('suga-roll', 'jackpot') };
+    expect(cuesFor(ev('superStart', { ...e, film: true }))).toEqual({ sfx: [] }); expect(cuesFor(ev('superStart', e)).sfx.length).toBe(1);
+  });
   it('gives every special, projectile, boost and trap its own signature cue', () => { for (const [who, K] of Object.entries(KITS)) for (const m of K.moves.filter(m => ['proj', 'cone', 'boost', 'trap'].includes(m.kind) || m.kind === 'strike' && m.cat !== 'Attack')) { const k = m.kind === 'strike' ? 'swing' : m.kind === 'boost' ? 'boost' : m.kind === 'trap' ? 'trapSet' : 'release'; expect(cuesFor(ev(k, { fighters: [who, 'marites'], move: m })).sfx.map(c => c.id), `${who} ${m.id}`).toContain(`m.${who}.${m.id}`); } });
   it('is silent about what was chosen: committing says only that someone locked in', () => {
     const e = ev('committed', { a: 0, b: 1, seat: 0 }); expect(cuesFor(e).sfx.map(c => c.id)).toEqual(['ui.lock_in']); expect('move' in e).toBe(false);
@@ -56,7 +61,7 @@ describe('feedback cues', () => {
     expect(reactionLevel(ev('hit', { power: .1 }))).toBe(0); expect(reactionLevel(ev('hit', { power: .45 }))).toBe(1); expect(reactionLevel(ev('hit', { power: .9 }))).toBe(2); expect(reactionLevel(ev('ko'))).toBe(3); expect(reactionLevel(ev('doubleKo'))).toBe(3);
     expect(reactionLevel(ev('swing'))).toBe(0); expect(reactionLevel(ev('dash'))).toBe(0);
   });
-  it('names a one-off effect exactly', () => { expect(cuesFor(ev('flourish', { note: 'fx.gulp' })).sfx).toEqual([{ id: 'fx.gulp', power: 0 }]); });
+  it('names a one-off effect exactly', () => { expect(cuesFor(ev('flourish', { note: 'fx.wail' })).sfx).toEqual([{ id: 'fx.wail', power: 0 }]); });
 });
 
 describe('the feedback bus', () => {
@@ -80,12 +85,14 @@ describe('changes between turns', () => {
 
 describe('shipped audio manifests', () => {
   const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
-  it('covers every move of every fighter and every id the game asks for', () => {
-    const sfx = read('public/audio/sfx/sfx.manifest.json').sounds as Record<string, { files: string[] }>;
-    const SHARED = new Set(['guard', 'guardlo', 'dodge', 'burst', 'hustle', 'wait', 'step', 'dash', 'back', 'side', 'jump', 'air', 'hold']);   // these are voiced per fighter as f.<fighter>.guard / dodge / step / jump
-    for (const [who, K] of Object.entries(KITS)) { for (const m of K.moves.filter(m => m.kind !== 'mod' && !SHARED.has(m.id))) expect(sfx[`m.${who}.${m.id}`], `m.${who}.${m.id}`).toBeTruthy(); for (const s of ['guard', 'dodge', 'step', 'jump', 'land', 'hurt', 'win', 'hit.light', 'hit.heavy', 'passive_1', 'passive_2', 'passive_3', 'passive_max']) expect(sfx[`f.${who}.${s}`], `f.${who}.${s}`).toBeTruthy(); }
-    for (const id of ['ui.hover', 'ui.press', 'ui.lock_in', 'ui.both_locked', 'ui.radial_move', 'ui.radial_confirm', 'ui.tutorial_ok', 'hit.light', 'hit.medium', 'hit.heavy', 'hit.multi', 'block.light', 'parry', 'dodge', 'ko.final', 'ko.double', 'amb.street', 'amb.barangay']) expect(sfx[id], id).toBeTruthy();
-    for (const d of Object.values(sfx)) for (const f of d.files) expect(existsSync(`public/audio/${f}`), f).toBe(true);
+  it('has a recording for everything the game can ask for, and ships nothing synthesised', () => {
+    const sfx = read('public/audio/sfx/sfx.manifest.json').sounds as Record<string, { files: string[]; layers: string[] }>, asked = new Set<string>();
+    const kinds: FeedbackKind[] = ['committed', 'dash', 'jump', 'windup', 'superStart', 'hit', 'block', 'shield', 'parry', 'dodge', 'miss', 'clash', 'burst', 'armor', 'cancel', 'hustle', 'trapTrigger', 'generate', 'heal', 'typing', 'glitch', 'ground', 'wall', 'knockdown', 'passive', 'critical', 'ko', 'doubleKo'];
+    kinds.push('swing', 'release', 'boost', 'trapSet');
+    for (const [who, K] of Object.entries(KITS)) for (const m of K.moves.filter(m => m.kind !== 'mod')) for (const k of kinds) for (const power of [.1, .5, .9]) for (const counter of [false, true]) for (const c of cuesFor(ev(k, { fighters: [who, 'marites'], move: m, power, counter, level: 'max' })).sfx) asked.add(c.id);
+    for (const f of ['src/engine/sound.ts', 'src/ui/radial/Radial.tsx', 'src/training/session.ts', 'src/battle/show/show.ts']) for (const [, id] of readFileSync(f, 'utf8').matchAll(/'((?:ui|fx)\.[a-z_]+)'/g)) if (id !== 'ui.radial_open') asked.add(id);
+    expect([...asked].filter(id => !sfx[id])).toEqual([]); expect(asked.size).toBeGreaterThan(100);
+    for (const [id, d] of Object.entries(sfx)) { expect(d.layers, id).toEqual(['recording']); for (const f of d.files) expect(existsSync(`public/audio/${f}`), f).toBe(true); }
   });
   it('keeps every stem of a track the same length and every file present', () => {
     const p = 'public/audio/music/music.manifest.json'; if (!existsSync(p)) return; const m = read(p);

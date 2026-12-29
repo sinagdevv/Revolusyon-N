@@ -15,7 +15,7 @@ const def: StageDef = {
   build(h, [set]) { /* populate h.scene */ },
   preview: PreviewKey[],                      // 8-12 s seamless camera loop, last key == first key
   thumb?: { eye, aim, fov },                  // still camera for public/stages/<id>.webp
-  ambience: 'manila_bay' | 'monumento' | 'cubao' | ...,   // Air kind -> recording amb.<kind>, synthesised bed until it exists
+  ambience: 'manila_bay' | 'monumento' | 'cubao' | ...,   // Air kind -> recording amb.<kind>
   reactions?(h, level),                       // 1 minor / 2 heavy / 3 finishing blow
   quality?: { low(h), medium(h), high(h) },   // run at build and whenever the quality setting changes
   thumbnail: '/stages/<id>.webp',
