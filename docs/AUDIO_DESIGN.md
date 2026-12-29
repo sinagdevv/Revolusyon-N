@@ -2,17 +2,16 @@
 
 How the sound of the game is built, mixed and driven. Asset inventory and replacement steps: `docs/AUDIO_ASSET_MANIFEST.md`. Format contract for the renderers: `tools/audio/CONTRACT.md`.
 
-**Honest status.** Every sound effect is *original and rendered offline by code* (Python/numpy synthesis → Ogg Opus); the music is produced (see `docs/MUSIC_BRIEF.md`). The system around them (buses, ducking, dynamic music, priority, variation, preload, cleanup) is complete and tested. **No one has listened to the assets yet**: they were verified by measurement only. They are a polished production draft meant to be replaced progressively by a composer and sound designer without any code change. Nothing here claims final audio quality.
+**Status.** Nothing that plays is synthesised: the sound effects are AI recordings cut by `tools/audio/cut_*.py`, the music is produced (see `docs/MUSIC_BRIEF.md`). They were checked by measurement; a full listening pass is still to be done. Any of them can be replaced without a code change.
 
 ## 1. Architecture
 
 ```
-tools/audio/*.py ──render──▶ public/audio/{sfx,music}/*.ogg + *.manifest.json
+tools/audio/*.py ───cut────▶ public/audio/{sfx,music}/*.ogg + *.manifest.json
                                          │
 src/audio/engine.ts   AudioEngine ◀──────┘  loads manifests, decodes files, plays one-shots, ambience, ducking
 src/audio/music.ts    MusicDirector          layered stems, state mixes, crossfades, beat-quantised stingers
 src/audio/logic.ts    pure decisions         variant choice, voice stealing, cooldowns, grid maths, mixes (unit-tested)
-src/audio/legacy.ts   synthesised fallback   the first-generation live synth: plays any sound whose file is missing/loading
 src/engine/sound.ts   facade for the menus   hover/press/dive/whip/spot/huss + stingers on fighter lock-in
 src/battle/feedback/  events → sound         cues.ts (pure mapping), audio.ts (subscriber), derive.ts, events.ts (bus)
 ```
@@ -21,7 +20,7 @@ src/battle/feedback/  events → sound         cues.ts (pure mapping), audio.ts 
 
 **Browser rules.** Nothing sounds before the first pointer/key event (`sound.wake()` is already wired to both). Calls before that are ignored; the music director remembers what it was asked to play and starts when audio wakes. The context suspends when the tab is hidden and resumes when it is shown.
 
-**Preloading.** Generic combat/UI sounds decode when audio wakes. A fighter's own sounds (`m.<id>.*`, `f.<id>.*`) decode when that fighter is looked at in character select and are awaited before the fight is shown (so the first blow is never a synth fallback). Music decodes per track: the next likely track (menu→select→battle→select) decodes quietly 2.5 s after the current one starts and the previous track's buffers are dropped after the crossfade. Decoded stems are the main memory cost (see `docs/PERFORMANCE_REPORT.md`).
+**Preloading.** Generic combat/UI sounds decode when audio wakes. A fighter's own sounds (`m.<id>.*`, `f.<id>.*`) decode when that fighter is looked at in character select and are awaited before the fight is shown (so the first blow is heard; a sound that is missing or not decoded is silent, never replaced by a synth). Music decodes per track: the next likely track (menu→select→battle→select) decodes quietly 2.5 s after the current one starts and the previous track's buffers are dropped after the crossfade. Decoded stems are the main memory cost (see `docs/PERFORMANCE_REPORT.md`).
 
 **Sound variation and limits** (per id from the manifest): random variant that never repeats back-to-back, pitch jitter in cents, per-id `cooldownMs` (rapid sweeps through the radial menu or a 9-hit string never machine-gun), per-id `voices`, a global cap of 28 voices, and priority-based stealing (the weakest, then oldest voice is stolen, never one that matters more than the newcomer; quiet UI can never bump combat). One-shots always end in `onended` clean-up; `dispose()` stops everything and closes the context.
 
@@ -53,21 +52,20 @@ Events from the choreography (`show.ts` calls `this.ev(kind, …)`; ~40 former `
 - **Hit** → one recorded smack (`hit.flesh.light|medium|heavy`, by power). Only a big one (power ≥ .7) also gets weight under it (`hit.heavy`); an ordinary counter gets `hit.counter`. Later hits of a string are quieter. The rest of a blow is the people: `src/voice/grunts.ts`.
 - **Move signatures**: specials, projectiles, boosts, traps and supers play `m.<fighter>.<move>`. Ordinary attacks are silent until they land, block or miss.
 - Block (light/heavy), parry, dodge, miss, jump take-off, clash, burst, armor, cancel, hustle, trap set/trigger, hard ground impact, wall splat, knockdown, K.O., double K.O.: one sound each, the movement ones quiet.
-- **Passives**: only a full passive is heard (`passive_max`).
-- Gab's additional live-synth cues are kept as named fallbacks (`fx.gulp`, `fx.wail` per karaoke note, `fx.horn`, `fx.roll`, `fx.splash`, `fx.spot`).
+- **Passives** are never chimed, not even a full one; winners' poster and combat events have no jingle.
+- `fx.wail`, one bad note each, is the only named one-off (Karaoke Night). `m.*` sounds belong to specials and supers; a super whose film rolls is left to its film.
 
 **Both modes use the same rules.** `src/suntukan/noise.ts` only translates what happened in the real-time mode into these events; `cuesFor` and `gruntsFor` decide the rest, so a change here is heard in both.
 
-Strong synthesised impacts still have transient + body + material + low end + tail, mixed in the renderer.
 
 ## 4. Character identities (all from implemented kits)
-Tomas — hollow monoblock chair, plastic creak, bottle clinks, liquid, flip-flop footsteps, comedic synthetic karaoke squeal. Promptita — digital corruption, original notification-style tones, glitch/bit-crush, synthetic creature (winged cat), pixels resolving into impacts; typing, glitch-fail, generate and twin sounds. Hoardencia — cake-container rattle, bag rustle, cart wheels, spinning projectiles, heavy grocery thuds; distinct stock *gain* vs *spend*. Mayor Bulsa — rubber-stamp thuds, briefcase latches, coins, paper; fund *spend*; `APPROVED!` is the biggest sound in the set. Suga-Roll — slot-reel ratchets, coins, phone taps, slipper slaps; three escalating Scatter cues, Free Spin flourish, Jackpot 777 finish. Boy Bakal — pipe resonance that brightens with Heat, hot-metal sizzle, construction impacts. Marites — whisper-like noisy formants (no words), fan snaps, washboard rasp, bubble pops, towel snaps. Lola Volta — e-bike motor whine, charge crackle and discharge, horn parry, tyre skid, mecha servo.
+Each special and super has one sound of its own thing: Tomas's plastic chair, bottles and karaoke; Promptita's phone, torn canvas and winged cat; Hoardencia's cart and groceries; Mayor Bulsa's stamp, tape and paper; Suga-Roll's reels and coins; Boy Bakal's steel and concrete; Marites's fan, laundry and whispers; Lola Volta's e-bike and sparks. The list with what each one is: `CUTS` and `FILM` in `tools/audio/cut_fight.py`.
 
 ## 5. Ambience and the arena
-Beds `amb.street/barangay/night/hall/malacanang/bpo/kanto` + `amb.manila_bay/monumento/cubao` crossfade over ~2.5 s (stage selection crossfades as the highlighted stage changes). `stage.*` one-shots (ship horn, splash, crowd, jeepney pass, rattles…) are for the arena reactions. The arena's previously dead `jolt` signal is now fed by the feedback bus: minor (mid hits, clashes, parries), heavy (strong hits, supers, wall, burst, big ground impacts) and finishing (K.O.) reactions, rate-limited, purely visual/audible.
+Beds `amb.street/barangay/night/hall/manila_bay/monumento/cubao` crossfade over ~2.5 s (stage selection crossfades as the highlighted stage changes). The arena's previously dead `jolt` signal is now fed by the feedback bus: minor (mid hits, clashes, parries), heavy (strong hits, supers, wall, burst, big ground impacts) and finishing (K.O.) reactions, rate-limited, purely visual/audible.
 
 ## 6. Tests
 `tests/feedback.test.ts` (variant choice, voice limits and stealing, cooldowns, beat grid, music mixes incl. critical and planning, cue mapping for hits/combos/every move, hidden-information cues, reaction levels, the bus' duplicate suppression, passive/critical derivation, and that every move of every fighter and every required id exists in the shipped manifests with files present). `tools/audio/verify.py` checks the files themselves (clipping, edges, loop seams, variant differences, light<medium<heavy weight ordering, loudness).
 
 ## 7. Known limitations
-No human listening pass; LUFS numbers come from an approximate meter; voices and ambience are synthetic; the compressor/limiter is a plain `DynamicsCompressorNode`; decoded music stems are large in RAM; no per-ear spatialisation (stereo pan only if asked); a Safari-compatible fallback codec has not been produced (Opus-in-Ogg; fine on Chrome/Edge/Firefox).
+No human listening pass; LUFS numbers come from an approximate meter; voices are temporary AI voices; the compressor/limiter is a plain `DynamicsCompressorNode`; decoded music stems are large in RAM; no per-ear spatialisation (stereo pan only if asked); a Safari-compatible fallback codec has not been produced (Opus-in-Ogg; fine on Chrome/Edge/Firefox).

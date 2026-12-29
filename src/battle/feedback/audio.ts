@@ -3,10 +3,10 @@ import { CRITICAL_HP } from '@/audio/logic';
 import { cuesFor } from './cues';
 import type { FeedbackBus, FeedbackEvent } from './events';
 
-/** plays what an event deserves: the first recording of each cue that exists, and the dip in the music */
+/** plays what an event deserves, and dips the music under it */
 export function playCues(e: FeedbackEvent) {
   const q = cuesFor(e); if (q.duck) audio.duck(q.duck.db, q.duck.hold, q.duck.release);
-  for (const c of q.sfx) audio.play([c.id, ...(c.alt ?? [])].find(i => audio.has(i)) ?? c.id, { gain: c.gain, delay: c.delay, power: c.power });
+  for (const c of q.sfx) audio.play(c.id, { gain: c.gain, delay: c.delay, power: c.power });
 }
 
 /**

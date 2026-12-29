@@ -69,7 +69,7 @@ export class Suntukan implements Stage {
     const { over } = this.S, wins = [...this.v.wins] as [number, number]; if (over & 1) wins[0]++; if (over & 2) wins[1]++; this.set({ wins }); const a = wins[0] >= ROUNDS, b = wins[1] >= ROUNDS; if (!a && !b) return this.begin(this.v.round + 1);
     const won = a && b ? -1 : a ? 0 : 1; this.keys.on = false; this.set({ phase: 'over', won }); music.set('over', .3); music.stinger(won >= 0 && (this.pvp || won === 0) ? 'victory' : 'defeat'); if (won >= 0) this.crown(won);
   }
-  private crown(w: number) { const W = this.F[w], [clip, at] = W.look.pose; this.winner = w; this.show(this.S); this.F[1 - w].show(false); W.place(W.x, 0); W.mecha = false; W.idle = 0; W.free(); W.snap('win'); W.own(clip, { lead: .5, hit: at, hold: true, stop: true }); this.poster.show(this.colors[w], W.tones[1], this.fx.still); audio.play(`f.${W.who}.win`, { delay: .2 }); this.cut = true; if (!this.fx.still && !this.e.settings.reducedFlash) this.d.impT = .07; }
+  private crown(w: number) { const W = this.F[w], [clip, at] = W.look.pose; this.winner = w; this.show(this.S); this.F[1 - w].show(false); W.place(W.x, 0); W.mecha = false; W.idle = 0; W.free(); W.snap('win'); W.own(clip, { lead: .5, hit: at, hold: true, stop: true }); this.poster.show(this.colors[w], W.tones[1], this.fx.still); this.cut = true; if (!this.fx.still && !this.e.settings.reducedFlash) this.d.impT = .07; }
 
   /* ---------- demonstrations ---------- */
   /** Plays a script by side `side` over and over, in place of the paused fight. null puts the fight back exactly as it was. */

@@ -1,10 +1,9 @@
 import { audio, music } from '@/audio';
-import type { Air } from '@/audio/legacy';
+import type { Air } from '@/audio/engine';
 
 export type { Air };
 /**
- * The small interface the menus and the intro use. It forwards to the audio system (`src/audio`), which plays recorded sounds
- * and falls back to the synthesised ones. Combat sounds do not go through here: they are driven by the feedback events.
+ * The small interface the menus and the intro use. It forwards to the audio system (`src/audio`), which plays recordings. Combat sounds do not go through here: they are driven by the feedback events.
  */
 export const sound = {
   /** call from a click or key press: browsers only allow sound after one */
@@ -23,7 +22,6 @@ export const sound = {
   /** a mode sign or stage chosen */
   accent(n = 1) { music.stinger(`menu_accent_${1 + (n % 3)}`, { grid: 4 }); },
   error() { audio.play('ui.error'); },
-  signSlide() { audio.play('ui.sign_slide'); },
   huss() { audio.play('ui.huss'); },
   /** the background of a place */
   ambience(kind: Air | null) { audio.ambience(kind); },

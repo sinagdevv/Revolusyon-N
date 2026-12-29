@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import type { WetGround } from '../../ground';
-import type { Air } from '@/audio/legacy';
+import type { Air } from '@/audio/engine';
 import type { Quality, Settings } from '@/state/settings';
 import type { ArenaId } from '@/state/match';
 
@@ -55,7 +55,7 @@ export interface StageDef {
   preview: PreviewKey[];
   /** a still camera INSIDE the scene used to render public/stages/<id>.webp; defaults to the middle of the preview */
   thumb?: Omit<PreviewKey, 't'>;
-  /** the ambience bed (`amb.<kind>` recording when it exists, a synthesised bed otherwise) */
+  /** the ambience bed (the recording `amb.<kind>`) */
   ambience: Air;
   /** free-form music hint for the music director; not used yet */
   music?: string;
