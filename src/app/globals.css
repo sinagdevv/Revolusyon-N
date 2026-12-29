@@ -82,8 +82,8 @@ fieldset.row legend{float:left;padding:0}
 .rtile[data-on]{filter:none;transform:translateY(-8px) scale(1.07)}.rtile[data-on]::after{opacity:1}
 .rtile i{position:absolute;top:3px;left:16%;font-style:normal;font-size:clamp(9px,.8vw,12px);font-weight:700;background:var(--c);color:#111;padding:0 5px}
 .rrand b{display:grid;place-items:center;height:100%;font-size:clamp(24px,3vw,44px);font-weight:400;color:#f2b21c}
-.card .head{position:relative;padding-right:clamp(96px,10vw,150px)}
-.cportrait{position:absolute;right:0;top:0;width:clamp(84px,9vw,136px);aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;clip-path:polygon(16% 0,100% 0,100% 100%,0 100%);border-bottom:4px solid var(--c)}
+.card .head{position:relative}
+.cportrait{position:static;width:clamp(84px,9vw,136px);aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;clip-path:polygon(16% 0,100% 0,100% 100%,0 100%);border-bottom:4px solid var(--c)}
 @media (prefers-reduced-motion:reduce){.rtile,.rtile::after{transition:none}}
 .card .head{min-height:clamp(105px,11.25vw,170px)}
 

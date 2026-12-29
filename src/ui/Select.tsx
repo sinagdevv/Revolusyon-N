@@ -44,7 +44,7 @@ function Moves({ f, town }: { f: Fighter; town: Barangay | null }) {
 
 /** Everything between the main page and the fight: who plays, which game, both fighters, arena. The 3D scenes behind it follow these choices. */
 export function Select({ e, alley, cafe, town, arenas, onLeave }: { e: Engine; alley: Alley; cafe: Cafe | null; town: Barangay | null; arenas: Arenas | null; onLeave: () => void }) {
-  const m = useMatch(), go = useMatch(s => s.go), [seen, setSeen] = useState<string | null>(null), [over, setOver] = useState<string | null>(null), tag = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), dots = useRef<Record<string, HTMLButtonElement | null>>({});
+  const m = useMatch(), go = useMatch(s => s.go), [seen, setSeen] = useState<string | null>(null), [over, setOver] = useState<string | null>(null), box = useRef<HTMLDivElement>(null), dots = useRef<Record<string, HTMLButtonElement | null>>({});
   const picking = m.step === 'p1' || m.step === 'p2', f = seen ? fighter(seen) : null, inArena = m.step === 'arena' || m.step === 'ready', twin = m.step === 'p2' && seen === m.p1;
   const who = m.step === 'p1' ? 'Player 1' : 'Player 2';
 
@@ -83,8 +83,6 @@ export function Select({ e, alley, cafe, town, arenas, onLeave }: { e: Engine; a
   const leave = (id: AlleySign, n: Match) => { if (alley.flying) return; sound.press(); sound.whip(); setGone(true); flight.current = n.mode === 'training'; alley.nextReady = flight.current ? !!town : !!cafe; alley.fly(id, () => { setGone(false); setLevels(false); setDrills(false); go(n); }); };
   const sign = (id: AlleySign, label: string, press: () => void) => <button key={id} ref={b => { signs.current[id] = b; }} className="sign" aria-label={label} onPointerEnter={() => { if (alley.hover !== id) sound.hover(); alley.hover = id; }} onPointerLeave={() => { alley.hover = null; }} onFocus={() => { alley.hover = id; }} onBlur={() => { alley.hover = null; }} onClick={press} />;
 
-  // the name over whoever the pointer is on
-  useEffect(() => { if (!picking || !over || seen || !town) return; let raf = 0; const loop = () => { raf = requestAnimationFrame(loop); const p = town.label(over, innerWidth, innerHeight), t = tag.current; if (t && p) t.style.transform = `translate(${Math.min(innerWidth - 90, Math.max(90, p.x))}px,${Math.max(120, p.y)}px) translate(-50%,-100%)`; }; loop(); return () => cancelAnimationFrame(raf); }, [picking, over, seen, town]);
   const spot = (x: React.PointerEvent) => town!.at(x.clientX / innerWidth * 2 - 1, 1 - x.clientY / innerHeight * 2);
 
   const beside = (d: number) => open(RING[(RING.indexOf(seen!) + d + RING.length) % RING.length]);
@@ -104,7 +102,7 @@ export function Select({ e, alley, cafe, town, arenas, onLeave }: { e: Engine; a
 
     {m.step === 'game' && cafe && <CafeSigns cafe={cafe} busy={setGone} onPick={g => go(next.game(useMatch.getState(), g))} />}
 
-    {picking && o && !f && <div ref={tag} className="tag" style={css(o)} aria-hidden="true"><b>{o.name}</b>{o.title && <span>{o.title}</span>}{m.step === 'p2' && m.p1 === o.id && <span>{m.mode === 'pvp' ? 'Player 1 has this one' : 'Your fighter'}</span>}</div>}
+    {picking && o && !f && <div key={o.id} className="tag" style={css(o)} aria-hidden="true"><b>{o.name}</b>{o.title && <span>{o.title}</span>}{m.step === 'p2' && m.p1 === o.id && <span>{m.mode === 'pvp' ? 'Player 1 has this one' : 'Your fighter'}</span>}</div>}
     {picking && f && <section className="card" data-f={f.id} style={css(f)} aria-label={f.name}>
       <div className="head" style={{ ['--art' as string]: `url(/portraits/${f.id}.webp)` }}><img className="cportrait" src={`/portraits/${f.id}.webp`} alt="" draggable={false} /><h2 data-long={f.name.length > 14 ? '' : undefined}>{f.name}</h2>{f.title && <p className="title">{f.title}</p>}</div>
       <div className="passive"><PassiveIcon id={f.id} /><h3>{f.passive.name}</h3><p>{f.passive.text}</p></div>
