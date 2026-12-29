@@ -14,9 +14,10 @@ const art = process.env.REVOLUSYON_ART ?? path.resolve(root, '../Revolusyon-U/As
 const blender = process.env.BLENDER ?? 'C:/Program Files/Blender Foundation/Blender 4.5/blender.exe';
 const cache = path.join(root, '.cache'), out = path.join(root, 'public/models/fighters');
 mkdirSync(cache, { recursive: true }); mkdirSync(out, { recursive: true });
-const slug = n => n.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+const IDS = { MayorCashiano: 'mayor-bulsa' };   // where the game's name differs from the folder's
+const slug = n => IDS[n] ?? n.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
 const all = readdirSync(art).filter(n => existsSync(path.join(art, n, n + '.fbx')));
-const STANDINS = { MayorBulsa: 'BoyBakal' };   // until Revolusyon-U has the real one
+const STANDINS = {};   // a fighter Revolusyon-U doesn't have yet, and who plays them: { Name: 'BoyBakal' }
 for (const n of Object.keys(STANDINS)) if (!all.includes(n)) all.push(n);
 const force = process.argv.includes('--force'), asked = process.argv.slice(2).filter(a => !a.startsWith('--')), names = asked.length ? asked : all;
 const newest = (...f) => Math.max(...f.map(q => statSync(q).mtimeMs));
@@ -28,16 +29,26 @@ const run = args => new Promise((ok, no) => {
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().setLogger(new Logger(Logger.Verbosity.WARN)).registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 
+/** Drops moves and sizes of bones that keep their resting one in every clip: half of all tracks, and nothing changes. */
+const still = doc => {
+  const uses = new Map(), v = [];
+  for (const a of doc.getRoot().listAnimations()) for (const c of a.listChannels()) {
+    const t = c.getTargetNode(), p = c.getTargetPath(); if (!t || (p !== 'translation' && p !== 'scale')) continue;
+    const o = c.getSampler().getOutput(), rest = p === 'scale' ? t.getScale() : t.getTranslation(), k = t.getName() + p, u = uses.get(k) ?? { moves: false, all: [] }; u.all.push([a, c]); uses.set(k, u);
+    for (let i = 0; i < o.getCount() && !u.moves; i++) { o.getElement(i, v); u.moves = rest.some((x, j) => Math.abs(x - v[j]) > 1e-4); }
+  }
+  for (const u of uses.values()) if (!u.moves) for (const [a, c] of u.all) { const s = c.getSampler(); a.removeChannel(c); c.dispose(); if (!a.listChannels().some(q => q.getSampler() === s)) s.dispose(); }
+};
 async function convert(n) {
   const raw = path.join(cache, n + '.glb'), dst = path.join(out, slug(n) + '.glb');
   const from = existsSync(path.join(art, n, n + '.fbx')) ? n : STANDINS[n], extra = from === n ? [] : [n], tex = path.join(art, from, 'Textures');
-  const src = newest(path.join(art, from, from + '.fbx'), ...readdirSync(tex).map(f => path.join(tex, f)), path.join(root, 'tools/blender/convert_fighter.py'), ...(extra.length ? [path.join(root, 'tools/blender/standins.py')] : []));
+  const src = newest(path.join(art, from, from + '.fbx'), ...readdirSync(tex).map(f => path.join(tex, f)), path.join(root, 'tools/blender/convert_fighter.py'), path.join(root, 'tools/blender/mend.py'), ...(extra.length ? [path.join(root, 'tools/blender/standins.py')] : []));
   if (!force && existsSync(dst) && newest(dst) > src) return console.log(`${slug(n)}: up to date`);
-  const log = await run(['-b', '--factory-startup', '-P', path.join(root, 'tools/blender/convert_fighter.py'), '--', path.join(art, from, from + '.fbx'), tex, raw, ...extra]);
+  const log = !force && existsSync(raw) && newest(raw) > src ? '' : await run(['-b', '--factory-startup', '-P', path.join(root, 'tools/blender/convert_fighter.py'), '--', path.join(art, from, from + '.fbx'), tex, raw, ...extra]);
   for (const m of log.match(/^MISSING.*$/gm) ?? []) console.warn(n, m);
   const doc = await io.read(raw);
-  await doc.transform(dedup(), resample({ tolerance: 5e-4 }), weld(), prune({ keepAttributes: false }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 86 }), meshopt({ encoder: MeshoptEncoder, level: 'high' }));
+  await doc.transform(still, dedup(), resample({ tolerance: 5e-4 }), weld(), prune({ keepAttributes: false, keepSolidTextures: true }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 86, slots: /baseColor/ }), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [768, 768], quality: 80, slots: /normal/ }), meshopt({ encoder: MeshoptEncoder, level: 'high' }));
   await io.write(dst, doc);
   console.log(`${slug(n)}: ${(statSync(raw).size / 1e6).toFixed(1)} -> ${(statSync(dst).size / 1e6).toFixed(1)} MB, ${doc.getRoot().listAnimations().length} clips, ${doc.getRoot().listMeshes().length} meshes`);
 }

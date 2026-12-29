@@ -9,6 +9,7 @@ bpy.ops.import_scene.fbx(filepath=src)
 arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
 if standin:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import standins; arm.data.pose_position = 'REST'; standins.MAKE[standin[0]](os.path.dirname(os.path.dirname(src))); arm.data.pose_position = 'POSE'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import mend; who = os.path.splitext(os.path.basename(src))[0]; mend.MEND.get(who, lambda: None)()
 meshes = [o for o in bpy.data.objects if o.type == 'MESH']
 
 # plain colour materials; the game builds its own shading on top
@@ -18,13 +19,16 @@ for m in bpy.data.materials:
     m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     o = nt.nodes.new('ShaderNodeOutputMaterial'); b = nt.nodes.new('ShaderNodeBsdfPrincipled'); nt.links.new(b.outputs[0], o.inputs[0])
     b.inputs['Metallic'].default_value = 0; b.inputs['Roughness'].default_value = 1
-    m.use_backface_culling = kind != 'Glass'; m.name = kind
+    m.use_backface_culling = not kind.endswith('Glass'); m.name = kind
     path = os.path.join(tex, f'T_{kind}.png'); own = bpy.data.images.get(m.get('img', ''))
     if kind == 'Ink': b.inputs['Base Color'].default_value = (.01, .008, .012, 1); continue
     if own: t = nt.nodes.new('ShaderNodeTexImage'); t.image = own; nt.links.new(t.outputs[0], b.inputs['Base Color']); continue
     if not os.path.exists(path): print('MISSING TEXTURE', kind); continue
-    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path); nt.links.new(t.outputs[0], b.inputs['Base Color'])
-    if kind == 'Glass': nt.links.new(t.outputs[1], b.inputs['Alpha'])
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path); mend.touch_up(who, kind, t.image); nt.links.new(t.outputs[0], b.inputs['Base Color'])
+    if kind.endswith('Glass'): nt.links.new(t.outputs[1], b.inputs['Alpha'])
+    bumps = os.path.join(tex, f'T_{kind}_N.png')
+    if os.path.exists(bumps):    # folds and pores that are too small to model
+        t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(bumps); t.image.colorspace_settings.name = 'Non-Color'; n = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(t.outputs[0], n.inputs['Color']); nt.links.new(n.outputs[0], b.inputs['Normal'])
 
 # join by material, except props and anything with face shapes
 groups = {}

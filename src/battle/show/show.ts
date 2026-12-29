@@ -3,6 +3,7 @@ import type { Engine } from '@/engine/engine';
 import { sound } from '@/engine/sound';
 import type { Beat, Move, Prop, Style, Turn, Vec } from '../rules/types';
 import type { Fighter, Joint } from './fighter';
+import { flow, type Cue, type Timed } from './flow';
 import type { Fx } from './fx';
 import { HOT } from './looks';
 import type { PoseName } from './poses';
@@ -10,7 +11,7 @@ import type { PoseName } from './poses';
 /** where the camera should go for a moment: angle round the fight, height, distance, what to look at, seconds */
 export interface Shot { a?: number; y?: number; r?: number; x?: number; ty?: number; t?: number }
 export interface Calls { /** the fight is decided and the winner takes the picture */ crown?(i: number): void; ko?(): void; hit?(a: number, b: number, dmg: number, combo: number, p: THREE.Vector3, power: number): void; shout?(i: number, text: string, t: number): void; note?(i: number, text: string): void; clash?(p: THREE.Vector3, last: boolean): void; trap?(own: number, x: number | null, style?: Style): void; /** a bodyguard has done their job */ guard?(i: number): void; /** Lola's robot stands up */ mecha?(i: number): void; /** the place reacts: 1 a heavy hit, 2 a super */ jolt?(k: number): void; done?(): void }
-const E = { lin: (p: number) => p,out: (p: number) => 1-Math.pow(1-p,4),in: (p: number) => p*p*p,io: (p: number) => p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,hang: (p: number) => 1-Math.pow(1-p,2)};
+const E = { lin: (p: number) => p,/** a push-off, then a long glide */ out: (p: number) => 1-Math.pow(1-(p+(p*p*(3-2*p)-p)*.8),3.2),in: (p: number) => p*p*p,io: (p: number) => p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,hang: (p: number) => 1-Math.pow(1-p,2)};
 type Spot = { x?: number; y?: number; z?: number }; type Ease = keyof typeof E; type Acts = Record<string, (b: Beat, R: Turn) => void>;
 interface Tween { f: Fighter; a: Record<string, number>; b: Record<string, number>; t: number; d: number; e: (p: number) => number; arc: number; fn?: (p: number) => void }
 interface Opt { d?: number; pose?: PoseName; face?: number; z?: number; ease?: Ease; arc?: number; spin?: number; gone?: number; fast?: number; size?: number; ang?: number; a0?: number; sweep?: number; rev?: number; thick?: number; sq?: number; col?: THREE.Color; col2?: THREE.Color; life?: number; x?: number; y?: number; h?: number; part?: number; trail?: Joint }
@@ -28,20 +29,21 @@ const post = e.post, cam = e.cam, vA = new V(), vB = new V(), vC = new V(), vD =
 const colorOf=(f: Fighter)=>f.tones;
 class Show{
   /* scheduling state: q what happens when, tw what is moving */
-  t=0;c=0;q: [number, () => void][]=[];tw: Tween[]=[];stop=0;slow=1;slowT=0;combo=0;done=true;end=0;rate=1;P: Vec[]=[{x:0,y:0},{x:0,y:0}];R!: Turn;view: Shot={t:0};lastImp=-9;
+  t=0;c=0;q: Timed[]=[];tw: Tween[]=[];stop=0;slow=1;slowT=0;combo=0;done=true;end=0;rate=1;P: Vec[]=[{x:0,y:0},{x:0,y:0}];R!: Turn;view: Shot={t:0};lastImp=-9;
+  /** how much the clock gives way to a whirl, so a full turn is seen and not skipped */ private give=1;
   dimV=0;dimT=0;zoom=0;lineV=0;lineT=0;impT=0;
   constructor(readonly F: Fighter[],readonly ghost: boolean,readonly cb: Calls={}){}
   /** drops everything about the last turn it was given: a preview must not outlive the pick it showed */
   forget(){this.done=true;this.q=[];this.tw=[];(this as {R?: Turn}).R=undefined}
   /** lays the fighter's own clip for a move over the poses, so its blow lands `lead` seconds from now. Nothing happens for a move without one. */
-  own(i: number,m: Move,lead: number,o: {d?: number;follow?: number;from?: number}={}){const f=this.F[i],c=f.clip(m.id);if(c)this.at(o.d||0,()=>{f.idle=0;f.own(c[0],{lead,hit:c[1],follow:o.follow??.1,from:o.from??0})});return this}
+  own(i: number,m: Move,lead: number,o: {d?: number;follow?: number;from?: number}={}){const f=this.F[i],c=f.clip(m.id);if(c){const u: Cue={i,kind:'own',lead,follow:o.follow??.1,from:o.from??0,natural:f.lasts(c[0])*(c[1]-(o.from??0))};this.at(o.d||0,()=>{f.idle=0;f.own(c[0],{lead:u.lead,hit:c[1],follow:u.follow,from:u.from})},u)}return this}
   /* scheduling: everything is placed at the cursor, wait() moves it */
-  at(d: number,fn: () => void){this.q.push([this.c+d,fn]);return this}
+  at(d: number,fn: () => void,cue?: Cue){this.q.push([this.c+d,fn,cue]);return this}
   wait(d: number){this.c+=d;return this}
   go(i: number,to: Spot,dur: number,ease: Ease='out',arc=0,d=0){const f=this.F[i];if(to.x!==undefined)this.P[i].x=to.x;if(to.y!==undefined)this.P[i].y=to.y;
     this.at(d,()=>{this.tw=this.tw.filter(q=>q.f!==f||!('x'in q.b||'y'in q.b)||!('x'in to||'y'in to));this.tw.push({f,...span(f,to),t:0,d:dur,e:E[ease],arc})});return this}
   num(i: number,k: 'spin'|'whirl',v: number,dur: number,ease: Ease='lin',d=0){this.at(d,()=>{const f=this.F[i];this.tw.push({f,a:{[k]:f[k]},b:{[k]:v},t:0,d:dur,e:E[ease],arc:0})});return this}
-  pose(i: number,n: PoseName,k=34,d=0){return this.at(d,()=>{this.F[i].idle=0;this.F[i].set(n,k)})}
+  pose(i: number,n: PoseName,k=34,d=0){const u: Cue={i,kind:'pose',k,early:n==='toss'?.08:undefined};return this.at(d,()=>{this.F[i].idle=0;this.F[i].set(n,k,u.time)},u)}
   face(i: number,s: number,d=0){return this.at(d,()=>{this.F[i].face=s})}
   dir(i: number){return Math.sign(this.P[1-i].x-this.P[i].x)||1}
   fx(d: number,fn: () => void){if(!this.ghost)this.at(d,fn);return this}
@@ -69,13 +71,13 @@ class Show{
   swing(i: number,o: Opt={}){const f=this.F[i];this.fx(o.d||0,()=>{const c=colorOf(f);f.mid(vA);vA.x+=f.face*(o.x??.45);vA.y+=o.y??.2;sound.swish();fx.put(fx.slashes,vA.clone(),{size:o.size||1.15,ang:o.ang||0,a0:o.a0??-1.3,sweep:o.sweep??3.1,flip:f.face*(o.rev?1:1),thick:o.thick??.5,sq:o.sq??.6,col:o.col||c[0],col2:o.col2||c[1],life:o.life||.3});if(o.trail)fx.trail(f,o.trail,c[0],.2,.16)});return this}
   // the contact itself. pw 0..1 sets how hard everything reacts
   smack(a: number,b: number,pw: number,o: Opt={}){const A=this.F[a],B=this.F[b];
-    this.at(o.d||0,()=>{const s=Math.sign(B.x-A.x)||A.face;B.face=-s;B.idle=0;B.free();B.set(o.pose||(pw>.6?'hurt':Math.random()<.5?'hurt':'hurt2'),70);B.squash=.18+pw*.25;B.jit=pw>.3?.035:.02;
+    this.at(o.d||0,()=>{const s=Math.sign(B.x-A.x)||A.face;B.face=-s;B.idle=0;B.free();B.set(o.pose||(pw>.6?'hurt':Math.random()<.5?'hurt':'hurt2'),70,.1);B.squash=.18+pw*.25;B.jit=pw>.3?.035:.02;
       if(this.ghost)return;B.flash=.6+pw*.4;B.mid(vA);const p=vA.clone();p.x-=s*.18;p.y+=o.h??.25;const g=o.ang??(s>0?.35:Math.PI-.35);
       this.hold(.035+pw*.12);sound.hit(pw);
       fx.burst(p,Math.round(7+pw*20),{dir:g,wide:pw>.7?5:2.4,v:6+pw*8,col:[HOT.gold,HOT.white,HOT.fire,HOT.gold],size:.055+pw*.05,life:.4+pw*.3});
       if(pw>.3){fx.put(fx.wedges,p,{size:.55+pw*1.15,ang:rnd(0,6),col:HOT.gold,col2:HOT.fire,life:.2+pw*.16});fx.put(fx.rings,p,{size:.7+pw*1.6,col:HOT.gold,life:.3,thick:.35})}
       else fx.put(fx.wedges,p,{size:.42,ang:rnd(0,6),col:HOT.white,col2:HOT.gold,life:.14});
-      this.punch(.03+pw*.13,.015+pw*.1,p.x,p.y);this.combo++;this.cb.hit?.(a,b,o.part||0,this.combo,p,pw);if(pw>.85){this.impact(.07);this.cb.jolt?.(1)}});
+      this.punch(.03+pw*.13,.015+pw*.1,p.x,p.y);this.combo++;this.cb.hit?.(a,b,o.part||0,this.combo,p,pw);if(pw>.85){this.impact(.07);this.cb.jolt?.(1)}},{i:b,kind:'hurt'});
     this.at((o.d||0)+.1,()=>{B.jit=0});return this}
   spark(p: THREE.Vector3,col=HOT.white,n=14){fx.burst(p,n,{v:9,col:[col,HOT.white],size:.06,life:.32,g:3})}
   ground(x: number,pw=1){this.fx(0,()=>{fx.crack(x,1.6+pw*2);vA.set(x,.05,0);fx.put(fx.rings,vA.clone(),{size:2+pw*2,flat:1,col:HOT.gold,life:.5,thick:.35});fx.put(fx.rings,vA.clone(),{size:1.3+pw,flat:1,col:HOT.white,life:.3,thick:.5});this.dust(x,20);fx.burst(vA.clone(),16,{dir:1.57,wide:1.9,v:9,col:[HOT.dust,HOT.gold],size:.1,life:.7,g:14,sp:8});sound.boom();this.punch(.1,.13,x,.4)});return this}
@@ -101,7 +103,7 @@ class Show{
       this.go(i,{x:e.x,y:e.y,z:0},.24,'out');this.unspin(i,.02);this.face(i,s,.02);
       this.pose(i,e.y>.05?(re?'curl':'air'):re?'dizzy':m.kind==='block'&&R.beats.some(b=>b.k==='block')?(m.h==='low'?'guardlo':'guard'):'idle',16,.03);this.at(.25,()=>{const f=this.F[i];f.idle=e.y<.05?1:0;f.jit=0;f.white=0})});
     const over=R.S.over;if(over&&over<3&&!this.ghost){const w=over-1;this.at(.12,()=>this.cb.ko?.());this.wait(1.15);this.at(0,()=>this.cb.crown?.(w))}else if(over&&!this.ghost)this.at(.12,()=>this.cb.ko?.());
-    this.wait(over===3?1.4:over?.3:.36);this.end=this.c;this.q.sort((a,b)=>a[0]-b[0]);return this;
+    this.wait(over===3?1.4:over?.3:.36);this.end=this.c;flow(this.q).sort((a,b)=>a[0]-b[0]);return this;
   }
   // a cancel: the body flashes, a ring snaps shut around it and recovery is gone
   cancel(i: number,text: string,col: THREE.Color){const f=this.F[i];this.fx(0,()=>{f.flash=1;f.mid(vA);fx.put(fx.rings,vA.clone(),{size:1.7,col,life:.32,thick:.5});fx.put(fx.wedges,vA.clone(),{size:1.2,ang:rnd(0,6),col,col2:HOT.white,life:.26});fx.burst(vA.clone(),18,{v:7,col:[col,HOT.white],size:.06,life:.4,g:0});fx.after(f,.4,.8,1);sound.parry();this.hold(.07);this.punch(.05,.03,f.x,f.y+1);this.cb.note?.(i,text)});this.wait(.12);return this}
@@ -210,7 +212,7 @@ class Show{
   wall(b: Beat){const v=b.b,w=b.wall!;this.fx(0,()=>{const f=this.F[v];f.mid(vA);vA.x+=w*.3;fx.put(fx.wedges,vA.clone(),{size:2.1,col:HOT.white,col2:HOT.gold,life:.4});fx.put(fx.rings,vA.clone(),{size:2.8,col:HOT.gold,life:.4});fx.burst(vA.clone(),30,{dir:w>0?Math.PI:0,wide:2.4,v:9,col:[HOT.white,HOT.dust,HOT.gold],size:.09,life:.7,g:9,sp:9});this.hold(.12);this.punch(.14,.16,f.x,1.2);sound.boom();f.flash=1;f.squash=.5;this.cb.note?.(b.a,'Wall splat!')});this.pose(v,'star',60);this.wait(.2)}
   hit_quick(b: Beat){const{a,b:v}=b,s=this.dir(a),d=this.shareOf(b,[1,1,1,2]),y=this.P[v].y;let x=this.P[v].x;
     (['jabR','jabL','elbow'] as PoseName[]).forEach((p,n)=>{this.pose(a,p,110);if(n)this.swing(a,{size:.75,sq:.35,thick:.6,life:.16,a0:n%2?1.2:-1.2,sweep:n%2?-2.8:2.8});this.smack(a,v,.18,{part:d[n],d:.02});x+=s*.16;this.go(v,{x},.06,'out',0,.02);this.go(a,{x:x-s*.92},.06,'out',0,.02);this.wait(.095)});
-    this.num(a,'whirl',-s*6.283,.12);this.pose(a,'kick',90);this.swing(a,{size:1.25,sq:.3,a0:-2,sweep:4.2,trail:'footR'});this.wait(.09);this.unspin(a);this.smack(a,v,.6,{part:d[3],pose:'curl'});this.wait(.04);this.fly(v,b.end[v].x,0,.34,{arc:.45});this.pose(v,'land',44,.3);this.fx(.32,()=>this.dust(this.F[v].x,10,s));this.wait(.3)}
+    this.num(a,'whirl',-s*6.283,.12);this.pose(a,'kick',90);this.swing(a,{size:1.25,sq:.3,a0:-2,sweep:4.2,trail:'footR'});this.wait(.09);this.unspin(a);this.smack(a,v,.6,{part:d[3],pose:'curl'});this.wait(.04);this.fly(v,b.end[v].x,0,.34,{arc:.45});this.pose(v,'land',44,.3);this.fx(.32,()=>this.dust(this.F[v].x,10,s));this.pose(a,'idle',12,.12);this.wait(.3)}
   hit_spin(b: Beat){const{a,b:v}=b,s=this.dir(a),d=this.shareOf(b,[2,2,3]),x=this.P[v].x,e=b.end;
     this.smack(a,v,.35,{part:d[0]});this.wait(.08);this.num(a,'whirl',-s*6.283,.14);this.pose(a,'kick',70);this.swing(a,{size:1.4,sq:.3,a0:-2.4,sweep:5,trail:'footR'});this.wait(.12);this.unspin(a);this.smack(a,v,.35,{part:d[1]});this.go(v,{x:x+s*.2},.06);this.wait(.07);
     this.pose(a,'kickhi',90);this.num(a,'spin',s*.35,.07);this.swing(a,{size:1.6,sq:1.1,a0:-1.4,sweep:3.2,trail:'footR',y:.4});this.wait(.05);this.smack(a,v,.8,{part:d[2],ang:1.35,pose:'curl'});this.fx(0,()=>this.shot({y:1,r:5,a:s*.3,t:.7}));this.wait(.04);this.unspin(a,.05);
@@ -330,7 +332,7 @@ class Show{
   /* ---------- clock ---------- */
   tick(dt: number){if(this.done)return 0;let k=1;
     if(this.stop>0){this.stop-=dt;k=.02}else if(this.slowT>0){this.slowT-=dt;k=this.slow}
-    if(fx.still)k=1;const d=dt*k*(this.rate||1);this.t+=d;
+    if(fx.still)k=1;let top=0;for(const q of this.tw)for(const n of ['spin','whirl'])if(n in q.b)top=Math.max(top,Math.abs(q.b[n]-q.a[n])/q.d);this.give+=(clamp(27/Math.max(top,1),.58,1)-this.give)*(1-Math.exp(-dt*22));const d=dt*k*(this.rate||1)*this.give;this.t+=d;
     while(this.q.length&&this.q[0][0]<=this.t)this.q.shift()![1]();
     for(let i=this.tw.length-1;i>=0;i--){const q=this.tw[i];q.t+=d;const p=q.d>0?Math.min(1,q.t/q.d):1,e=q.e(p);if(q.fn)q.fn(e);for(const n in q.b)(q.f as unknown as Record<string,number>)[n]=q.a[n]+(q.b[n]-q.a[n])*e;if(q.arc)q.f.y=(q.a.y!==undefined?q.a.y+(q.b.y-q.a.y)*e:0)+q.arc*4*p*(1-p);if(p>=1)this.tw.splice(this.tw.indexOf(q),1)}
     for(const f of this.F){f.update(d);f.flash=Math.max(0,f.flash-dt*9)}

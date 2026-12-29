@@ -27,6 +27,9 @@ const none = (): Draft => ({ id: null });
 type Past = Turn & { from: State };
 
 /** One match in one arena: the turn order, the secrets, the camera and the fighters. The screen reads `view` and calls the methods. */
+/** how fast a turn is played. Under 1, so quick blows get enough frames to be read as movement */
+const PACE = .78;
+
 export class Battle implements Stage {
   readonly scene: THREE.Scene; readonly view; readonly names: [string, string]; readonly colors: [string, string]; readonly pvp: boolean;
   /** where hit numbers and shouted move names are written; set by the screen */ marks: Marks | null = null;
@@ -42,7 +45,7 @@ export class Battle implements Stage {
     this.scene = arena.scene; this.before = new Set(this.scene.children); this.pvp = match.mode === 'pvp'; const K = F.map(f => kit(f.who)); this.names = K.map((k, i) => k.name + (K[0] === K[1] ? ` ${i + 1}` : '')) as [string, string]; this.colors = [K[0].color, mirrored(match) ? '#6fc4ff' : K[1].color];
     this.fx = new Fx(e, this.scene); const Kit = showKit(e, this.fx);
     this.show = new Kit(F, false, { hit: (a, b, d, n, p, pw) => this.onHit(a, b, d, n, p, pw), shout: (i, s, t) => this.marks?.shout(s, this.colors[i], t), note: (i, s) => this.marks?.float(s, F[i].x, F[i].y + 2.15, { big: true, color: this.colors[i] }), clash: () => this.marks?.combo(this.show.combo, 'clashes', 0), trap: (o, x, s) => this.setTrap(o, x, s), jolt: k => { this.jolt = Math.max(this.jolt, k); }, guard: i => this.auras[i].guarded(false), done: () => this.onDone(), ko: () => { sound.boom(); this.marks?.clear(); this.marks?.shout('K.O.!', '#ff3b30', .95); }, crown: i => this.crown(i) });
-    this.gshow = new Kit(G, true); for (const f of [...F, ...G]) this.scene.add(f.root); G.forEach(f => f.show(false));
+    this.gshow = new Kit(G, true); this.gshow.rate = PACE; for (const f of [...F, ...G]) this.scene.add(f.root); G.forEach(f => f.show(false));
     this.auras = F.map((f, i) => { const a = new Aura(f, i, this.fx, this.colors[i]); this.scene.add(a.root); this.own.push(a); return a; });
     this.beam = [0, 1].map(() => { const m = beam(); this.own.push(m.geometry, m.material as THREE.Material); m.visible = false; this.scene.add(m); return m; }); this.floor = markers(); this.floor.all.forEach(m => { this.scene.add(m); this.own.push(m.geometry, m.material as THREE.Material); });
     this.scene.add(this.poster.mesh); this.own.push(this.poster);
@@ -98,7 +101,7 @@ export class Battle implements Stage {
   }
   private perform(T: Past, phase: 'act' | 'replay') {
     this.F.forEach(f => f.model.dull([])); const hp = T.from.f.map((f, i) => f.hp - (T.mv[i].cost ?? 0)) as [number, number]; this.syncTraps(T.from); this.auras.forEach(a => a.sync(T.from)); this.set({ phase, S: T.from, hp, caption: '', turns: this.past.length, replay: this.ri });
-    const n = this.ri; this.swing = phase === 'replay' ? [-.55, .42, .12, -.3, .7][n % 5] : (Math.random() < .5 ? -1 : 1) * (.12 + Math.random() * .22); this.show.rate = phase === 'replay' ? 1.1 : 1; this.show.play(T);
+    const n = this.ri; this.swing = phase === 'replay' ? [-.55, .42, .12, -.3, .7][n % 5] : (Math.random() < .5 ? -1 : 1) * (.12 + Math.random() * .22); this.show.rate = phase === 'replay' ? .9 : PACE; this.show.play(T);
   }
   private onHit(a: number, b: number, d: number, n: number, p: THREE.Vector3, pw: number) { if (d > 0) { const hp = [...this.v.hp] as [number, number]; hp[b] = Math.max(0, hp[b] - d); this.set({ hp }); this.marks?.float(String(d), p.x, p.y + .45, { big: pw > .7, color: pw > .7 ? '#ffcf5a' : undefined }); } if (pw > .55) this.marks?.word(p.x + (Math.random() - .5) * 1.6, p.y + .9, this.colors[a]); if (n > 1) this.marks?.combo(n, 'hits', a); }
   private onDone() {
@@ -108,7 +111,7 @@ export class Battle implements Stage {
   }
   /** the winner alone, facing the camera, in front of the broken street */
   private crown(w: number) {
-    const W = this.F[w], still = this.fx.still; this.winner = w; this.fx.clear(); this.marks?.clear(); [0, 1].forEach(i => this.setTrap(i, null)); this.F[1 - w].show(false); W.show(true); W.white = 0; W.idle = 0; W.jit = 0; W.free(); W.snap('win'); const [clip, at] = W.look.pose; W.own(clip, { lead: .5, hit: at, hold: true, stop: true });
+    const W = this.F[w], still = this.fx.still; this.winner = w; this.fx.clear(); this.marks?.clear(); [0, 1].forEach(i => this.setTrap(i, null)); this.F[1 - w].show(false); W.show(true); W.white = 0; W.idle = 0; W.jit = 0; W.free(); W.place(W.x, 0); /* a last blow in the air must not leave them up there */ W.snap('win'); const [clip, at] = W.look.pose; W.own(clip, { lead: .5, hit: at, hold: true, stop: true });
     this.poster.show(this.colors[w], W.tones[1], still); sound.boom(); sound.parry(); this.pose(); Object.assign(this.cur, { a: this.goal.a, y: this.goal.y, r: this.goal.r * (still ? 1 : 1.35) }); this.cur.t.copy(this.goal.t); if (!still) this.show.impT = .07;
   }
   /** back to the street, with a cut: the camera must not sweep round from the victory picture */
