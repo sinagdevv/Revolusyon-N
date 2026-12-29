@@ -19,6 +19,7 @@ import { Fx } from './show/fx';
 import { TWIN } from './show/looks';
 import { Poster } from './show/poster';
 import { tally } from './rules/tally';
+import { matchStats, type MatchStats } from './stats';
 import { Marks } from './show/marks';
 import { Cinema } from './ult/film';
 import { showKit, type Show, type Shot } from './show/show';
@@ -49,7 +50,7 @@ export class Battle implements Stage {
   /** the arena with the fight in it */ readonly street: THREE.Scene; readonly view; readonly names: [string, string]; readonly colors: [string, string]; readonly pvp: boolean;
   /** where hit numbers and shouted move names are written; set by the screen */ marks: Marks | null = null;
   #locked: [Choice | null, Choice | null] = [null, null]; #foe: Choice | null = null;
-  private past: Past[] = []; private show: Show; private gshow: Show; private own: { dispose(): void }[] = []; private traps: (THREE.Group | null)[] = [null, null]; private seed = Date.now() % 99991 + 1; private clock = 0; private loop = 0; private t = 0; private from = 0; /** the opponent's scripted moves, in Training */ script: Script | null = null; /** Free Practice: the player may reset health, meter, locks and positions. Never set in a real match. */ practice = false; readonly coach = createStore<Coach>()(() => ({ hint: null, only: null, hold: null })); ui?: (e: UIEvent) => void; /** how far the picture is lifted out of the way of the skill menu while planning (share of the screen height) */ planLift = .17; private lit = 0; private swing = .2; private ri = 0; private gone = false;
+  private past: Past[] = []; private show: Show; private gshow: Show; private own: { dispose(): void }[] = []; private traps: (THREE.Group | null)[] = [null, null]; private seed = Date.now() % 99991 + 1; private clock = 0; private loop = 0; private t = 0; private from = 0; /** the opponent's scripted moves, in Training */ script: Script | null = null; /** Free Practice: the player may reset health, meter, locks and positions. Never set in a real match. */ practice = false; readonly coach = createStore<Coach>()(() => ({ hint: null, only: null, hold: null })); ui?: (e: UIEvent) => void; /** how far the picture is lifted out of the way of the skill menu while planning (share of the screen height) */ planLift = .17; private lit = 0; private swing = .2; private ri = 0; private began = performance.now(); private ended = 0; private gone = false;
   private goal = { a: 0, y: 1.6, r: 7, t: new V(0, 1.1, 0) }; private cur = { a: 0, y: 1.6, r: 7, t: new V(0, 1.1, 0) }; private camK = 4.5; private orbit = { a: 0, y: 0, k: 1 }; private lift = 0; private beam: THREE.Mesh[] = []; private floor: ReturnType<typeof markers>; private jolt = 0;
 
   static async load(e: Engine, arena: Arena, m: Match) {
@@ -75,11 +76,11 @@ export class Battle implements Stage {
   get v() { return this.view.getState(); }
   /** what is on screen: the street, or the film of a super */
   get scene() { return this.cinema.now?.scene ?? this.street; }
-  private set(p: Partial<View>) { this.view.setState(p); }
+  private set(p: Partial<View>) { if (p.phase === 'over') this.ended ||= performance.now(); this.view.setState(p); }
 
   /* ---------- a match ---------- */
   private begin(live = true) {
-    this.unCrown(); this.feedback.reset(); music.resetHealth(); music.set('plan', .5); this.seed = this.seed * 16807 % 2147483647; this.past = []; this.#locked = [null, null]; this.#foe = null; this.fx.clear(); this.marks?.clear(); this.view.setState(this.blank(), true); const S = this.v.S; [0, 1].forEach(i => this.setTrap(i, null)); this.auras.forEach(a => a.sync(S));
+    this.unCrown(); this.feedback.reset(); music.resetHealth(); music.set('plan', .5); this.seed = this.seed * 16807 % 2147483647; this.past = []; this.began = performance.now(); this.ended = 0; this.#locked = [null, null]; this.#foe = null; this.fx.clear(); this.marks?.clear(); this.view.setState(this.blank(), true); const S = this.v.S; [0, 1].forEach(i => this.setTrap(i, null)); this.auras.forEach(a => a.sync(S));
     this.F.forEach((f, i) => { f.place(S.f[i].x, 0); f.face = i ? -1 : 1; f.turnA = i ? Math.PI : 0; f.show(true); f.white = 0; f.snap('idle'); f.idle = 1; f.model.dull([]); }); this.G.forEach(f => f.show(false)); this.floor.hide(); this.show.done = true;
     this.t = this.from = 0; this.lit = 0; this.fx.dark = live ? 0 : 1; if (live) this.toPick(); else this.F.forEach(f => { f.model.shade.value = 0; });
   }
@@ -158,6 +159,8 @@ export class Battle implements Stage {
   private pose() { const W = this.F[this.winner], tall = this.e.cam.aspect < 1, a = W.face * (W.look.pose[2] * W.face > 0 ? Math.PI - .95 : .95), off = tall ? 0 : Math.min(.86, this.e.cam.aspect * .48); this.camK = 7; this.goTo(a, tall ? 1.2 : 1.0, tall ? 2.5 : 2.5, W.x - Math.cos(a) * off, tall ? .7 : 1.24, Math.sin(a) * off); }
   /** the match in numbers, for the result */
   tally() { return tally(this.past); }
+  /** damage, blows, best combo, duration and perfect-ness of this match, for the results screen (see stats.ts). Safe to read any time. */
+  get stats(): MatchStats { return matchStats(this.past, this.v.S, ((this.ended || performance.now()) - this.began) / 1000); }
   replay() { if (this.v.phase !== 'over') return; this.unCrown(); this.ri = 0; this.fx.clear(); this.marks?.clear(); this.perform(this.past[0], 'replay'); }
   skipReplay() { if (this.v.phase !== 'replay') return; this.skipFilm(); const T = this.past[this.past.length - 1]; this.show.done = true; this.fx.clear(); this.marks?.clear(); this.syncTraps(T.S); this.F.forEach((f, i) => { f.show(true); f.place(T.end[i].x, 0); f.white = 0; f.free(); const dead = T.S.f[i].hp <= 0; f.idle = 0; f.snap(dead ? 'down' : 'win'); }); if (T.S.over < 3) this.crown(T.S.over - 1); this.set({ phase: 'over', S: T.S, hp: T.S.f.map(f => f.hp) as [number, number], caption: T.text }); }
 
