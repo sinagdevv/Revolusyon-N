@@ -60,13 +60,20 @@ export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => 
 
 /** who won, what they have to say about it, and the match in numbers */
 function Result({ b, S, won, who, onFighters, onMenu }: { b: Battle; S: State; won: number; who: (i: number) => string; onFighters: () => void; onMenu: () => void }) {
-  const [T] = useState(() => b.tally()), first = useRef<HTMLButtonElement>(null), draw = won < 0, name = draw ? 'Double K.O.' : b.names[won];
-  useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
+  const [T] = useState(() => b.tally()), [skip, setSkip] = useState(false), first = useRef<HTMLButtonElement>(null), draw = won < 0, name = draw ? 'Double K.O.' : b.names[won];
+  useEffect(() => { first.current?.focus({ preventScroll: true }); const k = () => setSkip(true); addEventListener('pointerdown', k); addEventListener('keydown', k); return () => { removeEventListener('pointerdown', k); removeEventListener('keydown', k); }; }, []);
   const step = (e: React.KeyboardEvent<HTMLElement>) => { const d = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0; if (!d) return; e.preventDefault(); const B = [...e.currentTarget.querySelectorAll('button')], i = B.indexOf(document.activeElement as HTMLButtonElement); B[(i + d + B.length) % B.length].focus(); };
-  const rows: [string, (i: number) => React.ReactNode][] = [['Health left', i => Math.round(S.f[i].hp)], ['Damage dealt', i => T[i].damage], ['Best hit', i => T[i].best ? <>{T[i].best} <b>{T[i].bestDmg}</b></> : 'None']];
-  return <div className="result" data-draw={draw || undefined} data-long={name.length > 9 || undefined} data-wrap={name.length > 14 || undefined} style={css({ '--c': draw ? '#f3ead9' : b.colors[won] })} role="dialog" aria-label={draw ? name : `${name} wins`}>
+  const rows: [string, (i: number) => React.ReactNode][] = [['Health left', i => <Count n={Math.round(S.f[i].hp)} skip={skip} />], ['Damage dealt', i => <Count n={T[i].damage} skip={skip} />], ['Best hit', i => T[i].best ? <>{T[i].best} <b>{T[i].bestDmg}</b></> : 'None']];
+  return <div className="result" data-skip={skip || undefined} data-draw={draw || undefined} data-long={name.length > 9 || undefined} data-wrap={name.length > 14 || undefined} style={css({ '--c': draw ? '#f3ead9' : b.colors[won] })} role="dialog" aria-label={draw ? name : `${name} wins`}>
     <h2>{!draw && <small>{who(won)}</small>}{name}{!draw && <span>Wins</span>}</h2>
     <blockquote>{draw ? 'Both of you missed the last jeep home.' : `“${kit(S.f[won].who).win}”`}</blockquote>
     <table><thead><tr><th scope="col">{turnsPlayed(S)} {turnsPlayed(S) === 1 ? 'turn' : 'turns'}</th>{[0, 1].map(i => <th scope="col" key={i} style={css({ color: b.colors[i] })}>{b.names[i]}</th>)}</tr></thead><tbody>{rows.map(([label, cell]) => <tr key={label}><th scope="row">{label}</th><td>{cell(0)}</td><td>{cell(1)}</td></tr>)}</tbody></table>
     <nav onKeyDown={step} aria-label="What next"><button ref={first} className="btn main" onClick={() => b.rematch()}>Rematch</button><button className="btn" onClick={() => b.replay()}>Watch replay</button><button className="btn" onClick={onFighters}>Change fighter</button><button className="btn" onClick={onMenu}>Main menu</button></nav></div>;
+}
+
+/** a number that counts up to its value; any input (or reduced motion) shows it at once */
+function Count({ n, skip }: { n: number; skip: boolean }) {
+  const [v, setV] = useState(0), still = useSettings(s => s.reducedMotion);
+  useEffect(() => { if (skip || still || n <= 0) { setV(n); return; } let raf = 0; const t0 = performance.now() + 900, tick = (t: number) => { const k = Math.min(1, Math.max(0, (t - t0) / 900)); setV(Math.round(n * (1 - (1 - k) ** 3))); if (k < 1) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf); }, [n, skip, still]);
+  return <>{v}</>;
 }

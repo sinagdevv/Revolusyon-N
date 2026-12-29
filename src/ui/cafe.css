@@ -16,3 +16,19 @@
 /* the portraits rise once the barangay is in view, not on top of the change of scene */
 .roster{animation:rosterin .5s cubic-bezier(.16,1,.3,1) .55s both}@keyframes rosterin{from{opacity:0;transform:translateY(24px)}}
 @media(prefers-reduced-motion:reduce){.roster{animation:none}}
+
+/* the sign's own hover / focus card: shows only for the sign that is lit */
+.sign-card{position:fixed;left:0;top:0;z-index:12;width:min(320px,calc(100vw - 24px));pointer-events:none}
+.sign-card>div{position:relative;display:grid;gap:6px;padding:14px 16px 12px;background:var(--grain),#0a0f1cf2;border:2px solid var(--accent);box-shadow:var(--shadow-sign),0 0 26px var(--glow),inset 0 0 0 3px #05070d;opacity:0;transform:translateY(-8px) scale(.97);transition:opacity .16s,transform .26s var(--ease-out)}
+.sign-card[data-side=above]>div{transform:translateY(8px) scale(.97)}
+.sign-card[data-on]>div{opacity:1;transform:none}
+.sign-card svg{color:var(--accent-2);filter:drop-shadow(0 0 6px var(--glow))}
+.sign-card .tape{justify-self:start;font-size:15px;background:var(--accent-2)}
+.sign-card p{margin:0;font-size:clamp(17px,1.35vw,20px);line-height:1.25;color:var(--ink)}
+.sign-card ul{display:flex;gap:8px;margin:2px 0 0;padding:0;list-style:none;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2)}
+.sign-card li{padding:1px 8px;border:1px solid currentColor}
+.sign-card[data-game=hintayan] svg{animation:card-tick 4s steps(8) infinite}
+@keyframes card-tick{to{transform:rotate(360deg)}}
+.sign-card[data-game=suntukan][data-on]>div{animation:card-hit .3s var(--ease-out)}
+@keyframes card-hit{0%{transform:translate(-3px,2px) scale(1.02)}40%{transform:translate(2px,-1px)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.sign-card>div{transition:none;animation:none!important}.sign-card svg{animation:none!important}}

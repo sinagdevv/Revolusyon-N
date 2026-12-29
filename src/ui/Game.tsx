@@ -21,6 +21,7 @@ import { Options } from './Options';
 import { Select } from './Select';
 import { Subtitles } from './Subtitles';
 import { Suntukan } from './Suntukan';
+import { KeyHint } from './menu/KeyHint';
 import { NavOverlay } from './menu/NavOverlay';
 import { useGamepadNav } from './menu/useGamepadNav';
 import { LoadingBar } from './menu/Loading';
@@ -89,7 +90,7 @@ export function Game() {
     <h1 className="sr">Revolusyon</h1>
     <div ref={host} className="view" aria-hidden="true" data-off={screen === 'loading' || undefined} />
     {screen === 'menu' && intro !== 'on' && <nav aria-label="Main menu">{SIGNS.map(([id, label], i) => <button key={id} ref={b => { btns.current[id] = b; }} className="sign" aria-label={label} onPointerEnter={() => hover(id)} onPointerLeave={() => hover(null)} onFocus={() => hover(id)} onBlur={() => hover(null)} onKeyDown={e => arrows(e, i)} onClick={() => press(id)}><span aria-hidden="true">{label}</span></button>)}</nav>}
-    {screen === 'menu' && intro !== 'on' && !open && <p className="nav-hints solo" aria-hidden="true"><span><kbd>Arrows / D-pad</kbd> Choose</span><span><kbd>Enter / A</kbd> Confirm</span></p>}
+    {screen === 'menu' && intro !== 'on' && !open && <KeyHint hints={[['Arrows / D-pad', 'Choose'], ['Enter / A', 'Confirm']]} />}
     {open && <Options onReplay={replay} onLeave={() => { closing.current = true; city.current?.focusOptions(false); }} />}
     {/* the camera comes down over the crossing as the intro flies out of the fire */}
     {intro !== 'done' && screen !== 'error' && <Intro key={tries} ready={screen === 'menu'} onHeld={reveal} onLeave={() => { city.current?.reset(); setIntro('leaving'); }} onDone={() => setIntro('done')} />}
