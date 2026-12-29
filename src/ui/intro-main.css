@@ -6,10 +6,15 @@
 /* the edges darken so the title reads over the fire */
 .in-world i{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 56%,#05070c66 0,#05070cb8 62%,#05070ce6);opacity:0;transition:opacity .5s}.in[data-title] .in-world i{opacity:1}
 
-.in-title{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;rotate:-3deg;font-size:clamp(76px,min(22vw,44vh),420px);line-height:.8;letter-spacing:.01em;color:#fff8ea;text-shadow:.02em .024em 0 #05060b,.042em .05em 0 var(--neon);opacity:0;transition:transform 1s cubic-bezier(.6,0,.9,.35),opacity .35s .5s}
-.in[data-title] .in-title{opacity:1}.in-title span{display:block;opacity:0}
-.in[data-title] .in-title span{animation:inletter .34s cubic-bezier(.16,1,.3,1) calc(.12s + var(--i)*.055s) both}
-@keyframes inletter{from{opacity:0;transform:scale(2.8) translateY(-14%)}45%{opacity:1}to{opacity:1;transform:none}}
+.in-title{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:transform 1s cubic-bezier(.6,0,.9,.35),opacity .35s .5s}
+.in[data-title] .in-title{opacity:1}
+/* the drawing has more air on the right (the chips) and at the foot (the stick) than the board does, so it sits a little off its own middle */
+.in-logo{position:relative;width:min(94vw,88vh);aspect-ratio:1740/1660;transform:translate(3%,2%)}.in-logo img{position:absolute;inset:0;width:100%;height:100%;transform-origin:.575% 41.687%}
+.in-top{transform:translateY(-.542%) rotate(-2.6deg)}.in-bottom{transform:translateY(.542%) rotate(.9deg)}.in-logo .in-chips{transform-origin:50% 40%}
+.in[data-title] .in-logo{animation:inland .5s both}.in[data-title] .in-top{animation:inbreak .24s cubic-bezier(.2,2.2,.4,1) .62s backwards}.in[data-title] .in-bottom{animation:inbreak .24s cubic-bezier(.2,2.2,.4,1) .62s backwards}.in[data-title] .in-chips{animation:inchips .26s cubic-bezier(.16,1,.3,1) .62s backwards}
+@keyframes inland{0%{opacity:0;transform:translate(3%,2%) scale(2.4) rotate(-9deg);animation-timing-function:cubic-bezier(.5,0,.9,.4)}46%{opacity:1;transform:translate(3%,2%)}60%{transform:translate(3%,2%) scale(.965)}to{opacity:1;transform:translate(3%,2%)}}
+@keyframes inbreak{from{transform:none}}
+@keyframes inchips{from{opacity:0;transform:scale(.8)}}
 
 .in-load{position:absolute;right:clamp(18px,3vw,48px);bottom:max(clamp(16px,3.4vh,34px),env(safe-area-inset-bottom));width:clamp(130px,14vw,210px);margin:0;overflow:hidden;font-size:24px;line-height:1;text-align:right;text-shadow:0 2px 0 #05060b,0 0 10px #05060b;transition:opacity .15s}
 .in-load span{display:block;padding-bottom:7px}.in-load i{display:block;height:5px;background:linear-gradient(90deg,transparent,var(--gold) 45%,#fff8ea 50%,var(--gold) 55%,transparent);animation:insweep 1.1s cubic-bezier(.45,0,.55,1) infinite alternate}
@@ -18,5 +23,4 @@
 /* the way out: on through the title and the fire, and out over the city */
 .in[data-out]{pointer-events:none}.in[data-out] .in-world{transform:scale(3.4);opacity:0}.in[data-out] .in-title{transform:scale(3.2);opacity:0}.in[data-out] .in-load{opacity:0}
 
-@media(max-aspect-ratio:1/1){.in-title{font-size:22.5vw}}
-@media(prefers-reduced-motion:reduce){.in[data-title] .in-title span{animation:none;opacity:1}.in-load i{animation:none}.in-film,.in-title,.in-world i{transition:none}.in-world{transition:opacity .5s}.in[data-out] :is(.in-world,.in-title){transform:none}}
+@media(prefers-reduced-motion:reduce){.in[data-title] .in-logo,.in[data-title] .in-logo img{animation:none}.in-load i{animation:none}.in-film,.in-title,.in-world i{transition:none}.in-world{transition:opacity .5s}.in[data-out] :is(.in-world,.in-title){transform:none}}
