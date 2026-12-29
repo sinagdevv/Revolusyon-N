@@ -67,7 +67,8 @@ export class FighterModel {
   /** Cross-fades to a clip. Returns its length in seconds, 0 if the fighter has no such clip. */
   play(name: string, { fade = .15, loop = false, rate = 1, at = 0 } = {}) {
     const c = this.clips.get(name); if (!c) return 0;
-    const a = this.mixer.clipAction(c); if (a !== this.now) { this.now?.fadeOut(fade); if (fade) a.reset().fadeIn(fade); else { this.mixer.stopAllAction(); a.reset(); } } else a.reset();
+    const a = this.mixer.clipAction(c); if (a === this.now && fade && loop && a.enabled && a.isRunning() && a.getEffectiveWeight() > 0) { a.timeScale = rate; return c.duration; }   // same looping clip already playing: no restart pop
+    if (a !== this.now) { this.now?.fadeOut(fade); if (fade) a.reset().fadeIn(fade); else { this.mixer.stopAllAction(); a.reset(); } } else a.reset();
     a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true; a.timeScale = rate; a.time = at; a.play(); this.now = a; return c.duration;
   }
   /** freezes the clip where it is */
@@ -101,5 +102,5 @@ export class FighterModel {
   /** 0 as lit by the scene, 1 picked out */
   light(k: number) { for (const m of this.mats) if (!/Screen|Glow/.test(m.name)) m.emissiveIntensity = .1 + .24 * k; }
   update(dt: number) { this.mixer.update(dt); }
-  dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); this.mats.forEach(m => m.dispose()); this.ink?.dispose(); this.root.removeFromParent(); }
+  dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); this.mats.forEach(m => m.dispose()); this.ink?.dispose(); this.root.removeFromParent(); this.now = null; }
 }

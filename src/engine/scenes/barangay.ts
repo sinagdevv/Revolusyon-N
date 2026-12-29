@@ -54,7 +54,7 @@ export class Barangay implements Stage {
       const seat = SEATS[m.id], home = Math.atan2(FIRE.x - seat.x, FIRE.z - seat.z) + (seat.turn ?? 0); m.root.position.set(seat.x, 0, seat.z); m.root.rotation.y = home; m.light(0);
       const shade = new THREE.Mesh(shadeGeo, shadeMat); shade.position.set(seat.x, .015, seat.z); shade.rotation.y = Math.atan2(FIRE.x - seat.x, FIRE.z - seat.z); shade.renderOrder = 1; s.add(shade, m.root);
       const rest = seat.rest && new Rest(m, seat.rest); m.play(seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random() }); m.update(.01); m.root.updateMatrixWorld(true); const tall = m.bones.get('Head')!.getWorldPosition(new THREE.Vector3()).y + .3;
-      this.who.push({ id: m.id, m, seat, rest, sit: new Spring(1), turn: new Spring(0), lit: new Spring(0), home, posing: 0, bg: false, gap: 3 + Math.random() * 9, shade, tall });
+      this.who.push({ id: m.id, m, seat, rest, sit: new Spring(1), turn: new Spring(0), lit: new Spring(0), home, posing: 0, bg: false, gap: gestureGap(m.id), shade, tall });
     }
     // the fire: painted tongues that climb through a hard-edged ramp of colours
     const fm = new THREE.ShaderMaterial({ uniforms: this.fu, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vUv;varying float vS;void main(){vUv=uv;vS=modelMatrix[3].z*3.7+modelMatrix[3].x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform sampler2D br;uniform float tm;varying vec2 vUv;varying float vS;void main(){vec2 u=vUv;float a=texture2D(br,vec2(u.x*.16+vS,u.y*.13-tm*.33)).r,b=texture2D(br,vec2(u.x*.3-vS,u.y*.24-tm*.61)).g;float x=(u.x-.5)+(a-.5)*.55*u.y;float w=.34*(1.-pow(u.y,1.25))*smoothstep(-.12,.1,u.y);float d=1.-abs(x)/max(w,.001);d+=(b-.5)*1.1*u.y;float k=d-u.y*.35;if(k<.05)discard;vec3 c=k>.74?vec3(4.2,2.9,1.3):k>.42?vec3(3.4,1.35,.28):k>.2?vec3(2.3,.55,.1):vec3(1.1,.16,.05);gl_FragColor=vec4(c,k<.2?.75:.95);}` }); this.own.push(fm);
@@ -67,7 +67,7 @@ export class Barangay implements Stage {
   /** call when this becomes the screen. `arrive` comes out of the alley at a run */
   enter(arrive: boolean) { this.e.post.reset(.1, 160, 34, this.e.cam); this.intro = arrive && !this.e.settings.reducedMotion ? 0 : 1; this.hover = null; this.chosen = null; this.near.set(0); this.wide(this.e.cam); if (this.intro === 0) { this.goal.set(.1, 1.8, 19); this.goalLook.y += .5; } this.pos.set(this.goal); this.look.set(this.goalLook); if (this.intro === 0) this.pos.push(0, 0, -11); this.settle(); }
   /** everyone back to their seat */
-  private settle() { for (const w of this.who) { w.m.tint(false); w.sit.set(1); w.turn.set(0); w.posing = 0; w.bg = false; w.gap = gestureGap(); w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random() }); } }
+  private settle() { for (const w of this.who) { w.m.tint(false); w.sit.set(1); w.turn.set(0); w.posing = 0; w.bg = false; w.gap = gestureGap(w.id); w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random() }); } }
   /** Glides to a fighter, who gets up, turns round and shows off; null goes back to the whole ring. */
   choose(id: string | null) {
     const old = this.who.find(w => w.id === this.chosen), w = this.who.find(w => w.id === id); if (old && old !== w) { old.m.play(old.seat.clip ?? 'Idle', { loop: true, fade: .4 }); old.posing = 0; old.bg = false; old.m.tint(false); }
@@ -102,8 +102,8 @@ export class Barangay implements Stage {
       // whoever was sitting steps clear of the seat
       const f = w.rest && w.seat.rest!.hips < .8 ? (1 - s) * .42 : 0; w.m.root.position.set(w.seat.x + Math.sin(w.m.root.rotation.y) * f, 0, w.seat.z + Math.cos(w.m.root.rotation.y) * f);
       if (this.hover !== this.prevHover) { const h = this.who.find(x => x.id === this.hover); if (h && !this.chosen && (h.posing <= 0 || h.bg) && REACT[h.id]) { h.m.play(REACT[h.id], { fade: .25 }); h.posing = 1; h.bg = false; } }
-      if (w.posing > 0 && (w.posing -= dt) <= 0) { w.bg = false; w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: .3, rate: on ? .85 : 1 }); w.gap = gestureGap(); }
-      else if (w.posing <= 0 && !sel && this.intro > .3 && (w.gap -= dt) <= 0) { const g = pickGesture(w.id), d = g ? w.m.play(g, { fade: .3 }) : 0; w.gap = gestureGap(); if (d > 0) { w.bg = true; w.posing = Math.max(.6, d - .3); } } w.m.update(dt); w.rest?.apply(smooth(s), t + w.home * 3);
+      if (w.posing > 0 && (w.posing -= dt) <= 0) { w.bg = false; w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: .3, rate: on ? .85 : 1 }); w.gap = gestureGap(w.id); }
+      else if (w.posing <= 0 && !sel && this.intro > .3 && (w.gap -= dt) <= 0) { const g = pickGesture(w.id), d = g ? w.m.play(g, { fade: .3 }) : 0; w.gap = gestureGap(w.id); if (d > 0) { w.bg = true; w.posing = Math.max(.6, d - .3); } } w.m.update(dt); w.rest?.apply(smooth(s), t + w.home * 3);
       const away = sel && !on ? blocks(cam.position, sel.m.root.position, w.m.root.position) || closer(cam, sel.m.root.position, w.m.root.position) : false; w.m.root.visible = w.shade.visible = !(away && nk > .35);
     }
     this.prevHover = this.hover; const lit = sel ?? this.who.find(w => w.id === this.hover); if (lit) { const p = lit.m.root.position; this.spot.color.set(CAST.find(f => f.id === lit.id)!.color).lerp(this.col.set('#fff'), .45); v.set(p.x, 4.2, p.z).lerp(cam.position, .35); this.spot.position.lerp(v, Math.min(1, dt * 12)); this.spot.target.position.lerp(this.v.set(p.x, .9, p.z), Math.min(1, dt * 12)); } this.spot.intensity += ((lit && this.intro > .3 ? 15 : 0) - this.spot.intensity) * Math.min(1, dt * 7);

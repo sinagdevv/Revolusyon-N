@@ -10,6 +10,8 @@ export const GESTURES: Record<string, string[]> = {
   'mayor-bulsa': ['Approved', 'Bribe', 'RubberStamp', 'UnderReview'],
   'tomas-tagay': ['BottomsUp', 'DrunkenSway', 'FakeNap', 'ComeHere'],
 };
-/** seconds until a fighter's next gesture: 6 to 15, independent per fighter */
-export const gestureGap = () => 6 + Math.random() * 9;
+/** seconds [min, max] between a fighter's gestures: Marites quick, Mayor measured, Lola and Boy slow, Suga restless */
+const GAP: Record<string, [number, number]> = { 'marites': [4, 9], 'mayor-bulsa': [8, 14], 'lola-volta': [10, 18], 'boy-bakal': [10, 18], 'suga-roll': [3, 7] };
+/** seconds until a fighter's next gesture, independent per fighter */
+export const gestureGap = (id = '') => { const [a, b] = GAP[id] ?? [6, 15]; return a + Math.random() * (b - a); };
 export const pickGesture = (id: string) => { const l = GESTURES[id]; return l && l[Math.floor(Math.random() * l.length)]; };
