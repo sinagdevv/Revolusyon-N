@@ -22,7 +22,7 @@ export class Engine {
   paused = false;
   stage: Stage | null = null; t = 0; private wipe = 1; private wipeFor = 1;
   /** measured frame time in ms, smoothed */
-  ms = 16; /** scenes are still loading, so slow frames say nothing about this machine */ loading = false; private last = 0; private auto = 1; private calm = 0; private wait = 2e4; private trying = false; private odd = false; private spare = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType }); private unsub: () => void; private ro: ResizeObserver; private autoQ = new AutoQuality(); private lastPreset: Preset | undefined; private note: HTMLElement | null = null; private lostAt = 0;
+  ms = 16; /** scenes are still loading, so slow frames say nothing about this machine */ loading = false; private last = 0; private auto = 1; private calm = 0; private wait = 2e4; private trying = false; private odd = false; private spare = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType }); private unsub: () => void; private ro: ResizeObserver; private autoQ = new AutoQuality(); private lastPreset: Preset | undefined; private note: HTMLElement | null = null; private lostAt = 0; private lostBefore = 0; private forceLow = false; private next = 0;
   /** the picture is being drawn by a software renderer (no real GPU) */ software = false;
 
   constructor(readonly canvas: HTMLCanvasElement) {
@@ -30,19 +30,22 @@ export class Engine {
     if (!canvas.getContext('webgl2')) throw new Error('WebGL2 is not available in this browser');
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     try { const g = this.gl.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'), name = x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; this.software = /swiftshader|llvmpipe|basic render|software/i.test(name); } catch { /* unknown driver: assume a real GPU */ }
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lostAt = performance.now(); this.paused = true; this.say('The graphics driver reset. Restoring the picture…', 0); setTimeout(() => { if (this.lostAt) this.say('Graphics could not be restored. Reload the page, or lower Quality in Options.', 0); }, 6000); });
-    canvas.addEventListener('webglcontextrestored', () => { this.lostAt = 0; this.paused = false; this.size(); this.say(''); });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); const now = performance.now(); if (this.lostBefore && now - this.lostBefore < 120e3 && !this.forceLow) { this.forceLow = true; this.apply(this.settings); this.say('The graphics driver reset twice, so graphics were lowered to Low.', 8000); } this.lostBefore = now; this.lostAt = now; this.say('The graphics driver reset. Restoring the picture…', 0); setTimeout(() => { if (this.lostAt) this.say('Graphics could not be restored. Reload the page, or lower Quality in Options.', 0); }, 6000); });
+    canvas.addEventListener('webglcontextrestored', () => { this.lostAt = 0; this.size(); this.say(''); if (this.stage) void this.warm(this.stage.scene).catch(() => { /* shaders build on first draw instead */ }); });   // three.js re-creates its own GL state; the shaders and textures are rebuilt here before the first frame needs them
     this.gl.shadowMap.type = THREE.PCFShadowMap; this.gl.info.autoReset = false;
     this.post = new Post(this.gl, 0);
     if (this.software) this.autoQ.reset('low');
     this.apply(useSettings.getState()); if (this.software) this.say('No graphics card found, so the game runs at Low. You can change this in Options.', 8000); this.unsub = useSettings.subscribe(s => this.apply(s));
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(canvas);
-    this.gl.setAnimationLoop(ts => this.frame(ts));
+    this.gl.setAnimationLoop(this.tick); document.addEventListener('visibilitychange', this.vis);
     if (/[?&]perf/.test(location.search)) Object.assign(window, { __perf: { engine: this } });   // measurement hook (tools/perf), opt-in by URL
   }
+  private tick = (ts: number) => this.frame(ts);
+  /** a hidden tab draws nothing: the frame loop stops, and starts again with a fresh clock (the sim step is capped at 100 ms, so it never jumps) */
+  private vis = () => { if (document.hidden) this.gl.setAnimationLoop(null); else { this.last = this.next = 0; this.gl.setAnimationLoop(this.tick); } };
   get settings() { return useSettings.getState(); }
   /** the quality tier in force: the chosen preset, Auto's current rung, or (no preset set) full */
-  get tier(): Tier { const p = (this.settings as Settings & Perf).preset; return !p ? NEUTRAL : resolvePreset(p === 'auto' ? this.autoQ.tier : p); }
+  get tier(): Tier { const p = this.forceLow ? 'low' : (this.settings as Settings & Perf).preset; return !p ? NEUTRAL : resolvePreset(p === 'auto' ? this.autoQ.tier : p); }
   /** a short notice over the picture; empty text clears it. ms 0 keeps it until cleared */
   private say(text: string, ms = 0) {
     if (!text) { this.note?.remove(); this.note = null; return; }
@@ -81,10 +84,10 @@ export class Engine {
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
   }
   private frame(ts: number) {
-    const cap = (this.settings as Settings & Perf).fpsCap;   // 60 / 30 / 0 (none); unset keeps the old ~75 fps ceiling
-    if (ts - this.last < (cap === undefined ? 11.5 : cap ? 1000 / cap - 1.5 : 0)) return;   // 60 to 75 frames a second is plenty; a 144 Hz screen would otherwise keep the graphics chip flat out
+    const cap = (this.settings as Settings & Perf).fpsCap ?? 60, iv = cap ? 1000 / cap : 0;   // 60 / 30 / 0 (none)
+    if (iv) { if (ts < this.next - 1) return; this.next = ts - this.next > iv ? ts + iv : this.next + iv; }   // paced on a schedule, not 'time since the last frame': on a 144 Hz screen that rule landed on 48 fps
     const raw = ts - this.last, dt = Math.min(.1, Math.max(0, raw / 1000)); this.last = ts; this.t += dt;
-    if (!this.stage || this.paused) return;
+    if (!this.stage || this.paused || this.lostAt) return;
     this.gl.info.reset(); this.gl.shadowMap.autoUpdate = false; this.gl.shadowMap.needsUpdate = this.odd = !this.odd;   // shadows every other frame
     if (this.wipe < 1) this.wipe = Math.min(1, this.wipe + Math.min(dt, .04) / this.wipeFor); this.post.u.wipe.value = this.wipe; this.stage.update(dt, this.t); this.post.u.tm.value = this.t % 60; this.post.render(this.stage.scene, this.cam);
     if (raw < 1000 && !(this.loading && raw > 45) && this.wipe >= 1) this.govern(raw);   /* a hitch (first-use costs, a tab switch) is not a slow machine: each resize is itself a ~250 ms stall, so only sustained slowness may trigger one */
@@ -102,5 +105,5 @@ export class Engine {
       this.trying = false; this.auto = Math.max(.5, this.auto * Math.max(.65, Math.sqrt(18 / this.ms))); this.size(); this.calm = 0; this.ms = 17;
     } else if (this.auto < 1 && this.ms < 18.5 && this.calm > this.wait) { this.trying = true; this.auto = Math.min(1, this.auto * 1.2); this.size(); this.calm = 0; }
   }
-  dispose() { this.say(''); this.gl.setAnimationLoop(null); this.unsub(); this.ro.disconnect(); this.stage?.dispose(); this.post.dispose(); this.spare.dispose(); this.gl.dispose(); }
+  dispose() { this.say(''); document.removeEventListener('visibilitychange', this.vis); this.gl.setAnimationLoop(null); this.unsub(); this.ro.disconnect(); this.stage?.dispose(); this.post.dispose(); this.spare.dispose(); this.gl.dispose(); }
 }
