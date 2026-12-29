@@ -30,6 +30,18 @@ const SEATS: Record<string, Seat> = {
 };
 /** short hover reactions (played ~1s, then back to idle) */
 const REACT: Record<string, string> = { 'marites': 'FanGust', 'promptita': 'PhoneFlash', 'lola-volta': 'MechaIdle', 'mayor-bulsa': 'Approved', 'boy-bakal': 'Overtime', 'tomas-tagay': 'BottomsUp', 'hoardencia': 'MembersOnly', 'suga-roll': 'LuckySlip' };
+/** confirm signature per fighter: clips to try in order, then burst: colours, spawn height, spread, rise (negative falls), size */
+const SIG: Record<string, { clips: string[]; c: [string, string]; y: number; spread: number; rise: number; size: number }> = {
+  'marites': { clips: ['FanGust'], c: ['#b57cff', '#ff9ad8'], y: 1.15, spread: 1.1, rise: .2, size: .09 },
+  'hoardencia': { clips: ['ThatsMine', 'BagSwing'], c: ['#ffcf4a', '#e0243c'], y: 1.1, spread: 1.2, rise: .1, size: .08 },
+  'suga-roll': { clips: ['Jackpot777'], c: ['#ffd23a', '#fff2a0'], y: 1.05, spread: 1.0, rise: .8, size: .08 },
+  'promptita': { clips: ['PhoneFlash', 'Generate'], c: ['#38e8ff', '#9a7bff'], y: .85, spread: 1.3, rise: -.5, size: .06 },
+  'boy-bakal': { clips: ['PileDriver', 'SteelSwing'], c: ['#ff8a22', '#b89a78'], y: .95, spread: 1.4, rise: .3, size: .07 },
+  'lola-volta': { clips: ['HornBlast'], c: ['#3ee0ff', '#7ab8ff'], y: 1.1, spread: 1.3, rise: 0, size: .07 },
+  'mayor-bulsa': { clips: ['Approved', 'RubberStamp'], c: ['#3fcf6a', '#ffd23a'], y: 1.15, spread: 1.2, rise: .4, size: .09 },
+  'tomas-tagay': { clips: ['ChairSwing', 'BottomsUp'], c: ['#ffb02e', '#ffe08a'], y: 1.0, spread: 1, rise: -.6, size: .07 },
+};
+const NB = 40;
 interface Who { id: string; m: FighterModel; seat: Seat; rest?: Rest; sit: Spring; turn: Spring; lit: Spring; home: number; posing: number; bg: boolean; gap: number; shade: THREE.Mesh; tall: number }
 
 /** Character select: everyone round an ihawan in the barangay at night. */
@@ -38,6 +50,7 @@ export class Barangay implements Stage {
   private life?: ReturnType<typeof barangayLife>; private fireLight = lamp('#ff7a30', 40, 10.5, [0, 1.25, .45]); private spot = new THREE.SpotLight('#fff', 0, 9, .42, .7, 1.2); private flames: THREE.Mesh[] = []; private fu = { tm: { value: 0 }, br: { value: brushSheet() } };
   private smoke: THREE.InstancedMesh; private embers: THREE.InstancedMesh; private puffs: number[] = []; private sparks: { a: number; x: number; z: number; s: number }[] = []; private o = new THREE.Object3D(); private col = new THREE.Color();
   private pos = new Spring3(); private look = new Spring3(); private goal = new THREE.Vector3(); private goalLook = new THREE.Vector3(); private fov = new Spring(40); private lean = new THREE.Vector2(); private pointer = new THREE.Vector2(); private intro = 0; private near = new Spring(0); private dead = false; private punch = 0; private pinch = 0; private prevHover: string | null = null; private v = new THREE.Vector3();
+  private burst: THREE.Points; private bv = new Float32Array(NB * 3); private bt = 0; private bs = { g: 0, size: .08 };
 
   static async load(e: Engine) {
     const [set, ...ms] = await Promise.all([loadModel('/models/scenes/barangay.glb'), ...CAST.map(f => FighterModel.load(f.id)), fontsReady()] as const) as unknown as [Awaited<ReturnType<typeof loadModel>>, ...FighterModel[]];
@@ -61,20 +74,36 @@ export class Barangay implements Stage {
     for (const [x, z, w, h] of [[0, 0, .95, 1.15], [-.12, .32, .6, .72], [.12, -.3, .62, .78]]) { const g = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0); this.own.push(g); const f = new THREE.Mesh(g, fm); f.position.set(x, .6, .35 + z); f.layers.enable(GLOW); f.renderOrder = 6; this.flames.push(f); s.add(f); }
     const st = tex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,.42)'); r.addColorStop(.5, 'rgba(255,255,255,.17)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }), sm = new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, fog: false }), em = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 1.7, .4) }), pg = new THREE.PlaneGeometry(1, 1); this.own.push(st, sm, em, pg);
     for (let i = 0; i < 26; i++) this.puffs.push(i / 26); this.smoke = new THREE.InstancedMesh(pg, sm, 26); this.smoke.frustumCulled = false; this.smoke.renderOrder = 7; const R = rng(8); for (let i = 0; i < 60; i++) this.sparks.push({ a: R(), x: R() - .5, z: R() - .5, s: R() }); this.embers = new THREE.InstancedMesh(pg, em, 60); this.embers.frustumCulled = false; s.add(this.smoke, this.embers);
+    { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NB * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(NB * 3), 3));
+      const t = tex(32, 32, (c, w) => { const q = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.4, 'rgba(255,255,255,.6)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, w); });
+      const m = new THREE.PointsMaterial({ map: t, vertexColors: true, size: .08, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); this.own.push(g, t, m);
+      this.burst = new THREE.Points(g, m); this.burst.frustumCulled = false; this.burst.visible = false; this.burst.renderOrder = 8; s.add(this.burst); }
     addEventListener('pointermove', this.onMove, { passive: true });
   }
   private onMove = (e: PointerEvent) => { this.pointer.set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); };
   /** call when this becomes the screen. `arrive` comes out of the alley at a run */
   enter(arrive: boolean) { this.e.post.reset(.1, 160, 34, this.e.cam); this.intro = arrive && !this.e.settings.reducedMotion ? 0 : 1; this.hover = null; this.chosen = null; this.near.set(0); this.wide(this.e.cam); if (this.intro === 0) { this.goal.set(.1, 1.8, 19); this.goalLook.y += .5; } this.pos.set(this.goal); this.look.set(this.goalLook); if (this.intro === 0) this.pos.push(0, 0, -11); this.settle(); }
   /** everyone back to their seat */
-  private settle() { for (const w of this.who) { w.m.tint(false); w.sit.set(1); w.turn.set(0); w.posing = 0; w.bg = false; w.gap = gestureGap(w.id); w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random() }); } }
+  private settle() { this.bt = 0; this.burst.visible = false; for (const w of this.who) { w.m.tint(false); w.sit.set(1); w.turn.set(0); w.posing = 0; w.bg = false; w.gap = gestureGap(w.id); w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random() }); } }
   /** Glides to a fighter, who gets up, turns round and shows off; null goes back to the whole ring. */
   choose(id: string | null) {
-    const old = this.who.find(w => w.id === this.chosen), w = this.who.find(w => w.id === id); if (old && old !== w) { old.m.play(old.seat.clip ?? 'Idle', { loop: true, fade: .4 }); old.posing = 0; old.bg = false; old.m.tint(false); }
+    const old = this.who.find(w => w.id === this.chosen), w = this.who.find(w => w.id === id); this.bt = 0; this.pinch = 0; this.burst.visible = false; if (old && old !== w) { old.m.play(old.seat.clip ?? 'Idle', { loop: true, fade: .4 }); old.posing = 0; old.bg = false; old.m.tint(false); }
     this.chosen = w ? w.id : null; this.hover = null; if (w && w !== old) this.punch = 1; if (w && w !== old) { w.bg = false; w.posing = w.m.play(w.seat.pose, { fade: .35 }) + .5; }
   }
   /** pick flourish plus a quick camera punch-in; returns how long it lasts (s). Later calls cancel earlier ones: the countdown lives in `posing`, no timers. */
-  confirm(id: string) { const w = this.who.find(w => w.id === id), c = w && LOOKS[id]?.win; if (!w || !c) return 0; const d = w.m.play(c, { fade: .2 }); if (d > 0) { w.bg = false; w.posing = d + .2; this.pinch = 1; } return d; }
+  confirm(id: string) {
+    const w = this.who.find(w => w.id === id), sg = SIG[id]; if (!w || !sg) return 0; this.bt = 0; this.burst.visible = false;
+    let d = 0; for (const c of [...sg.clips, w.seat.pose, LOOKS[id]?.win]) if (c && (d = w.m.play(c, { fade: .2 })) > 0) break;   // a clip the GLB lacks plays nothing: fall back to the pick pose
+    if (d <= 0) return 0; w.bg = false; w.posing = d + .2; this.pinch = 1;
+    if (!this.e.settings.reducedMotion) {
+      const a = this.burst.geometry.attributes.color as THREE.BufferAttribute, k = [new THREE.Color(sg.c[0]), new THREE.Color(sg.c[1])], f = w.m.root.rotation.y, r = w.m.root.position, bv = this.bv;
+      const P = (this.burst.geometry.attributes.position as THREE.BufferAttribute).array as Float32Array;
+      for (let i = 0; i < NB; i++) { const an = (Math.random() - .5) * 2.6 + f, sp = (.4 + Math.random() * .9) * sg.spread, h = i * 3;   // out in front, in a fan: never up at the face
+        P[h] = r.x + Math.sin(f) * .2; P[h + 1] = sg.y + (Math.random() - .5) * .15; P[h + 2] = r.z + Math.cos(f) * .2; bv[h] = Math.sin(an) * sp; bv[h + 1] = sg.rise * (.5 + Math.random()) + (Math.random() - .3) * .4; bv[h + 2] = Math.cos(an) * sp; const c = k[i & 1]; a.setXYZ(i, c.r * 1.4, c.g * 1.4, c.b * 1.4); }
+      a.needsUpdate = true; this.bt = 1; this.bs.size = sg.size; (this.burst.material as THREE.PointsMaterial).size = sg.size; this.burst.visible = true;
+    }
+    return d;
+  }
   /** plays the chosen fighter's clip for a skill for ~1.2 s, then back to the showcase idle */
   demo(moveId: string) { const w = this.who.find(w => w.id === this.chosen), c = w && LOOKS[w.id]?.clips[moveId]?.[0]; if (!w || !c || !w.m.play(c, { fade: .2 })) return; w.bg = false; w.posing = 1.2; }
   tint(id: string, on: boolean) { this.who.find(w => w.id === id)?.m.tint(on); }
@@ -106,9 +135,10 @@ export class Barangay implements Stage {
       else if (w.posing <= 0 && !sel && this.intro > .3 && (w.gap -= dt) <= 0) { const g = pickGesture(w.id), d = g ? w.m.play(g, { fade: .3 }) : 0; w.gap = gestureGap(w.id); if (d > 0) { w.bg = true; w.posing = Math.max(.6, d - .3); } } w.m.update(dt); w.rest?.apply(smooth(s), t + w.home * 3);
       const away = sel && !on ? blocks(cam.position, sel.m.root.position, w.m.root.position) || closer(cam, sel.m.root.position, w.m.root.position) : false; w.m.root.visible = w.shade.visible = !(away && nk > .35);
     }
-    this.prevHover = this.hover; const lit = sel ?? this.who.find(w => w.id === this.hover); if (lit) { const p = lit.m.root.position; this.spot.color.set(CAST.find(f => f.id === lit.id)!.color).lerp(this.col.set('#fff'), .45); v.set(p.x, 4.2, p.z).lerp(cam.position, .35); this.spot.position.lerp(v, Math.min(1, dt * 12)); this.spot.target.position.lerp(this.v.set(p.x, .9, p.z), Math.min(1, dt * 12)); } this.spot.intensity += ((lit && this.intro > .3 ? 15 : 0) - this.spot.intensity) * Math.min(1, dt * 7);
+    this.prevHover = this.hover; const lit = sel ?? this.who.find(w => w.id === this.hover); if (lit) { const p = lit.m.root.position; this.spot.color.set(CAST.find(f => f.id === lit.id)!.color).lerp(this.col.set('#fff'), .45); v.set(p.x, 4.2, p.z).lerp(cam.position, .35); this.spot.position.lerp(v, Math.min(1, dt * 12)); this.spot.target.position.lerp(this.v.set(p.x, .9, p.z), Math.min(1, dt * 12)); } this.spot.intensity += ((lit && this.intro > .3 ? 15 * (1 - this.pinch * .25) : 0) - this.spot.intensity) * Math.min(1, dt * 7);
+    if (this.bt > 0) { const A = this.burst.geometry.attributes.position as THREE.BufferAttribute, P = A.array as Float32Array, bv = this.bv; for (let i = 0; i < NB * 3; i += 3) { P[i] += bv[i] * dt; P[i + 1] += bv[i + 1] * dt; P[i + 2] += bv[i + 2] * dt; bv[i] *= 1 - dt * 1.5; bv[i + 2] *= 1 - dt * 1.5; bv[i + 1] -= dt * .6; } A.needsUpdate = true; this.bt -= dt / 1.3; (this.burst.material as THREE.PointsMaterial).opacity = Math.max(0, this.bt); if (this.bt <= 0) { this.bt = 0; this.burst.visible = false; } }
     // fire, embers, smoke
-    if (!still) this.fu.tm.value = t % 600; const fl = still ? 1 : .9 + .1 * Math.sin(t * 11) * Math.sin(t * 7.3) + .06 * Math.sin(t * 23); this.fireLight.intensity = 46 * fl * (1 - nk * .35); this.fireLight.position.x = Math.sin(t * 9) * .04 * m; (this.life ??= barangayLife(this.scene, { fire: this.fireLight.position, still: () => still, own: this.own, light: this.fireLight })).tick(t, dt); const yaw = Math.atan2(cam.position.x, cam.position.z - .35); for (const f of this.flames) { f.rotation.y = yaw; f.scale.set(1 - nk * .25, 1 - nk * .5, 1); }
+    if (!still) this.fu.tm.value = t % 600; const fl = still ? 1 : .9 + .1 * Math.sin(t * 11) * Math.sin(t * 7.3) + .06 * Math.sin(t * 23); this.fireLight.intensity = 46 * fl * (1 - nk * .35) * (1 - this.pinch * .2); this.fireLight.position.x = Math.sin(t * 9) * .04 * m; (this.life ??= barangayLife(this.scene, { fire: this.fireLight.position, still: () => still, own: this.own, light: this.fireLight })).tick(t, dt); const yaw = Math.atan2(cam.position.x, cam.position.z - .35); for (const f of this.flames) { f.rotation.y = yaw; f.scale.set(1 - nk * .25, 1 - nk * .5, 1); }
     const { o, col } = this, N = Math.ceil(this.sparks.length * set.particles); this.embers.count = still ? 0 : N; this.sparks.forEach((p, i) => { p.a = (p.a + dt * (.16 + p.s * .2)) % 1; o.position.set(p.x * .4 + Math.sin(p.a * 9 + i) * .22 * p.a + p.a * p.a * .7, .75 + p.a * 3.4, .35 + p.z * .8); o.quaternion.copy(cam.quaternion); o.rotateZ(i + t); o.scale.set(.028, .012, 1).multiplyScalar((1 - p.a) * (.7 + p.s)); o.updateMatrix(); this.embers.setMatrixAt(i, o.matrix); }); this.embers.instanceMatrix.needsUpdate = true;
     this.smoke.count = set.particles > .05 ? Math.ceil(26 * set.particles) : 0; this.puffs.forEach((a, i) => { a = this.puffs[i] = (a + dt * .075 * (still ? .3 : 1)) % 1; o.position.set(a * a * 1.7 + Math.sin(a * 6 + i) * .22, 1.35 + a * 5.6, .2 - a * .9); o.quaternion.copy(cam.quaternion); o.rotateZ(i * 1.7); o.scale.setScalar((.55 + a * 2.7) * Math.min(1, a * 7, (1 - a) * 3)); o.updateMatrix(); this.smoke.setMatrixAt(i, o.matrix); const h = Math.exp(-a * 3) * (1 - nk * .7); this.smoke.setColorAt(i, col.setRGB(.025 + 1.5 * h, .06 + .42 * h, .07 + .08 * h)); }); this.smoke.instanceMatrix.needsUpdate = true; if (this.smoke.instanceColor) this.smoke.instanceColor.needsUpdate = true;
     if (through) { this.ground.on = set.quality !== 'low'; return this.ground.reflect(e.gl, this.scene, cam); }
@@ -116,7 +146,7 @@ export class Barangay implements Stage {
     this.lean.lerp(still ? v.set(0, 0, 0) as unknown as THREE.Vector2 : this.pointer, Math.min(1, dt * 2.4)); this.wide(cam); let fov = this.lens(cam.aspect);
     if (sel) {
       const p = sel.seat, big = sel.tall > 2 ? sel.tall / 1.95 : 1, a = p.view, wide = cam.aspect > 1.05, half = Math.tan(19 / 57.3), D = (wide ? 3.5 : 5.0) * big, dx = Math.sin(a), dz = Math.cos(a), side = wide ? half * D * cam.aspect * .3 : 0, drop = wide ? .1 : half * D * .5; fov = 38 - this.punch * 5 - this.pinch * 4;
-      this.goal.set(p.x + dx * D + dz * side, .98 * big - drop + .12, p.z + dz * D - dx * side); this.goalLook.set(p.x + dz * side, .92 * big - drop, p.z - dx * side);
+      const sw = this.pinch * .18 * big; this.goal.set(p.x + dx * D + dz * (side + sw), .98 * big - drop + .12, p.z + dz * D - dx * (side + sw)); this.goalLook.set(p.x + dz * side, .92 * big - drop, p.z - dx * side);
     }
     this.goal.x += (Math.sin(t * .21) * .16 + this.lean.x * (sel ? .1 : .45)) * m; this.goal.y -= this.lean.y * (sel ? .05 : .16) * m; const T = still ? .01 : this.intro < 1 && !sel ? 2.4 : 1.15; this.pos.to(this.goal, T, dt); this.look.to(this.goalLook, T, dt); cam.position.copy(this.pos.at); cam.position.y = Math.max(.25, cam.position.y); this.punch = Math.max(0, this.punch - dt * 1.2); this.pinch = Math.max(0, this.pinch - dt * 2.5); cam.fov = this.fov.to(fov, T, dt); cam.lookAt(this.look.at); cam.updateProjectionMatrix();
     u.zoom.value = set.screenFx && !still ? clamp(-this.pos.speed.z * .004 - .012, 0, .05) : 0; this.ground.on = set.quality !== 'low'; this.ground.reflect(e.gl, this.scene, cam);

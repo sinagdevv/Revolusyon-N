@@ -87,7 +87,7 @@ export class Fx {
     this.reelG = new THREE.CylinderGeometry(1, 1, 1.05, 28, 1); this.reelG.rotateX(Math.PI / 2); const lit = (map: THREE.Texture) => new THREE.MeshBasicMaterial({ map, color: new THREE.Color(1.2, 1.2, 1.2), fog: false, transparent: true }), cap = lit(cp); this.reelM = [lit(rt), cap, cap]; this.own.push(rt, cp, this.reelG, this.reelM[0], cap, this.coinG, this.soapG, this.coinM, this.soapM);
   }
   get still() { return this.e.settings.reducedMotion; }
-  private get much() { return (.35 + .65 * this.e.settings.particles) * (this.still ? .34 : 1); }
+  get much() { return (.35 + .65 * this.e.settings.particles) * (this.still ? .34 : 1); }
 
   put(pool: Pool, pos: THREE.Vector3, o: PutOpt) { const m = pool.get(), u = m.material.uniforms; m.position.copy(pos); m.userData.t = -(o.wait || 0); m.userData.life = o.life || .35; u.p.value = 0; u.size.value = o.size || 1; u.ang.value = o.ang || 0; u.flat_.value = o.flat ? 1 : 0; u.flip.value = o.flip || 1; u.dz.value = pool === this.slashes ? .3 : -.55; u.col.value.copy(o.col || HOT.gold); u.col2.value.copy(o.col2 || o.col || HOT.fire); u.a0.value = o.a0 ?? -1; u.sweep.value = o.sweep ?? 3.6; u.thick.value = o.thick ?? .42; u.sq.value = o.sq ?? 1; return m; }
   shard(p: THREE.Vector3, v: THREE.Vector3, o: ShardOpt) { const i = this.si = (this.si + 1) % this.N, s = this.S[i]; s.p.copy(p); s.v.copy(v); s.l = s.m = o.life || .5; s.s = o.size || .06; s.g = o.g ?? 6; s.d = o.drag ?? 3; s.st = o.st ?? .05; s.a = rnd(0, 6); s.sp = o.sp || 0; this.shards.setColorAt(i, (Array.isArray(o.col) ? o.col[0] : o.col) || HOT.gold); this.shards.instanceColor!.needsUpdate = true; }

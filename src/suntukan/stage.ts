@@ -9,6 +9,7 @@ import { kit } from '@/battle/rules/rules';
 import type { Prop, State } from '@/battle/rules/types';
 import { Aura } from '@/battle/show/aura';
 import { Fighter } from '@/battle/show/fighter';
+import { signatureHit } from '@/battle/show/signature';
 import { Fx, koAccent, parryBurst, shardPal, type Director } from '@/battle/show/fx';
 import { HOT } from '@/battle/show/looks';
 import type { Marks } from '@/battle/show/marks';
@@ -141,6 +142,7 @@ export class Suntukan implements Stage {
     const { fx, d } = this, A = this.P[e.i].f, B = this.P[e.v].f, q = mv(A.who, e.mv), s = S.f[e.i].face, pw = e.pw, p = new V(e.x, e.y, .15), bits = shardPal(A.who, A.tones), g = q.slam ? -Math.PI / 2 : q.launch ? Math.PI / 2 - s * .5 : s > 0 ? .35 : Math.PI - .35; B.flash = .5 + pw * .4;
     fx.burst(p, Math.round(7 + pw * 20), { dir: g, wide: pw > .7 ? 5 : 2.4, v: 6 + pw * 8, col: [bits[0], HOT.white, bits[1]], size: .055 + pw * .05, life: .4 + pw * .3 });
     if (pw > .3) { fx.put(fx.wedges, p, { size: .55 + pw * 1.15, ang: rnd(0, 6), col: bits[0], col2: bits[1], life: .2 + pw * .16 }); fx.put(fx.rings, p, { size: .7 + pw * 1.6, col: bits[0], life: .3, thick: .35 }); } else fx.put(fx.wedges, p, { size: .45, ang: rnd(0, 6), col: HOT.white, col2: bits[0], life: .14 });
+    signatureHit(fx, A.who, p, g, pw, .7);
     this.punch(.02 + pw * .1, .012 + pw * .08, e.x, e.y); if (pw > .7) this.arena.impact(2); if (e.counter) { this.marks?.float('Counter', e.x, e.y + 1.1, { big: true, color: '#ff7a3c' }); fx.put(fx.rings, p, { size: 2, col: HOT.fire, life: .35, thick: .5 }); }
     if (e.dmg) this.marks?.float(String(e.dmg), e.x, e.y + .45, { big: pw > .7, color: pw > .7 ? '#ffcf5a' : undefined }); if (pw > .75 && !e.echo) this.marks?.word(e.x + rnd(-.8, .8), e.y + .9, this.color(e.i)); if (e.n > 1) this.marks?.combo(e.n, 'hits', this.demo ? 1 : e.i);
     if (q.act === 'super') { this.rain(q.src.prop, A, S.f[e.v].x, pw); if (pw > .9) { this.impact(); fx.crack(S.f[e.v].x, 3.6); } } if (e.last && !this.demo && !fx.still) { d.lineV = .9; d.lineT = .5; this.e.post.u.radial.value = 1; }

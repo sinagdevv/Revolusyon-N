@@ -15,7 +15,7 @@ import type { Drill } from '@/training/scenario';
 import { useProgress } from '@/training/progress';
 import { CafeSigns } from './CafeSigns';
 import './card.css';
-import { Emblem, PassiveIcon } from './passives';
+import { PassiveIcon } from './passives';
 import { SkillIcon } from './icons/SkillIcon';
 import { StageSelect } from './stages/StageSelect';
 import { last as lastStage } from './stages/last';
@@ -105,8 +105,8 @@ export function Select({ e, alley, cafe, town, arenas, onLeave }: { e: Engine; a
 
     {picking && o && !f && <div ref={tag} className="tag" style={css(o)} aria-hidden="true"><b>{o.name}</b>{o.title && <span>{o.title}</span>}{m.step === 'p2' && m.p1 === o.id && <span>{m.mode === 'pvp' ? 'Player 1 has this one' : 'Your fighter'}</span>}</div>}
     {picking && f && <section className="card" data-f={f.id} style={css(f)} aria-label={f.name}>
-      <div className="head"><img className="cportrait" src={`/portraits/${f.id}.webp`} alt="" draggable={false} /><h2 data-long={f.name.length > 14 ? '' : undefined}>{f.name}</h2>{f.title && <p className="title">{f.title}</p>}</div>
-      <Emblem id={f.id} /><div className="passive"><PassiveIcon id={f.id} /><h3>{f.passive.name}</h3><p>{f.passive.text}</p></div>
+      <div className="head" style={{ ['--art' as string]: `url(/portraits/${f.id}.webp)` }}><img className="cportrait" src={`/portraits/${f.id}.webp`} alt="" draggable={false} /><h2 data-long={f.name.length > 14 ? '' : undefined}>{f.name}</h2>{f.title && <p className="title">{f.title}</p>}</div>
+      <div className="passive"><PassiveIcon id={f.id} /><h3>{f.passive.name}</h3><p>{f.passive.text}</p></div>
       <Moves f={f} town={town} key={f.id} />
       <div className="act"><button className="btn main pick" disabled={!canFight(f.id)} onClick={() => { (town as { confirm?: (id: string) => void } | null)?.confirm?.(f.id); step(next.fighter(m, f.id)); }}>{!canFight(f.id) ? 'Not ready to fight yet' : `${m.step === 'p2' && m.mode !== 'pvp' ? 'Fight against' : 'Select'} ${f.name}`}</button><button className="btn" aria-label="Previous fighter" onClick={() => beside(-1)}>‹</button><button className="btn" aria-label="Next fighter" onClick={() => beside(1)}>›</button></div>
     </section>}

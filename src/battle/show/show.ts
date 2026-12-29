@@ -7,6 +7,7 @@ import type { Fighter, Joint } from './fighter';
 import { flow, type Cue, type Timed } from './flow';
 import { koAccent, parryBurst, shardPal, type Fx } from './fx';
 import { HOT } from './looks';
+import { signatureHit } from './signature';
 import type { PoseName } from './poses';
 
 /** where the camera should go for a moment: angle round the fight, height, distance, what to look at, seconds */
@@ -87,6 +88,7 @@ class Show{
       else{fx.burst(p,Math.round(14+pw*14),{dir:g,wide:3.4,v:7+pw*8,col:[pal[0],HOT.white,...pal],size:.07+pw*.04,life:.5+pw*.2});fx.put(fx.wedges,p,{size:1.4+pw*1.6,ang:g,col:pal[0],col2:pal[1],life:.3});fx.put(fx.wedges,p,{size:.7+pw,ang:rnd(0,6),col:HOT.white,col2:pal[0],life:.2});fx.put(fx.rings,p,{size:.7+pw*1.6,col:pal[0],life:.3,thick:.35});
         vB.set(B.x,.05,0);fx.put(fx.rings,vB.clone(),{size:1.5+pw*1.5,flat:1,col:pal[1],life:.34,thick:.3});for(let k=0;k<3;k++)fx.put(fx.slashes,p.clone().add(vC.set(-ca*1.1,-sa*1.1+(k-1)*.22,0)),{size:1.2,ang:g,a0:-1.5,sweep:.5,sq:.05,thick:.2,col:HOT.white,col2:pal[0],life:.2,wait:k*.015});
         for(let k=0;k<5;k++)fx.shard(p.clone(),vC.set(Math.cos(g+rnd(-1.1,1.1))*rnd(5,11),Math.sin(g+rnd(-1.1,1.1))*rnd(5,11),0).clone(),{col:pal[k%pal.length],size:.07,life:.45,g:4,sp:.001})}
+      signatureHit(fx,A.who,p,g,pw);
       this.punch(.03+pw*.13,.015+pw*.1,p.x,p.y);this.combo++;this.cb.hit?.(a,b,o.part||0,this.combo,p,pw);if(pw>.85){this.impact(.07);this.cb.jolt?.(1)}},{i:b,kind:'hurt'});
     this.at((o.d||0)+.1,()=>{B.jit=0});return this}
   spark(p: THREE.Vector3,col=HOT.white,n=14){fx.burst(p,n,{v:9,col:[col,HOT.white],size:.06,life:.32,g:3})}
