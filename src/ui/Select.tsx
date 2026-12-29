@@ -33,11 +33,12 @@ function arrows(e: React.KeyboardEvent<HTMLElement>) { const d = e.key === 'Arro
 /** the icon library is keyed by rules-kit skill id; the card's cast data has none, so match by name, else by position */
 const sid = (f: Fighter, m: Move) => { const k = KITS[f.id]?.moves ?? []; return (k.find(x => x.name === m.name || x.own === m.name) ?? k.filter(x => (x.cat as string) === m.cat)[f.moves.filter(x => x.cat === m.cat).indexOf(m)])?.id ?? ''; };
 function Moves({ f, town }: { f: Fighter; town: Barangay | null }) {
-  const demo = (id: string) => { if (id) (town as { demo?: (id: string) => void } | null)?.demo?.(id); };
+  const wait = useRef(0), demo = (id: string, now = false) => { clearTimeout(wait.current); const go = () => town?.demo(id); if (now) go(); else wait.current = window.setTimeout(go, 100); };
+  useEffect(() => () => clearTimeout(wait.current), []);
   const [cat, setCat] = useState<Cat>('attack');
   return <div className="moves">
     <div role="tablist" aria-label="Moves" onKeyDown={arrows}>{CATS.map(([c, label]) => <button key={c} role="tab" id={`t-${c}`} aria-selected={cat === c} aria-controls="moves" tabIndex={cat === c ? 0 : -1} onFocus={() => setCat(c)} onClick={() => { sound.hover(); setCat(c); }}>{label}</button>)}</div>
-    <ul id="moves" role="tabpanel" aria-labelledby={`t-${cat}`}>{f.moves.filter(m => m.cat === cat).map(m => <li key={m.name} tabIndex={0} onPointerEnter={() => demo(sid(f, m))} onFocus={() => demo(sid(f, m))}><span className="mico"><SkillIcon fighter={f.id} skill={sid(f, m)} state="available" size={56} /></span><h4>{m.name}</h4><p className="num">{[TAGS[m.tag], m.lock ? `Locks ${turns(m.lock)}` : ''].filter(Boolean).map(s => <span key={s}>{s}</span>)}{m.dmg ? <b className="dmg">{m.dmg}{m.hits ? ` × ${m.hits}` : ''}<small> damage</small></b> : null}</p><p>{m.text}</p></li>)}</ul>
+    <ul id="moves" role="tabpanel" onPointerLeave={() => demo('', true)} aria-labelledby={`t-${cat}`}>{f.moves.filter(m => m.cat === cat).map(m => <li key={m.name} tabIndex={0} onPointerEnter={() => demo(sid(f, m))} onFocus={() => demo(sid(f, m))}><span className="mico"><SkillIcon fighter={f.id} skill={sid(f, m)} state="available" size={56} /></span><h4>{m.name}</h4><p className="num">{[TAGS[m.tag], m.lock ? `Locks ${turns(m.lock)}` : ''].filter(Boolean).map(s => <span key={s}>{s}</span>)}{m.dmg ? <b className="dmg">{m.dmg}{m.hits ? ` × ${m.hits}` : ''}<small> damage</small></b> : null}</p><p>{m.text}</p></li>)}</ul>
   </div>;
 }
 

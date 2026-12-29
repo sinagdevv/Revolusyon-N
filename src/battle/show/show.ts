@@ -8,6 +8,7 @@ import { flow, type Cue, type Timed } from './flow';
 import { koAccent, parryBurst, shardPal, type Fx } from './fx';
 import { HOT } from './looks';
 import { signatureHit } from './signature';
+import { drawStyle, fxFor } from './vfx/registry';
 import type { PoseName } from './poses';
 
 /** where the camera should go for a moment: angle round the fight, height, distance, what to look at, seconds */
@@ -75,7 +76,7 @@ class Show{
   blink(i: number,x: number,y: number,o: Opt={}){const f=this.F[i];this.fx(0,()=>{fx.after(f,o.fast?.12:.2,o.fast?.35:.7,!o.fast);f.mid(vA);fx.burst(vA.clone(),6,{v:5,col:HOT.cyan,size:.05,life:.25,g:0});this.ev('dash',{a:i,air:true})});
     this.at(0,()=>{f.show(false)});this.go(i,{x,y},.001);this.at(o.gone??.045,()=>{f.show(true);if(!this.ghost&&!o.fast){fx.after(f,.16,.7,1)}});return this}
   dust(x: number,n: number,s=0){for(let k=0;k<n;k++)fx.shard(vD.set(x+rnd(-.2,.2),.06,rnd(-.2,.3)),vC.set((s||rnd(-1,1))*rnd(1,4),rnd(.6,2.6),rnd(-1,1)).clone(),{col:HOT.dust,size:rnd(.05,.12),life:.5,g:5,drag:3,sp:9})}
-  swing(i: number,o: Opt={}){const f=this.F[i];this.fx(o.d||0,()=>{const c=colorOf(f);f.mid(vA);vA.x+=f.face*(o.x??.45);vA.y+=o.y??.2;this.ev('swing',{a:i});if(o.miss)this.ev('miss',{a:i});fx.put(fx.slashes,vA.clone(),{size:o.size||1.15,ang:o.ang||0,a0:o.a0??-1.3,sweep:o.sweep??3.1,flip:f.face*(o.rev?1:1),thick:o.thick??.5,sq:o.sq??.6,col:o.col||c[0],col2:o.col2||c[1],life:o.life||.3});if(o.trail)fx.trail(f,o.trail,c[0],.2,.16)});return this}
+  swing(i: number,o: Opt={}){const f=this.F[i];this.fx(o.d||0,()=>{const c=colorOf(f),mf=this.run?.a===i?fxFor(f.who,this.run.m.id):undefined,sk=mf?.slash;f.mid(vA);vA.x+=f.face*(o.x??.45);vA.y+=o.y??.2;this.ev('swing',{a:i});if(o.miss)this.ev('miss',{a:i});if(mf?.startup&&!o.miss)drawStyle(fx,mf.startup,mf,vA.clone(),f.face>0?0:Math.PI,0,true);fx.put(fx.slashes,vA.clone(),{size:o.size||sk?.size||1.15,ang:o.ang||0,a0:o.a0??-1.3,sweep:o.sweep??sk?.sweep??3.1,flip:f.face*(o.rev?1:1),thick:o.thick??sk?.thick??.5,sq:o.sq??sk?.sq??.6,col:o.col||c[0],col2:o.col2||c[1],life:o.life||.3});{const j=o.trail??mf?.trail?.joint;if(j)fx.trail(f,j,c[0],.2,mf?.trail?.w??.16)}});return this}
   // the contact itself. pw 0..1 sets how hard everything reacts
   smack(a: number,b: number,pw: number,o: Opt={}){const A=this.F[a],B=this.F[b];
     this.at(o.d||0,()=>{const s=Math.sign(B.x-A.x)||A.face;B.face=-s;B.idle=0;B.free();B.set(o.pose||(pw>.6?'hurt':Math.random()<.5?'hurt':'hurt2'),70,.1);B.squash=.18+pw*.25;B.jit=pw>.3?.035:.02;
@@ -88,7 +89,7 @@ class Show{
       else{fx.burst(p,Math.round(14+pw*14),{dir:g,wide:3.4,v:7+pw*8,col:[pal[0],HOT.white,...pal],size:.07+pw*.04,life:.5+pw*.2});fx.put(fx.wedges,p,{size:1.4+pw*1.6,ang:g,col:pal[0],col2:pal[1],life:.3});fx.put(fx.wedges,p,{size:.7+pw,ang:rnd(0,6),col:HOT.white,col2:pal[0],life:.2});fx.put(fx.rings,p,{size:.7+pw*1.6,col:pal[0],life:.3,thick:.35});
         vB.set(B.x,.05,0);fx.put(fx.rings,vB.clone(),{size:1.5+pw*1.5,flat:1,col:pal[1],life:.34,thick:.3});for(let k=0;k<3;k++)fx.put(fx.slashes,p.clone().add(vC.set(-ca*1.1,-sa*1.1+(k-1)*.22,0)),{size:1.2,ang:g,a0:-1.5,sweep:.5,sq:.05,thick:.2,col:HOT.white,col2:pal[0],life:.2,wait:k*.015});
         for(let k=0;k<5;k++)fx.shard(p.clone(),vC.set(Math.cos(g+rnd(-1.1,1.1))*rnd(5,11),Math.sin(g+rnd(-1.1,1.1))*rnd(5,11),0).clone(),{col:pal[k%pal.length],size:.07,life:.45,g:4,sp:.001})}
-      signatureHit(fx,A.who,p,g,pw);
+      signatureHit(fx,A.who,p,g,pw,1,this.run?.a===a?this.run.m.id:undefined);
       this.punch(.03+pw*.13,.015+pw*.1,p.x,p.y);this.combo++;this.cb.hit?.(a,b,o.part||0,this.combo,p,pw);if(pw>.85){this.impact(.07);this.cb.jolt?.(1)}},{i:b,kind:'hurt'});
     this.at((o.d||0)+.1,()=>{B.jit=0});return this}
   spark(p: THREE.Vector3,col=HOT.white,n=14){fx.burst(p,n,{v:9,col:[col,HOT.white],size:.06,life:.32,g:3})}

@@ -15,3 +15,11 @@ const GAP: Record<string, [number, number]> = { 'marites': [4, 9], 'mayor-bulsa'
 /** seconds until a fighter's next gesture, independent per fighter */
 export const gestureGap = (id = '') => { const [a, b] = GAP[id] ?? [6, 15]; return a + Math.random() * (b - a); };
 export const pickGesture = (id: string) => { const l = GESTURES[id]; return l && l[Math.floor(Math.random() * l.length)]; };
+
+import { LOOKS } from '@/battle/show/looks';
+const SIDE: Record<string, string> = { 'suga-roll': 'WalkForward', marites: 'SideStepLeft', 'boy-bakal': 'SideStepLeft', 'lola-volta': 'LaneChangeLeft', promptita: 'SwipeLeft', 'tomas-tagay': 'StumbleLeft', hoardencia: 'CutLeft', 'mayor-bulsa': 'SidestepLeft' };
+/** per-fighter exceptions where the look has no clip of its own */
+const OWN: Record<string, Record<string, string>> = { 'suga-roll': { jackpot: 'Jackpot777', allin: 'DoubleOrNothing', dodge: 'LuckySlip', parry: 'CashOut', bonus: 'Light', boost: 'PowerBankBoost', mid: 'Light', grab: 'BorrowMoney', heavy: 'Heavy' } };
+const CAT: Record<string, string> = { guard: 'Block', guardlo: 'BlockCrouch', burst: 'Block', hustle: 'WalkForward', step: 'WalkForward', dash: 'WalkForward', back: 'WalkBack', jump: 'Jump', air: 'Air', wait: 'Idle', hold: 'Idle', ic: 'Idle' };
+/** the clip that shows a skill off: its own look clip, else Lola's mecha clip, else a category stand-in; supers get 3 s, the rest 2.6 s */
+export const demoClip = (who: string, moveId: string): string | undefined => { const L = LOOKS[who]; return OWN[who]?.[moveId] ?? L?.clips[moveId]?.[0] ?? L?.mecha?.clips[moveId]?.[0] ?? (moveId === 'side' ? SIDE[who] : CAT[moveId]); };

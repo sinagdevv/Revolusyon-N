@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Fx } from './fx';
 import { HOT } from './looks';
+import { impactFx } from './vfx/registry';
 
 const C = (h: string, k = 2) => new THREE.Color(h).multiplyScalar(k);
 const K = { crim: C('#d8283c'), amber: C('#ffb52e'), turq: C('#2ee0d0'), foam: C('#f4fbff'), bill: C('#6fd36a'), spark: C('#ff8a2a'), viol: C('#a98aff') };
@@ -8,8 +9,9 @@ const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const v = new THREE.Vector3(), q = new THREE.Vector3();
 
 /** per-fighter secondary hit effect on top of the generic one: silhouette and motion, not only colour. pw > .6 gets a bigger version. */
-export function signatureHit(fx: Fx, who: string, p: THREE.Vector3, dir: number, pw: number, scale = 1) {
+export function signatureHit(fx: Fx, who: string, p: THREE.Vector3, dir: number, pw: number, scale = 1, moveId?: string) {
   if (fx.still) return;
+  if (moveId && ['marites', 'hoardencia', 'suga-roll', 'promptita'].includes(who)) return impactFx(fx, who, moveId, p, dir, pw);
   const big = pw > .6, n = (k: number) => Math.max(1, Math.round(k * scale * (big ? 1.5 : 1) * fx.much)), z = big ? 1.3 : 1;
   const sh = (c: THREE.Color, x: number, y: number, o: { size: number; life: number; g: number; drag: number; sp?: number }) => fx.shard(p, v.set(x, y, rnd(-.3, .3)), { col: c, ...o });
   const sl = (ang: number, c: THREE.Color, o: { size?: number; sweep?: number; thick?: number; sq?: number; life?: number; a0?: number } = {}) => fx.put(fx.slashes, p, { size: (o.size ?? 1.2) * z * scale, a0: o.a0 ?? -1.4, sweep: o.sweep ?? 2.6, thick: o.thick ?? .25, sq: o.sq ?? .1, life: o.life ?? .2, ang, col: c, col2: HOT.white });

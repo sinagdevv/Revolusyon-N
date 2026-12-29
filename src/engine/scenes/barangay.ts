@@ -9,7 +9,8 @@ import { FighterModel } from '@/battle/show/model';
 import { Rest, type Shape } from '@/battle/show/rest';
 import { CAST } from '@/battle/rules/cast';
 import { dress, keyLight, lamp } from './set';
-import { gestureGap, pickGesture } from './gestures';
+import { demoClip, gestureGap, pickGesture } from './gestures';
+import { by } from '@/battle/rules/rules';
 import { LOOKS } from '@/battle/show/looks';
 import { barangayLife } from './barangay-life';
 
@@ -104,8 +105,9 @@ export class Barangay implements Stage {
     }
     return d;
   }
-  /** plays the chosen fighter's clip for a skill for ~1.2 s, then back to the showcase idle */
-  demo(moveId: string) { const w = this.who.find(w => w.id === this.chosen), c = w && LOOKS[w.id]?.clips[moveId]?.[0]; if (!w || !c || !w.m.play(c, { fade: .2 })) return; w.bg = false; w.posing = 1.2; }
+  private demoing = false;
+  /** shows a skill with its clip (cap 2.6 s, supers 3 s), then the expiry in update() blends back to idle; a newer call just replaces it (no timers). '' = pointer left the list: back to idle in .3 s */
+  demo(moveId: string) { const w = this.who.find(w => w.id === this.chosen); if (!w) return; if (!moveId) { if (this.demoing && w.posing > .3) w.posing = .3; return; } const c = demoClip(w.id, moveId), d = c ? w.m.play(c, { fade: .12 }) : 0; if (!d) return; this.demoing = true; w.bg = false; w.posing = Math.min(d, by(w.id)[moveId]?.kind === 'super' ? 3 : 2.6) + .1; }
   tint(id: string, on: boolean) { this.who.find(w => w.id === id)?.m.tint(on); }
   /** the fighter under a point of the window, given as -1..1 */
   at(x: number, y: number): string | null {
@@ -131,7 +133,7 @@ export class Barangay implements Stage {
       // whoever was sitting steps clear of the seat
       const f = w.rest && w.seat.rest!.hips < .8 ? (1 - s) * .42 : 0; w.m.root.position.set(w.seat.x + Math.sin(w.m.root.rotation.y) * f, 0, w.seat.z + Math.cos(w.m.root.rotation.y) * f);
       if (this.hover !== this.prevHover) { const h = this.who.find(x => x.id === this.hover); if (h && !this.chosen && (h.posing <= 0 || h.bg) && REACT[h.id]) { h.m.play(REACT[h.id], { fade: .25 }); h.posing = 1; h.bg = false; } }
-      if (w.posing > 0 && (w.posing -= dt) <= 0) { w.bg = false; w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: .3, rate: on ? .85 : 1 }); w.gap = gestureGap(w.id); }
+      if (w.posing > 0 && (w.posing -= dt) <= 0) { w.bg = false; this.demoing = false; w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: .3, rate: on ? .85 : 1 }); w.gap = gestureGap(w.id); }
       else if (w.posing <= 0 && !sel && this.intro > .3 && (w.gap -= dt) <= 0) { const g = pickGesture(w.id), d = g ? w.m.play(g, { fade: .3 }) : 0; w.gap = gestureGap(w.id); if (d > 0) { w.bg = true; w.posing = Math.max(.6, d - .3); } } w.m.update(dt); w.rest?.apply(smooth(s), t + w.home * 3);
       const away = sel && !on ? blocks(cam.position, sel.m.root.position, w.m.root.position) || closer(cam, sel.m.root.position, w.m.root.position) : false; w.m.root.visible = w.shade.visible = !(away && nk > .35);
     }
