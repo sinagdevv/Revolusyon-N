@@ -1,0 +1,62 @@
+{
+ "when": "2026-12-29T18:32:45.664Z",
+ "tiers": {
+  "fighters": {
+   "cold": {
+    "ms": 2641,
+    "wireMB": 43.89,
+    "requests": 8
+   },
+   "warm": {
+    "ms": 1538,
+    "wireMB": 14.5,
+    "requests": 8
+   }
+  },
+  "fighters-1k": {
+   "cold": {
+    "ms": 1147,
+    "wireMB": 20.01,
+    "requests": 8
+   },
+   "warm": {
+    "ms": 210,
+    "wireMB": 0,
+    "requests": 8
+   }
+  },
+  "fighters-select": {
+   "cold": {
+    "ms": 482,
+    "wireMB": 10.99,
+    "requests": 8
+   },
+   "warm": {
+    "ms": 175,
+    "wireMB": 0,
+    "requests": 8
+   }
+  }
+ },
+ "headers": {
+  "/models/fighters/marites.glb": {
+   "status": 200,
+   "cache": "public, max-age=604800, stale-while-revalidate=86400",
+   "etag": "W/\"62dcf0-1a2c2ff8caf\""
+  },
+  "/models/fighters-select/marites.glb": {
+   "status": 200,
+   "cache": "public, max-age=604800, stale-while-revalidate=86400",
+   "etag": "W/\"236fe8-1a2c30870c2\""
+  },
+  "/audio/sfx/amb.barangay.ogg": {
+   "status": 200,
+   "cache": "public, max-age=604800, stale-while-revalidate=86400",
+   "etag": "W/\"1fc92-1a2c2ff873d\""
+  }
+ },
+ "dupes": {
+  "assets": 8,
+  "fetchedMoreThanOnce": []
+ }
+}

@@ -65,3 +65,32 @@ Caveats: load times vary about 2x between runs on this shared machine, and frame
 - **Lazy fighters**: the fighter-select screen shows all eight at once, and the loader that requests them is in `src/engine/scenes/barangay.ts`. Fighters used only in a fight could load on demand; that needs a change there.
 - **Intel iGPU, low/medium tiers visually, mobile**: not measured.
 - The settings UI must set `preset`, `fpsCap`, `post`, `crowd` (Agent 3). Until then none of the new behaviour is reachable by a player; `crowd` and `particles` from `resolvePreset()` are for the scenes and battle code to consume.
+
+
+# Round 2: assets and loading (Agent A)
+
+## What was found (`node tools/perf/analyze-fighters.mjs`)
+Original fighters, MB decoded: geometry 1.9-3.4, textures 3.2-7.0 (the 2048 px **normal maps of Cloth and Gear are 1-1.8 MB each and are the biggest single items**), animation 0.3-1.8 (Hoardencia, Mayor, Promptita, Tomas carry the most; 6k-11k tracks each), skins under 0.25. Triangles 56k-109k per fighter. File sizes 5.1-11.1 MB, 61.8 MB for all eight.
+
+## Tiers
+| tier | URL | total (8 fighters) | what |
+|---|---|---|---|
+| combat | `/models/fighters/*.glb` (Low preset: `/fighters-1k/`) | 61.8 MB (Low 34.5) | unchanged originals |
+| select | `/models/fighters-select/*.glb` (new) | **22.6 MB** | 512 px WebP textures, meshopt-simplified to about 50% triangles (borders locked), only the clips the select screen plays (Idle, Hold, hover reaction, pick pose, idle gestures, Victory; 14-18 of 27-54 clips), resampled, meshopt. Move-demo clips and all combat clips are not in it |
+Regenerate: `node tools/perf/select-fighters.mjs` (env `SIMPLIFY`, `TEX`). Verify against the originals: `node tools/perf/verify-select.mjs` (every kept clip has identical channel count and duration, joints, skins, mesh nodes with parents and materials identical; weapons and props are the same nodes. It passes for all eight). Originals untouched. KTX2: no toktx/basisu available via npm without a native build, so WebP (smaller to download, but still decoded to full size in VRAM).
+Not verified: how the simplified meshes look on screen (no consumer yet, so no screenshots). Check the select screen once Agent E switches to it; if a silhouette is poor, rerun with `SIMPLIFY=0.7`.
+
+## Loader API (`src/engine/loader/fighters.ts`)
+`FIGHTER_IDS`, `loadFighter(id, 'select'|'combat'): Promise<GLTF>` (session cache plus in-flight dedupe, failed loads are forgotten), `releaseFighter(id, tier?)` (drops cache and disposes GPU data; only when no FighterModel from it is in a scene), `preloadArena(id)` (stage module plus its models; never rejects), `progress(fn)` returns unsubscribe, `{loaded,total,ratio,active}` aggregated over everything loaded through the module, `resetProgress()`. `assets.ts` gained `loadModel(url, onProgress?)` and `forgetModel(url)`. Nothing else in `src` calls the loader yet, so the **default app path is unchanged** until barangay/select code adopts it.
+
+## Caching
+`next.config.ts` sends `Cache-Control: public, max-age=604800, stale-while-revalidate=86400` for `/models`, `/audio`, `/stages`, `/portraits` (was `max-age=0`; verified in the production build). Not `immutable`, because the URLs have no hash. No URL was fetched twice in a normal app load (see `docs/perf/round2-assets.json`).
+
+## Measured (`docs/perf/round2-assets.json`, production build, headless Chrome, all 8 GLBs in parallel from localhost, gzip on)
+| tier | cold wire | cold time | warm wire | warm time |
+|---|---|---|---|---|
+| original | 43.9 MB | 0.9-2.6 s | 14.5 MB | 0.5-1.5 s |
+| 1k (Low) | 20.0 MB | 0.5-1.1 s | 0 | 0.14-0.21 s |
+| select | **11.0 MB** | 0.3-0.5 s | 0 | 0.11-0.18 s |
+Times vary 2-3x run to run on this shared machine (localhost, so real networks scale with bytes, not these times). Warm original still re-downloaded 14.5 MB: the headless in-memory cache will not hold the largest files, so the "0" warm figures for smaller tiers are partly a size effect, which is itself an argument for smaller files. Parse/GPU upload time and in-app select-screen frame cost were **not** measured because nothing loads the select tier yet.
+Arena preload: implemented (`preloadArena`) but not wired; a screen that knows the arena choice should call it during select/transition.
