@@ -6,7 +6,7 @@ Generated from `public/audio/sfx/sfx.manifest.json` and `public/audio/music/musi
 
 **Exception: temporary AI recordings.** The human grunts `f.<fighter>.grunt.light|heavy|hurt|fall` and the blows `hit.flesh.light|medium|heavy` were made with ElevenLabs (`eleven_text_to_sound_v3`) on the project account and cut by `tools/audio/cut_takes.py`. They are placeholders: check the plan's terms before release, or record people and run the same tool on a folder of takes (`boy-bakal.light.wav`, `boy-bakal.hurt.wav`, …). `render_sfx.py` leaves them alone. Who makes a sound, and when, is decided in `src/voice/grunts.ts`; they follow the Voices volume.
 
-**Exception: produced music.** `battle` was made with ElevenLabs Music (`eleven_music_v2_5`) on the project account; the song is `tools/audio/masters/battle.mp3`, cut by `tools/audio/cut_loop.py`. Check that the plan covers use in a game before release (https://elevenlabs.io/music-terms).
+**Exception: produced music.** All the music that plays was made with ElevenLabs Music (`eleven_music_v2_5`) on the project account; the songs are in `tools/audio/masters/`. `cut_loop.py` cuts the loops, `cut_score.py` fits the eight `film.*` scores, and `cut_stings.py` cuts the short hits from the same songs. Check that the plan covers use in a game before release (https://elevenlabs.io/music-terms).
 
 ## How to replace an asset
 1. Keep the same **id** and **file name** (e.g. `public/audio/sfx/hit.heavy.1.ogg`). Ogg Opus, 48 kHz; mono for SFX (stereo for ambience beds and music).
@@ -16,7 +16,7 @@ Generated from `public/audio/sfx/sfx.manifest.json` and `public/audio/music/musi
 5. No code change is needed anywhere.
 
 ## Replace first (human composer / sound designer)
-Music: all `*.hook` stems, `menu.atmos`, `select.street`, `victory`, `defeat`, `confirm.*` stingers (the guitar, kulintang/gong, bandurria and brass voices are DSP approximations).
+Music: nothing that plays is synthesised any more (`lock_tension`, `critical_in` and `return_plan` still are, and are not used).
 SFX: `f.*.hurt`, `f.*.win` and the Karaoke Night squeal and Marites' whispers (synthetic formant "voices"); all `amb.*` beds (stylised, not recorded); foley (footsteps, cloth, paper, liquid); many move sounds share a template per move kind and differ by material/prop/weight, so expect gain and EQ tuning after a first listen.
 
 ## Music
@@ -24,31 +24,31 @@ Tracks (D minor, 4/4, 16 bars, stereo Opus 96 kbps). Stems start together and lo
 
 | track | BPM | loop (s) | stems (role) |
 |---|---|---|---|
-| `select` | 118 | 32.5424 | `drums` (core), `bass` (core), `keys` (select), `perc` (select), `hook` (select), `street` (select) |
+| `select` | 118 | 32.5424 | `full` (act), `calm` (plan) |
 | `battle` | 142 | 27.0422 | `full` (act), `calm` (plan) |
-| `menu` | 98 | 39.1837 | `atmos` (menu), `bass` (menu), `drums` (menu), `hook` (menu), `perc` (select), `build` (build) |
+| `menu` | 98 | 39.1837 | `full` (act), `calm` (plan) |
 
 Stingers
 
 | id | duration (s) | file | KB | usage |
 |---|---|---|---|---|
-| `victory` | 4.2 | `music/victory.ogg` | 52 | win screen |
-| `defeat` | 3.6 | `music/defeat.ogg` | 53 | lose screen (wry) |
+| `victory` | 4.2 | `music/victory.ogg` | 63 | win screen |
+| `defeat` | 3.6 | `music/defeat.ogg` | 55 | lose screen (wry) |
 | `ko_break` | 1.15 | `music/ko_break.ogg` | 16 | right after the final blow: music breathes |
 | `lock_tension` | 1.4 | `music/lock_tension.ogg` | 20 | both players locked in |
 | `critical_in` | 1.3 | `music/critical_in.ogg` | 15 | a fighter enters critical health |
 | `return_plan` | 1 | `music/return_plan.ogg` | 12 | back to planning phase |
-| `menu_accent_1` | 0.85 | `music/menu_accent_1.ogg` | 12 | mode selection interaction 1 |
-| `menu_accent_2` | 0.8 | `music/menu_accent_2.ogg` | 13 | mode selection interaction 2 |
-| `menu_accent_3` | 0.75 | `music/menu_accent_3.ogg` | 11 | mode selection interaction 3 |
-| `confirm.suga-roll` | 1.25 | `music/confirm.suga-roll.ogg` | 23 | Suga-Roll confirm: coin/slot-reel arp |
-| `confirm.boy-bakal` | 1.3 | `music/confirm.boy-bakal.ogg` | 21 | Boy Bakal confirm: anvil + low brass |
-| `confirm.marites` | 1.2 | `music/confirm.marites.ogg` | 20 | Marites confirm: gossip pluck lick |
-| `confirm.lola-volta` | 1.3 | `music/confirm.lola-volta.ogg` | 16 | Lola Volta confirm: zap + e-bike rise |
-| `confirm.promptita` | 1.2 | `music/confirm.promptita.ogg` | 21 | Promptita confirm: digital arp + glitch |
-| `confirm.tomas-tagay` | 1.3 | `music/confirm.tomas-tagay.ogg` | 20 | Tomas Tagay confirm: wobbly bass + bottle |
-| `confirm.hoardencia` | 1.2 | `music/confirm.hoardencia.ogg` | 19 | Hoardencia confirm: cake-box pluck + rattle |
-| `confirm.mayor-bulsa` | 1.4 | `music/confirm.mayor-bulsa.ogg` | 18 | Mayor Bulsa confirm: pompous brass + stamp |
+| `menu_accent_1` | 0.85 | `music/menu_accent_1.ogg` | 13 | mode selection: one blow of the menu song |
+| `menu_accent_2` | 0.8 | `music/menu_accent_2.ogg` | 12 | mode selection: one blow of the menu song |
+| `menu_accent_3` | 0.75 | `music/menu_accent_3.ogg` | 12 | mode selection: one blow of the menu song |
+| `confirm.suga-roll` | 1.25 | `music/confirm.suga-roll.ogg` | 17 | fighter locked in: the first blow of this fighter's own ult cue |
+| `confirm.boy-bakal` | 1.3 | `music/confirm.boy-bakal.ogg` | 20 | fighter locked in: the first blow of this fighter's own ult cue |
+| `confirm.marites` | 1.2 | `music/confirm.marites.ogg` | 16 | fighter locked in: the first blow of this fighter's own ult cue |
+| `confirm.lola-volta` | 1.3 | `music/confirm.lola-volta.ogg` | 18 | fighter locked in: the first blow of this fighter's own ult cue |
+| `confirm.promptita` | 1.2 | `music/confirm.promptita.ogg` | 20 | fighter locked in: the first blow of this fighter's own ult cue |
+| `confirm.tomas-tagay` | 1.3 | `music/confirm.tomas-tagay.ogg` | 21 | fighter locked in: the first blow of this fighter's own ult cue |
+| `confirm.hoardencia` | 1.2 | `music/confirm.hoardencia.ogg` | 17 | fighter locked in: the first blow of this fighter's own ult cue |
+| `confirm.mayor-bulsa` | 1.4 | `music/confirm.mayor-bulsa.ogg` | 18 | fighter locked in: the first blow of this fighter's own ult cue |
 
 ## SFX — Combat, movement and systems
 
@@ -446,5 +446,5 @@ Stingers
 ## Totals
 
 - SFX: 351 ids, 525 files, 4594 KB
-- Music: 3 tracks (14 stems), 17 stingers, 6898 KB
+- Music: 3 tracks (6 stems), 17 stingers, 2856 KB
 - Budget: public/audio ≤ 25 MB (contract)
