@@ -27,7 +27,8 @@ import { KEY, free, fresh, now, step, type Ent, type Ev, type Sim } from './sim'
 const V = THREE.Vector3, clamp = THREE.MathUtils.clamp, rnd = (a: number, b: number) => a + Math.random() * (b - a), F1 = 1 / 60;
 /** call: "Round 1", nobody can act yet. end: the last blow, slowed down. over: the result */
 export type Phase = 'call' | 'fight' | 'end' | 'over';
-export interface Tally { damage: number; hits: number; best: number }
+import { clearTally, matchStats, newTally, type MatchStats, type Tally } from './stats';
+export type { Tally };
 export interface View { phase: Phase; round: number; wins: [number, number]; paused: boolean; /** the winner once the match is decided, -1 for a draw */ won: number | null; demo: boolean; /** practice: no clock, no K.O., meters full, and the other side is a dummy */ practice: boolean; dummy: Dummy }
 /** what the practice dummy does: stands, holds block (low against a low blow), or fights back like a bot */
 export type Dummy = 'stand' | 'block' | 'bot';
@@ -36,7 +37,8 @@ const ROUNDS = 2, SECONDS = 60;
 
 /** Suntukan: a real-time match, first to two rounds. The rules run 60 times a second in `sim.ts`; this shows them, asks the keys or the bot what to do, and keeps the rounds. */
 export class Suntukan implements Stage {
-  readonly scene: THREE.Scene; readonly view; readonly names: [string, string]; readonly colors: [string, string]; readonly pvp: boolean; readonly tally: [Tally, Tally] = [{ damage: 0, hits: 0, best: 0 }, { damage: 0, hits: 0, best: 0 }];
+  readonly scene: THREE.Scene; readonly view; readonly names: [string, string]; readonly colors: [string, string]; readonly pvp: boolean; readonly tally: [Tally, Tally] = [newTally(), newTally()]; private fightFrames = 0;
+  /** the numbers for the result screen */ stats(): MatchStats { return matchStats(this.tally, this.fightFrames, this.v.won); }
   marks: Marks | null = null; /** called on every drawn frame, for the bars */ onFrame: ((S: Sim) => void) | null = null; /** the keys the demonstration holds right now, and how far its script is */ onDemo: ((keys: number, line: number) => void) | null = null;
   S: Sim; private P: [Puppet, Puppet]; private keys: Keys; private bot: Bot | null; private auras: Aura[]; private fx: Fx; private poster = new Poster(); private own: { dispose(): void }[] = []; private before: Set<THREE.Object3D>; private ents = new Map<number, THREE.Group>();
   private d: Director = { dimV: 0, dimT: 0, zoom: 0, lineV: 0, lineT: 0, impT: 0 }; private acc = 0; private clock = 0; private t = 0; private wait = 0; private slowT = 0; private gone = false; private cut = true; private winner = 0; private signs = ['', '']; private lastImp = -9; private called = false; private trainee = 0;
@@ -67,7 +69,7 @@ export class Suntukan implements Stage {
   }
   /** puts a state on stage from scratch: a new round, a demonstration, or the fight after one */
   private show(S: Sim) { this.fx.clear(); this.marks?.clear(); this.ents.forEach(o => this.scene.remove(o)); this.ents.clear(); this.signs = ['', '']; this.P.forEach((p, i) => p.reset(S.f[i])); S.ents.forEach(e => this.spawn(e)); this.acc = 0; this.shot = null; this.d.dimT = this.d.impT = this.d.lineT = this.d.zoom = 0; }
-  rematch() { this.tally.forEach(t => { t.damage = t.hits = t.best = 0; }); this.set({ wins: [0, 0] }); this.S = fresh(this.F[0].who, this.F[1].who, SECONDS); this.begin(1); }
+  rematch() { this.tally.forEach(clearTally); this.fightFrames = 0; this.set({ wins: [0, 0] }); this.S = fresh(this.F[0].who, this.F[1].who, SECONDS); this.begin(1); }
   pause(on: boolean) { if (this.v.phase === 'over' || on === this.v.paused) return; if (!on) this.teach(null); this.keys.clear(); this.keys.on = !on; this.set({ paused: on }); }
   private endRound() {
     const { over } = this.S, wins = [...this.v.wins] as [number, number]; if (over & 1) wins[0]++; if (over & 2) wins[1]++; this.set({ wins }); const a = wins[0] >= ROUNDS, b = wins[1] >= ROUNDS; if (!a && !b) return this.begin(this.v.round + 1);
@@ -79,7 +81,7 @@ export class Suntukan implements Stage {
   /** Practice: the fight starts over with no clock and no K.O., meters full and a dummy on the other side. Off: a fresh match. Reachable from the pause menu, or by loading a Match whose mode is 'training'. */
   drill(on: boolean, dummy: Dummy = this.v.dummy) {
     if (!on) { this.set({ practice: false }); this.pbot = null; this.rematch(); this.keys.on = true; return; }
-    this.teach(null); this.tally.forEach(t => { t.damage = t.hits = t.best = 0; }); this.keys.clear(); this.S = fresh(this.F[0].who, this.F[1].who, SECONDS); this.S.free = true; this.S.f.forEach(f => { f.meter = 300; f.burst = 100; }); this.pbot = null;
+    this.teach(null); this.tally.forEach(clearTally); this.fightFrames = 0; this.keys.clear(); this.S = fresh(this.F[0].who, this.F[1].who, SECONDS); this.S.free = true; this.S.f.forEach(f => { f.meter = 300; f.burst = 100; }); this.pbot = null;
     this.show(this.S); this.cut = true; this.called = true; this.wait = 0; this.slowT = 0; this.keys.on = true; this.set({ practice: true, dummy, paused: false, phase: 'fight', round: 1, wins: [0, 0], won: null });
   }
   setDummy(dummy: Dummy) { this.pbot = null; this.set({ dummy }); }
@@ -112,7 +114,7 @@ export class Suntukan implements Stage {
     if (this.demo) S = this.practise(d);
     else if (d && this.v.phase !== 'over') {
       if (this.v.phase === 'call') this.count(raw); const ev: Ev[] = []; this.acc += d;
-      while (this.acc >= F1 - 1e-6) { this.acc -= F1; const on = this.v.phase === 'fight', k = this.keys.read([S.f[0].face, S.f[1].face]); if (on && this.v.practice) k[1] = this.dummyKeys(S); else if (on && this.bot) k[1] = this.bot.tick(S); step(S, on ? k : [0, 0], ev); if (S.free) S.f.forEach(f => { f.meter = 300; f.burst = 100; }); if (this.v.phase === 'call') S.time = SECONDS * 60; }
+      while (this.acc >= F1 - 1e-6) { this.acc -= F1; const on = this.v.phase === 'fight'; if (on && !this.v.practice && !S.cine) this.fightFrames++; const k = this.keys.read([S.f[0].face, S.f[1].face]); if (on && this.v.practice) k[1] = this.dummyKeys(S); else if (on && this.bot) k[1] = this.bot.tick(S); step(S, on ? k : [0, 0], ev); if (S.free) S.f.forEach(f => { f.meter = 300; f.burst = 100; }); if (this.v.phase === 'call') S.time = SECONDS * 60; }
       this.play(ev, S); if (this.v.phase === 'end' && (this.wait -= raw) <= 0) { this.endRound(); S = this.S; d = Math.min(d, F1); }
     }
     if (this.poster.on) { this.F[this.winner].update(raw); this.poster.tick(raw, this.e.cam.aspect, still); }
@@ -163,7 +165,7 @@ export class Suntukan implements Stage {
     this.punch(.02 + pw * .1, .012 + pw * .08, e.x, e.y); if (pw > .7) this.arena.impact(2); if (e.counter) { this.marks?.float('Counter', e.x, e.y + 1.1, { big: true, color: '#ff7a3c' }); fx.put(fx.rings, p, { size: 2, col: HOT.fire, life: .35, thick: .5 }); }
     if (e.dmg) this.marks?.float(String(e.dmg), e.x, e.y + .45, { big: pw > .7, color: pw > .7 ? '#ffcf5a' : undefined }); if (pw > .75 && !e.echo) this.marks?.word(e.x + rnd(-.8, .8), e.y + .9, this.color(e.i)); if (e.n > 1) this.marks?.combo(e.n, 'hits', this.demo ? 1 : e.i);
     if (q.act === 'super') { this.rain(q.src.prop, A, S.f[e.v].x, pw); if (pw > .9) { this.impact(); fx.crack(S.f[e.v].x, 3.6); } } if (e.last && !this.demo && !fx.still) { d.lineV = .9; d.lineT = .5; this.e.post.u.radial.value = 1; }
-    if (!this.demo) { const t = this.tally[e.i]; t.damage += e.dmg; t.hits = Math.max(t.hits, e.n); t.best = Math.max(t.best, S.f[e.v].taken); }
+    if (!this.demo) { const t = this.tally[e.i]; t.damage += e.dmg; if (!e.echo) t.landed++; t.hits = Math.max(t.hits, e.n); t.best = Math.max(t.best, S.f[e.v].taken); }
   }
   /** a big super drops its things on the opponent, one for every blow; a rush cuts instead */
   private rain(prop: Prop | undefined, A: Fighter, x: number, pw: number) {

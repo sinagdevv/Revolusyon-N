@@ -25,7 +25,8 @@ export const useBindings = create<Store>()(persist((set, get) => ({
   rebind: (player, action, code) => set(s => {
     const b = copy(s.bindings);
     for (const p of [0, 1] as const) for (const a of ACTIONS) b[p][a] = b[p][a].filter(c => c !== code);
-    b[player][action] = [code, ...b[player][action]];
+    // the old primary goes too (else both keys keep acting); Pause keeps Esc as a spare so a bad remap can't lock the player out
+    b[player][action] = [code, ...(action === 'pause' ? b[player][action] : b[player][action].filter(c => c !== s.bindings[player][action][0]))];
     return { bindings: b };
   }),
   reset: player => set(s => ({ bindings: player === undefined ? copy(DEFAULT_BINDINGS) : { ...s.bindings, [player]: copy(DEFAULT_BINDINGS)[player] } })),

@@ -113,10 +113,10 @@ function Moves({ b, onBack }: { b: Fight; onBack: () => void }) {
 }
 
 function Result({ b, won, who, wins, onFighters, onMenu }: { b: Fight; won: number; who: (i: number) => string; wins: [number, number]; onFighters: () => void; onMenu: () => void }) {
-  const first = useRef<HTMLButtonElement>(null), draw = won < 0, name = draw ? 'Double K.O.' : b.names[won], T = b.tally; useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
-  const rows: [string, (i: number) => React.ReactNode][] = [['Rounds', i => wins[i]], ['Damage dealt', i => T[i].damage], ['Longest combo', i => T[i].hits > 1 ? `${T[i].hits} hits` : 'None'], ['Best combo', i => `${share(T[i].best)}%`]];
-  return <div className="result" data-draw={draw || undefined} data-long={name.length > 9 || undefined} data-wrap={name.length > 14 || undefined} style={css({ '--c': draw ? '#f3ead9' : b.colors[won] })} role="dialog" aria-label={draw ? name : `${name} wins`}>
-    <h2>{!draw && <small>{who(won)}</small>}{name}{!draw && <span>Wins</span>}</h2><blockquote>{draw ? 'Both of you missed the last jeep home.' : `“${kit(b.match[won ? 'p2' : 'p1']!).win}”`}</blockquote>
+  const first = useRef<HTMLButtonElement>(null), draw = won < 0, name = draw ? 'Double K.O.' : b.names[won], T = b.stats(); useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
+  const rows: [string, (i: number) => React.ReactNode][] = [['Rounds', i => wins[i]], ['Damage dealt', i => T.damageDealt[i]], ['Hits landed', i => T.hitsLanded[i]], ['Longest combo', i => T.maxCombo[i] > 1 ? `${T.maxCombo[i]} hits` : 'None'], ['Best combo', i => `${share(T.bestComboDamage[i])}%`]];
+  return <div className="result" data-draw={draw || undefined} data-perfect={T.perfect || undefined} data-seconds={T.durationSec} data-long={name.length > 9 || undefined} data-wrap={name.length > 14 || undefined} style={css({ '--c': draw ? '#f3ead9' : b.colors[won] })} role="dialog" aria-label={draw ? name : `${name} wins`}>
+    <h2>{!draw && <small>{who(won)}</small>}{name}{!draw && <span>Wins</span>}</h2>{T.perfect && <strong className="perfect">Perfect</strong>}<blockquote>{draw ? 'Both of you missed the last jeep home.' : `“${kit(b.match[won ? 'p2' : 'p1']!).win}”`}</blockquote><p className="time">{Math.floor(T.durationSec / 60)}:{String(T.durationSec % 60).padStart(2, '0')}</p>
     <table><thead><tr><th scope="col"><span className="sr">Match</span></th>{[0, 1].map(i => <th scope="col" key={i} style={css({ color: b.colors[i] })}>{b.names[i]}</th>)}</tr></thead><tbody>{rows.map(([l, cell]) => <tr key={l}><th scope="row">{l}</th><td>{cell(0)}</td><td>{cell(1)}</td></tr>)}</tbody></table>
     <nav onKeyDown={arrows} aria-label="What next"><button ref={first} className="btn main" onClick={() => b.rematch()}>Rematch</button><button className="btn" onClick={onFighters}>Change fighter</button><button className="btn" onClick={onMenu}>Main menu</button></nav></div>;
 }

@@ -25,6 +25,10 @@ describe('bindings', () => {
     expect(useBindings.getState().bindings[0].light).toEqual([]);
     st.reset(0); expect(useBindings.getState().bindings[0].light).toEqual(['KeyJ']);
   });
+  it('rebinding an action drops its old primary key but keeps spares', () => {
+    const st = useBindings.getState(); st.rebind(0, 'light', 'KeyH'); expect(useBindings.getState().bindings[0].light).toEqual(['KeyH']);
+    st.rebind(1, 'light', 'KeyG'); expect(useBindings.getState().bindings[1].light).toEqual(['KeyG', 'Semicolon']); st.reset();
+  });
   it('labels keys and pad buttons', () => { expect(labelFor('KeyA')).toBe('A'); expect(labelFor('ArrowLeft')).toBe('←'); expect(labelFor('Numpad1')).toBe('Num 1'); expect(labelFor('Semicolon')).toBe(';'); expect(gamepadLabelFor('light')).toBe('X'); });
 });
 
