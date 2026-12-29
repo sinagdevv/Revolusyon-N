@@ -1,23 +1,56 @@
 import { audio } from '@/audio';
+import { playCues } from '@/battle/feedback/audio';
+import type { FeedbackEvent, FeedbackKind } from '@/battle/feedback/events';
+import type { Move } from '@/battle/rules/types';
+import { voice } from '@/voice';
 import { mv, type Mv } from './moves';
 import type { Ev, Sim } from './sim';
 
-/** the first of these that has a recording */
-const say = (ids: string[], gain = 1, delay = 0, power?: number) => { const id = ids.find(i => audio.has(i)); if (id) audio.play(id, { gain, delay, power }); };
-/** the sound of a blow on its way, with the fighter's own on top */
-export function whoosh(who: string, q: Mv) { const big = q.lvl >= 3; say([`m.${who}.${q.src.id}`], .8); say([big ? 'miss.heavy' : 'miss.light'], .6); if (['proj', 'cone', 'wave'].includes(q.act)) say(['projectile.whoosh'], .8); }
-/** Plays the same recordings as the turn mode, from what happens in real time. */
-export function noise(e: Ev, S: Sim) {
-  const who = S.f[e.i].who;
-  switch (e.k) {
-    case 'hit': { const p = e.pw, big = p >= .7, soft = e.n > 1 && p < .6, q = mv(who, e.mv); say([soft ? 'hit.multi' : big ? 'hit.heavy' : p >= .3 ? 'hit.medium' : 'hit.light'], 1, 0, p); say([`f.${who}.hit.${p >= .5 ? 'heavy' : 'light'}`], soft ? .45 : .85); if (e.counter) say(['hit.counter'], 1, .015); if (q.launch && p >= .3) say(['hit.launch'], .7, .02); if (big) audio.duck(7, .12, .45); break; }
-    case 'block': say([e.pw >= .5 ? 'block.heavy' : 'block.light']); say([`f.${S.f[e.v].who}.guard`], .7); break;
-    case 'super': say(['super.charge'], .9); if (mv(who, e.mv!).lvl >= 6) { say([`m.${who}.${mv(who, e.mv!).src.id}`]); audio.duck(9, 1.4, .8); } break;
-    case 'dash': case 'hop': say(['move.dash'], .7); break; case 'side': say(['sidestep']); break; case 'jump': say(['jump.takeoff']); say([`f.${who}.jump`], .6); break;
-    case 'down': say(['hit.knockdown'], .8); break; case 'bounce': say(['ground.impact'], 1, 0, .8); break; case 'splat': say(['hit.wall']); break;
-    case 'parry': say(['parry']); audio.duck(4, .1, .3); break; case 'tech': say(['clash']); break; case 'cancel': say(['cancel']); break; case 'burst': say(['burst']); audio.duck(8, .2, .6); break;
-    case 'boost': if (e.mv === 'hustle') say(['hustle']); else say([`m.${who}.${e.mv}`]); say(['resource.meter'], .6, .08); break; case 'warp': say(['f.promptita.glitch_fail', 'cancel']); break; case 'type': say(['f.promptita.typing', 'effect.apply']); break;
-    case 'armor': say(['armor']); break; case 'guarded': say(['block.heavy']); break; case 'full': say([`f.${who}.passive_max`, 'passive.max']); break; case 'empty': say(['ui.error'], .5); break;
-    case 'spawn': if (e.ent.k === 'trap' || e.ent.k === 'wall') say(['trap.set']); break; case 'ko': say(['ko.final'], 1, 0, 1); say([`f.${who}.hurt`], .9, .12); audio.duck(14, 1.2, 1); break;
+/**
+ * The sound of the real-time mode. It has no sounds or rules of its own: what happened is put in the words of the turn mode, and
+ * the same rules answer (feedback/cues.ts for the blows, voice/grunts.ts for the people). A change there is heard in both modes.
+ */
+const say = (S: Sim, kind: FeedbackKind, a: number, x: Partial<FeedbackEvent> = {}): FeedbackEvent => ({ kind, turn: S.t, beat: 0, a, b: 1 - a, fighters: [S.f[0].who, S.f[1].who], power: 0, dmg: 0, combo: 0, ...x });
+const WALK = { id: 'dash', kind: 'move' } as Move;
+
+/** a blow, throw or trap leaves the fighter. Supers, boosts, parries and bursts were already announced when they began. */
+export function thrown(S: Sim, i: 0 | 1, q: Mv): FeedbackEvent | null {
+  switch (q.act) {
+    case 'strike': case 'grab': return say(S, 'swing', i, { move: q.src });
+    case 'proj': case 'cone': case 'wave': return say(S, 'release', i, { move: q.src });
+    case 'trap': return say(S, 'trapSet', i, { move: q.src });
+    default: return null;
   }
 }
+/** what happened in one frame, in the words of the turn mode. Null: seen, not heard. */
+export function heard(e: Ev, S: Sim): FeedbackEvent | null {
+  const q = 'mv' in e && e.mv ? mv(S.f[e.i].who, e.mv) : undefined, move = q?.src;
+  switch (e.k) {
+    case 'hit': return say(S, 'hit', e.i, { move, power: e.pw, dmg: e.dmg, combo: e.n, counter: e.counter });
+    case 'block': return say(S, 'block', e.i, { move });
+    case 'whiff': return say(S, 'miss', e.i, { move });
+    case 'super': return say(S, q!.lvl >= 6 ? 'superStart' : 'windup', e.i, { move });
+    case 'boost': return q!.lvl === 6 ? null : say(S, q!.act === 'taunt' ? 'hustle' : 'boost', e.i, { move });   // a super boost was heard when it began
+    case 'dash': case 'hop': return say(S, 'dash', e.i, { move: WALK });
+    case 'jump': return say(S, 'jump', e.i);
+    case 'side': return say(S, 'sidestep', 1 - e.i);   // the turn mode names the attacker first
+    case 'parry': return say(S, 'parry', 1 - e.i);
+    case 'guarded': return say(S, 'shield', 1 - e.i);
+    case 'tech': return say(S, 'clash', e.i);
+    case 'burst': case 'cancel': case 'armor': return say(S, e.k, e.i);
+    case 'bounce': return say(S, 'ground', e.i, { power: .8 });
+    case 'splat': return say(S, 'wall', e.i);
+    case 'down': return say(S, 'knockdown', e.i);
+    case 'type': return say(S, 'typing', e.i);
+    case 'warp': return say(S, 'glitch', e.i);
+    case 'full': return say(S, 'passive', e.i, { level: 'max' });
+    case 'ko': return S.over === 3 ? e.i === 0 ? say(S, 'doubleKo', -1, { b: -1 }) : null : say(S, 'ko', 1 - e.i);
+    default: return null;
+  }
+}
+/** somebody knocked out has already cried out: hitting the ground is only a thud */
+const mute = (e: FeedbackEvent, S: Sim) => e.kind === 'knockdown' && S.f[e.a].hp <= 0;
+
+function sound(e: FeedbackEvent | null, S: Sim) { if (!e) return; playCues(e); if (!mute(e, S)) voice.efforts(e); }
+export const whoosh = (S: Sim, i: 0 | 1, q: Mv) => sound(thrown(S, i, q), S);
+export function noise(e: Ev, S: Sim) { if (e.k === 'empty') audio.play('ui.error', { gain: .3 }); else sound(heard(e, S), S); }

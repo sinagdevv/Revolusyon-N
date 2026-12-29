@@ -101,7 +101,7 @@ export class VoiceSystem {
   /** the confirmed-event stream: everything here is already public */
   onEvent(e: FeedbackEvent, /** a film is on and has lines of its own */ film = false) { this.lines(e, film); this.efforts(e, film); }
   /** breath, yells and pain. They come after the lines, so somebody who has just started a sentence does not also grunt. */
-  private efforts(e: FeedbackEvent, film: boolean) {
+  efforts(e: FeedbackEvent, film = false) {
     const now = performance.now(), twin = e.fighters[0] === e.fighters[1];
     for (const g of gruntsFor(e, film)) {
       const who = e.fighters[g.seat], last = this.mouth[g.seat], since = last ? now - last.at : 1e9; if (!who || this.dir.live.some(l => l.clip.who === who && l.until > now)) continue;

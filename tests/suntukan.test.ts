@@ -4,6 +4,9 @@ import { Bot } from '@/suntukan/bot';
 import { COMBOS, gapFor, score, share, stageFor } from '@/suntukan/combos';
 import { BOUND, HP, cmdOf, moveList, type Cmd } from '@/suntukan/moves';
 import { Pilot, keysOf } from '@/suntukan/pilot';
+import { heard, thrown } from '@/suntukan/noise';
+import { cuesFor } from '@/battle/feedback/cues';
+import { gruntsFor } from '@/voice/grunts';
 import { KEY, copy, fresh, step, type Ev, type Sim } from '@/suntukan/sim';
 
 const IDS = CAST.map(c => c.id);
@@ -43,4 +46,23 @@ describe.each(IDS)('%s', who => {
     for (const foe of IDS) { const S = fresh(who, foe), a = new Bot(0, 'hard', 5), b = new Bot(1, 'hard', 11); let t = 0; for (; t < 9000 && !S.over; t++) { step(S, [a.tick(S), b.tick(S)]); for (const f of S.f) { if (!(f.hp >= 0 && f.hp <= HP && f.meter >= 0 && f.meter <= 300 && Math.abs(f.x) <= BOUND + .01 && f.y >= 0 && f.y < 5 && f.stack >= 0 && f.stack <= 3)) throw new Error(`${who} vs ${foe} frame ${t}: ${JSON.stringify(f)}`); } } expect(S.over, `${who} vs ${foe}`).toBeGreaterThan(0); }
   });
   it('has a command for every special and super', () => { const ids = moveList(who).map(m => m.mv.id); expect(new Set(ids).size).toBe(17); expect(cmdOf(who, '6U').src.bars).toBe(2); expect(cmdOf(who, '2U').src.bars).toBe(3); });
+});
+
+describe('the sound of Suntukan', () => {
+  const ids = (e: ReturnType<typeof heard>) => e ? cuesFor(e).sfx.map(c => c.id) : [], mouths = (e: ReturnType<typeof heard>) => e ? gruntsFor(e).map(g => [g.seat, g.kind]) : [];
+  it('is one smack and two voices when a punch lands, with no whoosh', () => {
+    const S = near(), ev = play(S, 40, t => [tap(KEY.light)(t), 0]), hit = ev.find(e => e.k === 'hit')!, q = moveList('suga-roll')[0].mv, out = thrown(S, 0, q);
+    expect(ids(out)).toEqual([]); expect(mouths(out)).toEqual([[0, 'light']]); expect(ids(heard(hit, S))).toEqual([expect.stringMatching(/^hit\.flesh\./)]); expect(mouths(heard(hit, S))).toEqual([[1, 'hurt']]); expect(ev.some(e => e.k === 'whiff')).toBe(false);
+  });
+  it('is one quiet swing when nobody is there', () => { const S = near('suga-roll', 'marites', 5), ev = play(S, 40, t => [tap(KEY.light)(t), 0]).filter(e => e.k === 'whiff'); expect(ev).toHaveLength(1); expect(ids(heard(ev[0], S))).toEqual(['miss.light']); });
+  it('gives the voice to the right fighter', () => {
+    const S = near(); for (const i of [0, 1] as const) { for (const k of ['dash', 'jump', 'side', 'parry'] as const) expect(mouths(heard({ k, i }, S)), k).toEqual([[i, 'light']]); expect(mouths(heard({ k: 'burst', i }, S))).toEqual([[i, 'heavy']]); expect(mouths(heard({ k: 'down', i }, S))).toEqual([[i, 'fall']]); expect(mouths(heard({ k: 'ko', i }, S))).toEqual([[i, 'fall']]); }
+    S.over = 3; expect([...mouths(heard({ k: 'ko', i: 0 }, S)), ...mouths(heard({ k: 'ko', i: 1 }, S))]).toEqual([[0, 'fall'], [1, 'fall']]);
+  });
+  it.each(IDS)('%s: no move stacks more than two sounds at once, and a super is announced once', who => {
+    const S = near(who); for (const { mv: q } of moveList(who)) {
+      const parts = [thrown(S, 0, q), ...(q.cost > 0 ? [heard({ k: 'super', i: 0, mv: q.id }, S)] : []), ...(q.act === 'boost' || q.act === 'taunt' ? [heard({ k: 'boost', i: 0, mv: q.id }, S)] : [])];
+      for (const p of parts) expect(ids(p).length, q.id).toBeLessThanOrEqual(2); if (q.lvl === 6) expect(parts.flatMap(ids), q.id).toEqual([`m.${who}.${q.src.id}`]);
+    }
+  });
 });
