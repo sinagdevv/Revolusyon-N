@@ -1,6 +1,6 @@
 # Filipino Voice Script
 
-Generated from `src/voice/script/`. **No line has been recorded by an actor.** 25 have a TEMPORARY AI placeholder (the films of the supers); the rest are SCRIPTED only. Wording is original and written as everyday Metro Manila speech, but it has **not been reviewed by a native-speaker editor yet**; do that before recording. `Filipino | English`: the English is only the subtitle gloss.
+Generated from `src/voice/script/`. **No line has been recorded by an actor.** 49 have a TEMPORARY AI placeholder (the films of the supers and the lines said when a fighter is picked); the rest are SCRIPTED only. Wording is original and written as everyday Metro Manila speech, but it has **not been reviewed by a native-speaker editor yet**; do that before recording. `Filipino | English`: the English is only the subtitle gloss.
 
 Total scripted lines: **660** (121 short efforts/one-word remarks, 539 sentences).
 
@@ -222,7 +222,7 @@ Total scripted lines: **660** (121 short efforts/one-word remarks, 539 sentences
 **film · Jackpot 777**
 
 - `suga-roll.film.jackpot.1` Isang ikot na lang... *(Just one more spin...)*
-- `suga-roll.film.jackpot.2` Sige na, sige na! *(Come on, come on!)*
+- `suga-roll.film.jackpot.2` Sige na, sige na, SIGE NA! *(Come on, come on, COME ON!)*
 - `suga-roll.film.jackpot.3` JACKPOT, PRE! *(JACKPOT, BRO!)*
 
 ## Boy Bakal (81 lines)
@@ -399,7 +399,7 @@ Total scripted lines: **660** (121 short efforts/one-word remarks, 539 sentences
 **film · Demolition Day**
 
 - `boy-bakal.film.demo.1` Tapos na ang break. *(Break's over.)*
-- `boy-bakal.film.demo.2` Walang permit? Giba. *(No permit? Tear it down.)*
+- `boy-bakal.film.demo.2` Walang permit? GIBA! *(No permit? TEAR IT DOWN!)*
 - `boy-bakal.film.demo.3` Pulido. Uwian na. *(Clean work. Time to go home.)*
 
 ## Marites (82 lines)
@@ -575,7 +575,7 @@ Total scripted lines: **660** (121 short efforts/one-word remarks, 539 sentences
 
 **film · Talk of the Town**
 
-- `marites.film.town.1` Ano raw? *(They said what?)*
+- `marites.film.town.1` Ano raw?! *(They said what?!)*
 - `marites.film.town.2` 'Wag mong ipagkakalat, ha? *(Don't go spreading this, okay?)*
 - `marites.film.town.3` Alam na ng lahat! *(Everybody knows!)*
 - `marites.film.town.4` Hindi sa akin galing 'yan! *(You didn't hear it from me!)*
@@ -925,7 +925,7 @@ Total scripted lines: **660** (121 short efforts/one-word remarks, 539 sentences
 **film · Masterpiece**
 
 - `promptita.film.master.1` Pusa. May pakpak. Enter! *(A cat. With wings. Enter!)*
-- `promptita.film.master.2` Ay, nag-hang? *(Oh no, did it freeze?)*
+- `promptita.film.master.2` Ay, nag-hang?! *(Oh no, did it freeze?!)*
 - `promptita.film.master.3` Obra maestra 'to, 'nak! *(It's a masterpiece, dear!)*
 
 ## Tomas Tagay (81 lines)

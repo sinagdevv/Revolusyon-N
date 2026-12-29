@@ -43,4 +43,4 @@ Player 1: WASD, F light, G heavy, R special, T super. Player 2: arrows, K L I O 
 - Final Mayor model.
 - Hoardencia's cake label shows a real store name (S&R); it comes from the model's texture.
 - Sound levels were measured, never listened to.
-- The 25 film lines are temporary AI voices (ElevenLabs), marked TEMPORARY in the voice manifest. Replace them with actors before a release; the wording still needs a native editor.
+- The 25 film lines and the 24 pick lines are temporary AI voices (ElevenLabs), marked TEMPORARY in the voice manifest. Replace them with actors before a release; the wording still needs a native editor.

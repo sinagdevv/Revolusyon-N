@@ -42,6 +42,8 @@ export interface FeedbackEvent {
   level?: 'gain' | 'max' | 'spend'; stack?: number;
   /** finished: who won (0, 1) or −1 for a double K.O. */
   winner?: number; seat?: number;
+  /** superStart: the film of the super is on, with its own sounds and music */
+  film?: boolean;
   /** a name for the thing that happened, for the log */
   note?: string;
 }

@@ -108,7 +108,7 @@ export class VoiceSystem {
       if (last && (since < g.rest || since < 420 && RANK[g.kind] < RANK[last.kind])) continue;
       if (g.kind === 'fall') { const once = `${e.turn}:${g.seat}`; if (this.fell === once) continue; this.fell = once; }   // knocked out and landing are one cry
       const id = `f.${who}.grunt.${g.kind}`, o = { gain: g.gain, rate: twin && g.seat ? .92 : 1, solo: twin ? undefined : `f.${who}.grunt.` };
-      if (audio.play(audio.has(id) ? id : `f.${who}.hurt`, o)) this.mouth[g.seat] = { kind: g.kind, at: now };
+      if (audio.play(id, o)) this.mouth[g.seat] = { kind: g.kind, at: now };
     }
   }
   private lines(e: FeedbackEvent, film: boolean) {

@@ -7,22 +7,26 @@ let out = `# REVOLUSYON — Audio Asset Manifest
 
 Generated from \`public/audio/sfx/sfx.manifest.json\` and \`public/audio/music/music.manifest.json\` by the audio build. Regenerate with the script described in \`docs/AUDIO_DESIGN.md\`. Do not edit by hand.
 
-**Every other asset is original work created for REVOLUSYON by offline synthesis** (\`tools/audio/render_sfx.py\`, \`render_music.py\`, Python + numpy/scipy, encoded with ffmpeg/libopus). No samples, loops, recordings, soundtracks, announcer lines or third-party effects were used or imitated. Licence: project-owned. **None of it has been listened to by a person yet**; quality was verified analytically (loudness, peaks, spectra, loop seams, variant differences). Treat all of it as a polished production draft and see "Replace first" below.
+**Nothing that plays is synthesised.** Every sound effect was made with ElevenLabs (\`eleven_text_to_sound_v3\`) on the project account, and cut and levelled by the tools below; the raw takes are not in the repository. They are AI recordings: check the plan's terms before release, or record the real thing and run the same tool on a folder of takes.
 
-**Exception: temporary AI recordings.** The human grunts \`f.<fighter>.grunt.light|heavy|hurt|fall\` and the blows \`hit.flesh.light|medium|heavy\` were made with ElevenLabs (\`eleven_text_to_sound_v3\`) on the project account and cut by \`tools/audio/cut_takes.py\`. They are placeholders: check the plan's terms before release, or record people and run the same tool on a folder of takes (\`boy-bakal.light.wav\`, \`boy-bakal.hurt.wav\`, …). \`render_sfx.py\` leaves them alone. Who makes a sound, and when, is decided in \`src/voice/grunts.ts\`; they follow the Voices volume.
+- \`cut_fight.py\`: blows, blocks, movement, moves (\`m.*\`), menus (\`ui.*\`), places (\`amb.*\`). A move whose film exists borrows its sound from the film.
+- \`cut_takes.py\`: the smacks \`hit.flesh.*\` and the grunts \`f.<fighter>.grunt.light|heavy|hurt|fall\`. Who makes one, and when, is decided in \`src/voice/grunts.ts\`; they follow the Voices volume.
+- \`cut_film.py\`: the films of the supers (\`super.film.*\`, \`f.<fighter>.film.*\`) and their lines.
 
-**Exception: produced music.** All the music that plays was made with ElevenLabs Music (\`eleven_music_v2_5\`) on the project account; the songs are in \`tools/audio/masters/\`. \`cut_loop.py\` cuts the loops, \`cut_score.py\` fits the eight \`film.*\` scores, and \`cut_stings.py\` cuts the short hits from the same songs. Check that the plan covers use in a game before release (https://elevenlabs.io/music-terms).
+**No one has checked these by ear for the project**; levels, peaks, loop seams and lengths were measured (\`verify.py\`).
+
+**Music.** All the music that plays was made with ElevenLabs Music (\`eleven_music_v2_5\`) on the project account; the songs are in \`tools/audio/masters/\`. \`cut_loop.py\` cuts the loops, \`cut_score.py\` fits the eight \`film.*\` scores, and \`cut_stings.py\` cuts the short hits from the same songs. Check that the plan covers use in a game before release (https://elevenlabs.io/music-terms).
 
 ## How to replace an asset
 1. Keep the same **id** and **file name** (e.g. \`public/audio/sfx/hit.heavy.1.ogg\`). Ogg Opus, 48 kHz; mono for SFX (stereo for ambience beds and music).
 2. SFX: peak between −6 and −1 dBFS. Edit the id's entry in \`sfx.manifest.json\` only if the variant count, duration, cooldown or priority changes.
 3. Music: every stem of a track must have **exactly** \`loopSeconds\` of audio on the same bar grid (the runtime loops with \`loopEnd = loopSeconds\`, so codec padding is trimmed) and tracks stay in D minor so stems and stingers layer.
-4. Run \`python tools/audio/verify.py\` (must exit 0) and \`pnpm test\` (\`tests/feedback.test.ts\` checks that every fighter move and every id the game requests exists).
+4. Run \`python tools/audio/verify.py\` (must exit 0) and \`pnpm test\` (\`tests/feedback.test.ts\` checks that every id the game can ask for exists and is a recording).
 5. No code change is needed anywhere.
 
 ## Replace first (human composer / sound designer)
 Music: nothing that plays is synthesised any more (\`lock_tension\`, \`critical_in\` and \`return_plan\` still are, and are not used).
-SFX: \`f.*.hurt\`, \`f.*.win\` and the Karaoke Night squeal and Marites' whispers (synthetic formant "voices"); all \`amb.*\` beds (stylised, not recorded); foley (footsteps, cloth, paper, liquid); many move sounds share a template per move kind and differ by material/prop/weight, so expect gain and EQ tuning after a first listen.
+SFX: the grunts and lines (real voices); then the signature sound of each fighter.
 
 ## Music
 Tracks (D minor, 4/4, 16 bars, stereo Opus 96 kbps). Stems start together and loop seamlessly; the runtime fades them by game state.

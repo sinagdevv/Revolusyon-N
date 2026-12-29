@@ -67,7 +67,7 @@ export function Select({ e, alley, cafe, town, arenas, onLeave }: { e: Engine; a
   // put the keyboard where the next choice is
   useEffect(() => { const q = m.step === 'mode' || m.step === 'game' ? '.sign' : m.step === 'arena' ? '.stagesel .tile[aria-pressed=true]' : m.step === 'ready' ? '.done .main' : '.ring button'; box.current?.querySelector<HTMLElement>(q)?.focus({ preventScroll: true }); }, [m.step]);
 
-  const open = useCallback((id: string | null) => { if (id) { sound.fighterHover(); void audio.preloadFighter(id); } setSeen(id); setOver(null); }, []);
+  const open = useCallback((id: string | null) => { if (id) { sound.fighterHover(); void audio.preloadFighter(id); void voice.prepare([id], 'select'); } setSeen(id); setOver(null); }, []);
   const step = (n: Match) => { const picked = m.step === 'p1' ? n.p1 : m.step === 'p2' ? n.p2 : null; if (picked) { sound.fighterLock(picked); voice.pick(picked); } else { sound.confirm(); sound.accent(); } setSeen(null); setOver(null); go(n); };
   const [levels, setLevels] = useState(false), [drills, setDrills] = useState(false), [gone, setGone] = useState(false), signs = useRef<Partial<Record<AlleySign, HTMLButtonElement | null>>>({});
   useEffect(() => { alley.levels(levels && m.step === 'mode'); alley.drills(drills && m.step === 'mode'); }, [alley, levels, drills, m.step]);
@@ -80,7 +80,7 @@ export function Select({ e, alley, cafe, town, arenas, onLeave }: { e: Engine; a
   useEffect(() => { if (m.step !== 'mode') return; let raf = 0; const loop = () => { raf = requestAnimationFrame(loop); for (const [id, b] of Object.entries(signs.current)) { const q = b && alley.rect(id as AlleySign, innerWidth, innerHeight); if (!b) continue; b.style.visibility = q ? 'visible' : 'hidden'; if (!q) continue; const w = Math.max(44, q.w + 8), h = Math.max(LEVEL_SIGNS.some(l => l[0] === id) || DRILL_SIGNS.some(l => l[0] === id) ? 0 : 44, q.h + 6); b.style.transform = `translate(${q.x + q.w / 2 - w / 2}px,${q.y + q.h / 2 - h / 2}px)`; b.style.width = w + 'px'; b.style.height = h + 'px'; } }; loop(); return () => cancelAnimationFrame(raf); }, [m.step, alley, levels, drills]);
   // the way out of the alley leads to the café, or for training straight to the barangay: wait for whichever it is
   const flight = useRef(false); useEffect(() => { alley.nextReady = flight.current ? !!town : !!cafe; }, [alley, cafe, town]);
-  const leave = (id: AlleySign, n: Match) => { if (alley.flying) return; sound.press(); sound.whip(); setGone(true); flight.current = n.mode === 'training'; alley.nextReady = flight.current ? !!town : !!cafe; alley.fly(id, () => { setGone(false); setLevels(false); setDrills(false); go(n); }); };
+  const leave = (id: AlleySign, n: Match) => { if (alley.flying) return; sound.press(); setGone(true); flight.current = n.mode === 'training'; alley.nextReady = flight.current ? !!town : !!cafe; alley.fly(id, () => { setGone(false); setLevels(false); setDrills(false); go(n); }); };
   const sign = (id: AlleySign, label: string, press: () => void) => <button key={id} ref={b => { signs.current[id] = b; }} className="sign" aria-label={label} onPointerEnter={() => { if (alley.hover !== id) sound.hover(); alley.hover = id; }} onPointerLeave={() => { alley.hover = null; }} onFocus={() => { alley.hover = id; }} onBlur={() => { alley.hover = null; }} onClick={press} />;
 
   const spot = (x: React.PointerEvent) => town!.at(x.clientX / innerWidth * 2 - 1, 1 - x.clientY / innerHeight * 2);
