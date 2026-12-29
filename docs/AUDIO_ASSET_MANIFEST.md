@@ -6,6 +6,8 @@ Generated from `public/audio/sfx/sfx.manifest.json` and `public/audio/music/musi
 
 **Exception: temporary AI recordings.** The human grunts `f.<fighter>.grunt.light|heavy|hurt|fall` and the blows `hit.flesh.light|medium|heavy` were made with ElevenLabs (`eleven_text_to_sound_v3`) on the project account and cut by `tools/audio/cut_takes.py`. They are placeholders: check the plan's terms before release, or record people and run the same tool on a folder of takes (`boy-bakal.light.wav`, `boy-bakal.hurt.wav`, …). `render_sfx.py` leaves them alone. Who makes a sound, and when, is decided in `src/voice/grunts.ts`; they follow the Voices volume.
 
+**Exception: produced music.** `battle` was made with ElevenLabs Music (`eleven_music_v2_5`) on the project account; the song is `tools/audio/masters/battle.mp3`, cut by `tools/audio/cut_loop.py`. Check that the plan covers use in a game before release (https://elevenlabs.io/music-terms).
+
 ## How to replace an asset
 1. Keep the same **id** and **file name** (e.g. `public/audio/sfx/hit.heavy.1.ogg`). Ogg Opus, 48 kHz; mono for SFX (stereo for ambience beds and music).
 2. SFX: peak between −6 and −1 dBFS. Edit the id's entry in `sfx.manifest.json` only if the variant count, duration, cooldown or priority changes.
@@ -14,7 +16,7 @@ Generated from `public/audio/sfx/sfx.manifest.json` and `public/audio/music/musi
 5. No code change is needed anywhere.
 
 ## Replace first (human composer / sound designer)
-Music: `battle.guitar`, all `*.hook` stems, `menu.atmos`, `select.street`, `victory`, `defeat`, `confirm.*` stingers (the guitar, kulintang/gong, bandurria and brass voices are DSP approximations).
+Music: all `*.hook` stems, `menu.atmos`, `select.street`, `victory`, `defeat`, `confirm.*` stingers (the guitar, kulintang/gong, bandurria and brass voices are DSP approximations).
 SFX: `f.*.hurt`, `f.*.win` and the Karaoke Night squeal and Marites' whispers (synthetic formant "voices"); all `amb.*` beds (stylised, not recorded); foley (footsteps, cloth, paper, liquid); many move sounds share a template per move kind and differ by material/prop/weight, so expect gain and EQ tuning after a first listen.
 
 ## Music
@@ -23,7 +25,7 @@ Tracks (D minor, 4/4, 16 bars, stereo Opus 96 kbps). Stems start together and lo
 | track | BPM | loop (s) | stems (role) |
 |---|---|---|---|
 | `select` | 118 | 32.5424 | `drums` (core), `bass` (core), `keys` (select), `perc` (select), `hook` (select), `street` (select) |
-| `battle` | 142 | 27.0422 | `groove` (core), `pad` (plan), `bass` (act), `drums` (act), `guitar` (act), `perc` (act), `lead` (act), `arp` (critical), `drums2` (critical) |
+| `battle` | 142 | 27.0422 | `full` (act), `calm` (plan) |
 | `menu` | 98 | 39.1837 | `atmos` (menu), `bass` (menu), `drums` (menu), `hook` (menu), `perc` (select), `build` (build) |
 
 Stingers
@@ -50,7 +52,7 @@ Stingers
 
 ## SFX — Combat, movement and systems
 
-46 ids.
+49 ids.
 
 | id | files | longest (s) | bus | priority | voices | cooldown ms | KB | usage |
 |---|---|---|---|---|---|---|---|---|
@@ -67,6 +69,9 @@ Stingers
 | `ground.impact` | 1 | 1.26 | combat | 60 | 3 | 100 | 10 | ground impact w/ dust |
 | `heal` | 1 | 1.78 | combat | 50 | 3 | 100 | 19 | heal |
 | `hit.counter` | 1 | 1.21 | combat | 68 | 3 | 80 | 11 | counter hit |
+| `hit.flesh.heavy` | 4 | 0.45 | combat | 72 | 2 | 60 | 16 | a finishing-weight blow landing on a body |
+| `hit.flesh.light` | 4 | 0.13 | combat | 62 | 3 | 45 | 8 | a light blow landing on a body |
+| `hit.flesh.medium` | 3 | 0.36 | combat | 64 | 3 | 45 | 12 | a solid blow landing on a body |
 | `hit.grab` | 1 | 0.63 | combat | 55 | 3 | 80 | 5 | grab connects |
 | `hit.heavy` | 2 | 1.22 | combat | 70 | 2 | 60 | 19 | heavy hit |
 | `hit.knockdown` | 1 | 0.63 | combat | 60 | 3 | 100 | 5 | body hits floor |
@@ -120,11 +125,15 @@ Stingers
 
 ## SFX — Fighter voices and materials (f.<fighter>.*)
 
-111 ids.
+143 ids.
 
 | id | files | longest (s) | bus | priority | voices | cooldown ms | KB | usage |
 |---|---|---|---|---|---|---|---|---|
 | `f.boy-bakal.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.boy-bakal.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 19 | knocked down or out |
+| `f.boy-bakal.grunt.heavy` | 4 | 0.76 | voice | 66 | 2 | 350 | 29 | effort on a heavy attack, a special or a super |
+| `f.boy-bakal.grunt.hurt` | 5 | 0.50 | voice | 60 | 2 | 200 | 22 | taking a blow |
+| `f.boy-bakal.grunt.light` | 6 | 0.34 | voice | 58 | 2 | 170 | 21 | effort on a quick attack |
 | `f.boy-bakal.guard` | 1 | 0.59 | combat | 52 | 3 | 60 | 6 | guard raised/blocked (fighter material) |
 | `f.boy-bakal.hit.heavy` | 2 | 1.07 | combat | 62 | 3 | 60 | 19 | material layer of heavy blows |
 | `f.boy-bakal.hit.light` | 3 | 0.63 | combat | 42 | 3 | 40 | 19 | material layer of light blows |
@@ -138,6 +147,10 @@ Stingers
 | `f.boy-bakal.step` | 3 | 0.12 | combat | 40 | 2 | 120 | 6 | fighter footstep |
 | `f.boy-bakal.win` | 1 | 1.91 | combat | 60 | 1 | 500 | 18 | fighter win flourish |
 | `f.hoardencia.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.hoardencia.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 18 | knocked down or out |
+| `f.hoardencia.grunt.heavy` | 3 | 0.85 | voice | 66 | 2 | 350 | 28 | effort on a heavy attack, a special or a super |
+| `f.hoardencia.grunt.hurt` | 3 | 0.43 | voice | 60 | 2 | 200 | 12 | taking a blow |
+| `f.hoardencia.grunt.light` | 5 | 0.29 | voice | 58 | 2 | 170 | 16 | effort on a quick attack |
 | `f.hoardencia.guard` | 1 | 0.15 | combat | 52 | 3 | 60 | 2 | guard raised/blocked (fighter material) |
 | `f.hoardencia.hit.heavy` | 2 | 0.20 | combat | 62 | 3 | 60 | 6 | material layer of heavy blows |
 | `f.hoardencia.hit.light` | 3 | 0.15 | combat | 42 | 3 | 40 | 7 | material layer of light blows |
@@ -152,6 +165,10 @@ Stingers
 | `f.hoardencia.step` | 3 | 0.17 | combat | 40 | 2 | 120 | 6 | fighter footstep |
 | `f.hoardencia.win` | 1 | 1.25 | combat | 60 | 1 | 500 | 10 | fighter win flourish |
 | `f.lola-volta.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.lola-volta.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 18 | knocked down or out |
+| `f.lola-volta.grunt.heavy` | 3 | 0.85 | voice | 66 | 2 | 350 | 27 | effort on a heavy attack, a special or a super |
+| `f.lola-volta.grunt.hurt` | 4 | 0.50 | voice | 60 | 2 | 200 | 21 | taking a blow |
+| `f.lola-volta.grunt.light` | 4 | 0.23 | voice | 58 | 2 | 170 | 11 | effort on a quick attack |
 | `f.lola-volta.guard` | 1 | 0.13 | combat | 52 | 3 | 60 | 2 | guard raised/blocked (fighter material) |
 | `f.lola-volta.hit.heavy` | 2 | 0.20 | combat | 62 | 3 | 60 | 5 | material layer of heavy blows |
 | `f.lola-volta.hit.light` | 3 | 0.14 | combat | 42 | 3 | 40 | 5 | material layer of light blows |
@@ -165,6 +182,10 @@ Stingers
 | `f.lola-volta.step` | 3 | 0.12 | combat | 40 | 2 | 120 | 5 | fighter footstep |
 | `f.lola-volta.win` | 1 | 1.80 | combat | 60 | 1 | 500 | 18 | fighter win flourish |
 | `f.marites.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.marites.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 18 | knocked down or out |
+| `f.marites.grunt.heavy` | 3 | 0.85 | voice | 66 | 2 | 350 | 29 | effort on a heavy attack, a special or a super |
+| `f.marites.grunt.hurt` | 4 | 0.50 | voice | 60 | 2 | 200 | 21 | taking a blow |
+| `f.marites.grunt.light` | 3 | 0.34 | voice | 58 | 2 | 170 | 11 | effort on a quick attack |
 | `f.marites.guard` | 1 | 0.08 | combat | 52 | 3 | 60 | 1 | guard raised/blocked (fighter material) |
 | `f.marites.hit.heavy` | 2 | 0.20 | combat | 62 | 3 | 60 | 5 | material layer of heavy blows |
 | `f.marites.hit.light` | 3 | 0.08 | combat | 42 | 3 | 40 | 4 | material layer of light blows |
@@ -178,6 +199,10 @@ Stingers
 | `f.marites.step` | 3 | 0.08 | combat | 40 | 2 | 120 | 4 | fighter footstep |
 | `f.marites.win` | 1 | 1.30 | combat | 60 | 1 | 500 | 12 | fighter win flourish |
 | `f.mayor-bulsa.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.mayor-bulsa.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 17 | knocked down or out |
+| `f.mayor-bulsa.grunt.heavy` | 3 | 0.85 | voice | 66 | 2 | 350 | 26 | effort on a heavy attack, a special or a super |
+| `f.mayor-bulsa.grunt.hurt` | 4 | 0.32 | voice | 60 | 2 | 200 | 13 | taking a blow |
+| `f.mayor-bulsa.grunt.light` | 4 | 0.34 | voice | 58 | 2 | 170 | 13 | effort on a quick attack |
 | `f.mayor-bulsa.guard` | 1 | 0.31 | combat | 52 | 3 | 60 | 4 | guard raised/blocked (fighter material) |
 | `f.mayor-bulsa.hit.heavy` | 2 | 0.31 | combat | 62 | 3 | 60 | 8 | material layer of heavy blows |
 | `f.mayor-bulsa.hit.light` | 3 | 0.31 | combat | 42 | 3 | 40 | 13 | material layer of light blows |
@@ -194,6 +219,10 @@ Stingers
 | `f.promptita.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
 | `f.promptita.generate` | 1 | 1.86 | combat | 60 | 3 | 100 | 17 | skill appears |
 | `f.promptita.glitch_fail` | 1 | 0.70 | combat | 60 | 3 | 100 | 7 | generation interrupted |
+| `f.promptita.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 18 | knocked down or out |
+| `f.promptita.grunt.heavy` | 3 | 0.85 | voice | 66 | 2 | 350 | 28 | effort on a heavy attack, a special or a super |
+| `f.promptita.grunt.hurt` | 4 | 0.31 | voice | 60 | 2 | 200 | 15 | taking a blow |
+| `f.promptita.grunt.light` | 6 | 0.19 | voice | 58 | 2 | 170 | 15 | effort on a quick attack |
 | `f.promptita.guard` | 1 | 0.12 | combat | 52 | 3 | 60 | 2 | guard raised/blocked (fighter material) |
 | `f.promptita.hit.heavy` | 2 | 0.20 | combat | 62 | 3 | 60 | 5 | material layer of heavy blows |
 | `f.promptita.hit.light` | 3 | 0.12 | combat | 42 | 3 | 40 | 5 | material layer of light blows |
@@ -209,6 +238,10 @@ Stingers
 | `f.promptita.typing` | 1 | 0.41 | combat | 45 | 3 | 100 | 6 | typing taps |
 | `f.promptita.win` | 1 | 1.38 | combat | 60 | 1 | 500 | 13 | fighter win flourish |
 | `f.suga-roll.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
+| `f.suga-roll.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 19 | knocked down or out |
+| `f.suga-roll.grunt.heavy` | 4 | 0.85 | voice | 66 | 2 | 350 | 31 | effort on a heavy attack, a special or a super |
+| `f.suga-roll.grunt.hurt` | 4 | 0.50 | voice | 60 | 2 | 200 | 21 | taking a blow |
+| `f.suga-roll.grunt.light` | 6 | 0.20 | voice | 58 | 2 | 170 | 16 | effort on a quick attack |
 | `f.suga-roll.guard` | 1 | 0.26 | combat | 52 | 3 | 60 | 4 | guard raised/blocked (fighter material) |
 | `f.suga-roll.hit.heavy` | 2 | 0.26 | combat | 62 | 3 | 60 | 8 | material layer of heavy blows |
 | `f.suga-roll.hit.light` | 3 | 0.26 | combat | 42 | 3 | 40 | 11 | material layer of light blows |
@@ -223,6 +256,10 @@ Stingers
 | `f.suga-roll.win` | 1 | 1.84 | combat | 60 | 1 | 500 | 21 | fighter win flourish |
 | `f.tomas-tagay.dodge` | 1 | 0.25 | combat | 45 | 3 | 60 | 2 | fighter dodge |
 | `f.tomas-tagay.drink` | 1 | 0.90 | combat | 50 | 3 | 100 | 10 | drink: gulps + bottle clink + 'ahh' |
+| `f.tomas-tagay.grunt.fall` | 1 | 1.60 | voice | 80 | 2 | 900 | 17 | knocked down or out |
+| `f.tomas-tagay.grunt.heavy` | 3 | 0.85 | voice | 66 | 2 | 350 | 27 | effort on a heavy attack, a special or a super |
+| `f.tomas-tagay.grunt.hurt` | 3 | 0.41 | voice | 60 | 2 | 200 | 11 | taking a blow |
+| `f.tomas-tagay.grunt.light` | 4 | 0.29 | voice | 58 | 2 | 170 | 12 | effort on a quick attack |
 | `f.tomas-tagay.guard` | 1 | 0.20 | combat | 52 | 3 | 60 | 2 | guard raised/blocked (fighter material) |
 | `f.tomas-tagay.hit.heavy` | 2 | 0.28 | combat | 62 | 3 | 60 | 5 | material layer of heavy blows |
 | `f.tomas-tagay.hit.light` | 3 | 0.20 | combat | 42 | 3 | 40 | 7 | material layer of light blows |
@@ -408,6 +445,6 @@ Stingers
 
 ## Totals
 
-- SFX: 316 ids, 411 files, 3940 KB
-- Music: 3 tracks (21 stems), 17 stingers, 9511 KB
+- SFX: 351 ids, 525 files, 4594 KB
+- Music: 3 tracks (14 stems), 17 stingers, 6898 KB
 - Budget: public/audio ≤ 25 MB (contract)

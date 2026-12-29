@@ -7,7 +7,11 @@ let out = `# REVOLUSYON — Audio Asset Manifest
 
 Generated from \`public/audio/sfx/sfx.manifest.json\` and \`public/audio/music/music.manifest.json\` by the audio build. Regenerate with the script described in \`docs/AUDIO_DESIGN.md\`. Do not edit by hand.
 
-**Every asset is original work created for REVOLUSYON by offline synthesis** (\`tools/audio/render_sfx.py\`, \`render_music.py\`, Python + numpy/scipy, encoded with ffmpeg/libopus). No samples, loops, recordings, soundtracks, announcer lines or third-party effects were used or imitated. Licence: project-owned. **None of it has been listened to by a person yet**; quality was verified analytically (loudness, peaks, spectra, loop seams, variant differences). Treat all of it as a polished production draft and see "Replace first" below.
+**Every other asset is original work created for REVOLUSYON by offline synthesis** (\`tools/audio/render_sfx.py\`, \`render_music.py\`, Python + numpy/scipy, encoded with ffmpeg/libopus). No samples, loops, recordings, soundtracks, announcer lines or third-party effects were used or imitated. Licence: project-owned. **None of it has been listened to by a person yet**; quality was verified analytically (loudness, peaks, spectra, loop seams, variant differences). Treat all of it as a polished production draft and see "Replace first" below.
+
+**Exception: temporary AI recordings.** The human grunts \`f.<fighter>.grunt.light|heavy|hurt|fall\` and the blows \`hit.flesh.light|medium|heavy\` were made with ElevenLabs (\`eleven_text_to_sound_v3\`) on the project account and cut by \`tools/audio/cut_takes.py\`. They are placeholders: check the plan's terms before release, or record people and run the same tool on a folder of takes (\`boy-bakal.light.wav\`, \`boy-bakal.hurt.wav\`, …). \`render_sfx.py\` leaves them alone. Who makes a sound, and when, is decided in \`src/voice/grunts.ts\`; they follow the Voices volume.
+
+**Exception: produced music.** \`battle\` was made with ElevenLabs Music (\`eleven_music_v2_5\`) on the project account; the song is \`tools/audio/masters/battle.mp3\`, cut by \`tools/audio/cut_loop.py\`. Check that the plan covers use in a game before release (https://elevenlabs.io/music-terms).
 
 ## How to replace an asset
 1. Keep the same **id** and **file name** (e.g. \`public/audio/sfx/hit.heavy.1.ogg\`). Ogg Opus, 48 kHz; mono for SFX (stereo for ambience beds and music).
@@ -17,7 +21,7 @@ Generated from \`public/audio/sfx/sfx.manifest.json\` and \`public/audio/music/m
 5. No code change is needed anywhere.
 
 ## Replace first (human composer / sound designer)
-Music: \`battle.guitar\`, all \`*.hook\` stems, \`menu.atmos\`, \`select.street\`, \`victory\`, \`defeat\`, \`confirm.*\` stingers (the guitar, kulintang/gong, bandurria and brass voices are DSP approximations).
+Music: all \`*.hook\` stems, \`menu.atmos\`, \`select.street\`, \`victory\`, \`defeat\`, \`confirm.*\` stingers (the guitar, kulintang/gong, bandurria and brass voices are DSP approximations).
 SFX: \`f.*.hurt\`, \`f.*.win\` and the Karaoke Night squeal and Marites' whispers (synthetic formant "voices"); all \`amb.*\` beds (stylised, not recorded); foley (footsteps, cloth, paper, liquid); many move sounds share a template per move kind and differ by material/prop/weight, so expect gain and EQ tuning after a first listen.
 
 ## Music

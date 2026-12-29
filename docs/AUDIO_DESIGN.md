@@ -29,18 +29,18 @@ src/battle/feedback/  events → sound         cues.ts (pure mapping), audio.ts 
 
 ## 2. Dynamic music
 
-Tracks (all D minor so any stem or stinger layers on any track): `menu` 98 BPM, `select` 118 BPM, `battle` 142 BPM, 16 bars each. The director starts every stem of a track on the same clock and only changes **gains**, never restarts.
+Tracks (all D minor so any stem or stinger layers on any track): `menu` 98 BPM, `select` 118 BPM, `battle` 142 BPM, 16 bars each. The director starts every stem of a track on the same clock and only changes **gains**, never restarts. `battle` is a produced song in two versions, `full` and `calm` (the same band through a wall), cut from `tools/audio/masters/battle.mp3` by `tools/audio/cut_loop.py`; `menu` and `select` are still synthesis.
 
 | game moment | state | what changes |
 |---|---|---|
 | main menu | `menu` / menu | atmosphere, bass, light drums, hook; a `build` stem slowly rises while the player lingers |
 | mode signs (alley) | menu / `mode` | **same track**, percussion and the build layer fade in; no restart |
 | fighter select (barangay), stage | `select` | funk/hip-hop groove; `confirm.<fighter>` accent on the next 16th when a fighter is locked in |
-| spotlight intro, planning | battle / `plan` | steady groove + pad + light bass only (non-aggressive; make-up gain +5.6 dB because the sparse mix is ~10 LU quieter) |
-| both players locked | `locked` | brief anticipation: perc/bass lift |
-| execution | `act` | drums, guitar, percussion, lead; hits duck the music |
+| spotlight intro, planning | battle / `plan` | `calm`: the battle song muffled and 3.6 LU quieter, on the same beat |
+| both players locked | `locked` | the full song starts to come through |
+| execution | `act` | `full`; hits duck the music |
 | return to planning | `plan` | settles back down over 0.8 s |
-| anyone ≤ 25 % HP | critical | `arp` + `drums2` layers join (other layers trimmed so loudness stays flat) |
+| anyone ≤ 25 % HP | critical | `full` a little louder (+1.2 dB) during execution; planning stays calm |
 | final blow | `over` + `ko_break` | music cut to almost nothing for the impact to breathe, then `victory`/`defeat` stinger (VS BOT: defeat if the player lost; PvP: always victory) into the winner poster |
 
 **Hidden information.** The music and every cue derive only from public state. `committed` carries a seat, never a choice; the lock-in sound and stinger are identical whatever was picked and for whichever seat; selecting a skill in the menu emits nothing on the feedback bus (verified in the browser: 0 events between choosing and locking); the bot's choice is made at lock time and never audible before the reveal. Marites' passive (she sees the *category*) remains the only intentional leak and is handled in the rules/UI as before.

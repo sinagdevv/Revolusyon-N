@@ -1,5 +1,5 @@
 import type { AudioEngine } from './engine';
-import { CRITICAL_HP, MAKEUP, mixFor, nextGrid, type MusicState, type StingerDef, type TrackDef } from './logic';
+import { CRITICAL_HP, mixFor, nextGrid, type MusicState, type StingerDef, type TrackDef } from './logic';
 
 /** a film leans on its music more than a fight does */
 const LOUD = 1.4;
@@ -41,8 +41,8 @@ export class MusicDirector {
   /** fade the stems to this state's mix */
   set(state: MusicState, ramp = .4) {
     this.state = state; if (this.wanted) this.wanted.state = state; const p = this.cur, c = this.a.ctx; if (!p || !c) return;
-    const mix = mixFor(p.track, state, this.critical), t = c.currentTime, mk = p.track === 'battle' ? MAKEUP[state] ?? 1 : 1;
-    for (const [name, s] of Object.entries(p.stems)) { const g = s.gain.gain; g.cancelScheduledValues(t); g.setTargetAtTime((mix[name] ?? 0) * mk, t, ramp / 3); }
+    const mix = mixFor(p.track, state, this.critical), t = c.currentTime;
+    for (const [name, s] of Object.entries(p.stems)) { const g = s.gain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(mix[name] ?? 0, t, ramp / 3); }
     // the menu builds energy the longer the player lingers
     if (p.track === 'menu' && state === 'menu' && p.stems.build) { const g = p.stems.build.gain.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(.5, t + 70); }
   }
