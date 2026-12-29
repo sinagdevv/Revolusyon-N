@@ -57,7 +57,7 @@ export function StageSelect({ arenas, onPick, onBack, locked }: { arenas: Arenas
 
   const g = dev === 'pad';
   return <div className="stagesel" data-going={going ? '' : undefined} data-cover={cover ? '' : undefined} data-dev={dev}>
-    <picture className="cover" aria-hidden="true"><source srcSet={`/stages/${shown}.webp`} type="image/webp" /><img src={`/stages/${shown}.jpg`} alt="" decoding="async" /></picture>
+    <picture className="stcover" aria-hidden="true"><source srcSet={`/stages/${shown}.webp`} type="image/webp" /><img src={`/stages/${shown}.jpg`} alt="" decoding="async" /></picture>
     <div className="shade" aria-hidden="true" />
     <div className="title" aria-live="polite"><p className="kick">Arena</p>
       {random ? <><h2 key="r">Random</h2><p key="rp"><span>A stage chosen at the bell</span></p></>

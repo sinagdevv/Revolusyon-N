@@ -32,6 +32,9 @@ const def: StageDef = {
     // the gateway between the two halves of the row
     for (const sx of [-1, 1]) { b.box(sx * 5.4, 4, -13, 1.6, 8, 1.6, '#4a2e30', { r: .1 }); b.box(sx * 5.4, 8.2, -13, 2, .6, 2, PAL.cream, { r: .1 }); b.lamp(sx * 5.4, 1.2, -12.1, .9, 1.6, .06, PAL.amber, 1.4); }
     b.box(0, 9.6, -13, 12.6, 2.6, 1.1, '#1a1018', { r: .12 });
+    // Cubao Expo entrance: warm-orange facade, wide central opening onto a lit alley (z -14, clear of the fight area)
+    { const fz = -13.8, O = '#d9772e'; b.box(-3.3, 4, fz, 2.8, 8, .4, O, { ao: .2 }); b.box(3.3, 4, fz, 2.8, 8, .4, O, { ao: .2 }); b.box(0, 5.9, fz, 3.8, 4.2, .4, O, { ao: .2 }); b.box(0, 3.95, fz + .25, 4, .2, .2, '#8a3a1a');
+      b.lamp(0, 1.7, fz - .45, 3.4, 3.4, .1, '#ffd890', 1.3); b.lamp(0, 3.1, fz - .2, 3.4, .2, .1, '#ffe8b0', 1.6); b.box(0, .05, fz - 1.4, 3.4, .1, 2.6, '#7a5a3a', { ao: 0 }); }
     // seating: plastic and metal chairs with little tables, tuned to the cafe
     for (const [x, z, col] of [[9.6, -6.6, '#3a6ea8'], [12.4, -6.9, '#c84940'], [15.2, -6.5, '#e8e4da'], [-8.4, -6.4, '#3a6ea8'], [-3.2, -6.6, '#d8742a']] as const) { table(b, x, z, '#3a3e46'); chair(b, x - .7, z, Math.PI / 2, col); chair(b, x + .7, z, -Math.PI / 2, col); }
     // parked motorcycles
@@ -48,6 +51,10 @@ const def: StageDef = {
     const neon: THREE.Object3D[] = [], signs = new THREE.Group();
     for (const [x, w, name, c] of shops) { const p = plate(h, signTex(name, undefined, '#0c1018', c, { w: 512, h: 128, border: c, weight: 400, glow: true }), Math.min(5, w - .8), 1.15, [x, 5.6, -8.7], 0, 1.35); signs.add(p); neon.push(p); }
     const gate = plate(h, signTex('CUBAO EXPO', 'EST. NIGHT MARKET', '#120a14', PAL.amber, { w: 768, h: 256, border: PAL.amber, weight: 400, glow: true }), 9.4, 2.3, [0, 9.6, -12.4], 0, 1.4); signs.add(gate); neon.push(gate);
+    { const S2 = 512, ct = document.createElement('canvas'); ct.width = ct.height = S2; const g = ct.getContext('2d')!, c = S2 / 2;
+      g.beginPath(); g.arc(c, c, c - 4, 0, 7); g.fillStyle = '#d4202a'; g.fill(); g.beginPath(); g.arc(c, c, c - 40, 0, 7); g.fillStyle = '#ffd21f'; g.fill();
+      g.fillStyle = '#b3151f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 78px Arial, sans-serif'; g.fillText('CUBAO', c, c - 80); g.fillText('EXPO', c, c); g.font = '800 54px Arial, sans-serif'; g.fillText('ENTRANCE', c, c + 90);
+      const dt = new THREE.CanvasTexture(ct); dt.colorSpace = THREE.SRGBColorSpace; const dsk = plate(h, dt, 4.4, 4.4, [1.5, 6.2, -13.5], 0, 1.1); dsk.material.transparent = true; dsk.material.alphaTest = .05; s.add(dsk); h.jump.push(dsk); }
     const tv = plate(h, signTex('NOW PLAYING', 'GIG TONIGHT · 12MN', '#06161a', PAL.turquoise, { w: 384, h: 192, border: '#2a8a98', weight: 400, glow: true }), 2.1, 1.05, [-12, 2.3, -8.7], 0, 1.2); signs.add(tv); s.add(signs); h.jump.push(signs);
     // spinning vinyl on the record shop front
     const dg = new THREE.CylinderGeometry(.42, .42, .03, 28).rotateX(Math.PI / 2), dm = new THREE.MeshStandardMaterial({ color: '#15151a', roughness: .4, metalness: .2, emissive: '#2a2a3a', emissiveIntensity: .3 }), discs: THREE.Mesh[] = []; own.push(dg, dm);

@@ -1,9 +1,9 @@
 /* Stage select: the live scene is the whole screen. Nothing here is an opaque panel; only soft gradients keep the text readable. */
 .stagesel{position:absolute;inset:0;pointer-events:none;--pad:clamp(16px,2.6vw,48px);--acc:#ff9a3c;--line:#f3ead9;--tw:clamp(92px,8.7vw,176px);--gap:clamp(5px,.45vw,9px)}
 .stagesel button{pointer-events:auto}
-.stagesel .cover{position:absolute;inset:0;opacity:0;transition:opacity .3s ease-out;pointer-events:none}
-.stagesel[data-cover] .cover{opacity:1;transition-duration:.06s}
-.stagesel .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.stagesel .stcover{position:absolute;inset:0;opacity:0;transition:opacity .3s ease-out;pointer-events:none}
+.stagesel[data-cover] .stcover{opacity:1;transition-duration:.06s}
+.stagesel .stcover img{width:100%;height:100%;object-fit:cover;display:block}
 .stagesel .shade{position:absolute;inset:0;background:radial-gradient(110% 60% at 0% 0%,#05090eb0 0%,#05090e00 58%),linear-gradient(#05090e00 52%,#05090ed0 100%);transition:opacity .25s}
 /* title block */
 .stagesel .title{position:absolute;left:var(--pad);top:calc(var(--pad)*.7);max-width:min(64vw,980px)}
