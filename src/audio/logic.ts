@@ -45,21 +45,12 @@ export type Mix = Record<string, number>;
 export const MIXES: Record<string, Partial<Record<MusicState, Mix>>> = {
   menu: { menu: { atmos: 1, bass: .8, drums: .45, hook: .7 }, mode: { atmos: .9, bass: .9, drums: .7, hook: .8, perc: .8, build: .55 }, over: { atmos: .6, bass: .4 } },
   select: { select: { drums: .9, bass: 1, keys: .8, perc: .7, hook: .55, street: .7 }, over: { street: .6, bass: .4 } },
-  battle: {
-    plan: { groove: 1, pad: .9, bass: .55 },
-    locked: { groove: 1, pad: .5, bass: .7, perc: .35 },
-    act: { groove: 1, bass: 1, drums: 1, guitar: .8, perc: .7, lead: .45, pad: .25 },
-    critical: { groove: 1, bass: 1, drums: .8, drums2: .9, guitar: .7, perc: .8, lead: .35, arp: .8 },
-    over: { pad: .5, groove: .4 },
-  },
+  // one produced song in two versions that run together: the whole band, and the same band through a wall while the players think
+  battle: { plan: { calm: 1 }, locked: { calm: .7, full: .35 }, act: { full: 1 }, critical: { full: 1.15 }, over: { calm: .7 } },
 };
-/** The planning mix is deliberately sparse, which also makes it quieter (about 10 LU under the clash). This brings it back to a comfortable level without adding any layers. */
-export const MAKEUP: Partial<Record<MusicState, number>> = { plan: 1.9, locked: 1.55, over: 1.25 };
-/** in the planning phase a critical-health fighter still gets some tension, without the aggressive layers */
-export const CRITICAL_PLAN: Mix = { groove: 1, pad: .8, bass: .65, arp: .45 };
 export function mixFor(track: string, state: MusicState, critical: boolean): Mix {
   const m = MIXES[track]; if (!m) return {};
-  if (track === 'battle' && critical) return state === 'plan' || state === 'locked' ? CRITICAL_PLAN : state === 'act' ? m.critical! : m[state] ?? {};
+  if (critical && state === 'act' && m.critical) return m.critical;
   return m[state] ?? m.plan ?? {};
 }
 /** health at or under this share counts as critical */

@@ -1,6 +1,6 @@
 # Music brief
 
-The current music is code synthesis and is to be replaced by produced tracks. This is what to make, with an AI music service or a composer. All instrumental, no vocals that say words, no imitation of a named artist or song.
+The music was code synthesis and is being replaced by produced tracks. **Done: battle** (`tools/audio/masters/battle.mp3`, cut into the game with `python tools/audio/cut_loop.py <song> <track>`). Everything else below is still to be made. This is what to make, with an AI music service or a composer. All instrumental, no vocals that say words, no imitation of a named artist or song.
 
 **Sound:** Manila street fight. Hard hip-hop drums and distorted bass, live rock guitar and drum kit, with kulintang gongs, bandurria and a crowd's energy used as hooks. Loud, dirty, confident; never twinkly bells or thin synths. D minor, so tracks sit together.
 

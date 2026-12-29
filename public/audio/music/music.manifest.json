@@ -52,55 +52,21 @@
       "loopSeconds": 27.0422,
       "loopSamples": 1298028,
       "stems": {
-        "groove": {
-          "file": "music/battle.groove.ogg",
-          "role": "core",
-          "description": "shaker/hats/rim + sub pulse"
+        "full": {
+          "file": "music/battle.full.ogg",
+          "role": "act",
+          "description": "the whole band"
         },
-        "pad": {
-          "file": "music/battle.pad.ogg",
+        "calm": {
+          "file": "music/battle.calm.ogg",
           "role": "plan",
-          "description": "planning pad bed"
-        },
-        "bass": {
-          "file": "music/battle.bass.ogg",
-          "role": "act",
-          "description": "aggressive bass"
-        },
-        "drums": {
-          "file": "music/battle.drums.ogg",
-          "role": "act",
-          "description": "full kit"
-        },
-        "guitar": {
-          "file": "music/battle.guitar.ogg",
-          "role": "act",
-          "description": "distorted power-chord riffs"
-        },
-        "perc": {
-          "file": "music/battle.perc.ogg",
-          "role": "act",
-          "description": "kulintang gongs + hand percussion"
-        },
-        "lead": {
-          "file": "music/battle.lead.ogg",
-          "role": "act",
-          "description": "hook lead"
-        },
-        "arp": {
-          "file": "music/battle.arp.ogg",
-          "role": "critical",
-          "description": "synced synth arp"
-        },
-        "drums2": {
-          "file": "music/battle.drums2.ogg",
-          "role": "critical",
-          "description": "double-time hats, fills"
+          "description": "the same band through a wall"
         }
       },
-      "source": "original synthesis, tools/audio/render_music.py",
-      "license": "original work for REVOLUSYON (project-owned)",
-      "replace": "drop files with the same names in public/audio/music; keep loopSeconds, bpm and the 16-bar grid, stems phase-aligned, seamless loop"
+      "source": "ElevenLabs Music (eleven_music_v2_5), cut by tools/audio/cut_loop.py",
+      "license": "made with ElevenLabs on the project account: check that the plan covers use in a game before release",
+      "replace": "python tools/audio/cut_loop.py <song> battle",
+      "produced": true
     },
     "menu": {
       "bpm": 98,
