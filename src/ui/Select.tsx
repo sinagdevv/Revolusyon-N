@@ -9,11 +9,12 @@ import { sound } from '@/engine/sound';
 import { voice } from '@/voice';
 import { audio, music } from '@/audio';
 import { CAST, fighter, type Cat, type Fighter, type Move } from '@/battle/rules/cast';
-import { canFight } from '@/battle/rules/rules';
+import { canFight, KITS } from '@/battle/rules/rules';
 import { mirrored, next, START, useMatch, type Level, type Match } from '@/state/match';
 import type { Drill } from '@/training/scenario';
 import { useProgress } from '@/training/progress';
 import { CafeSigns } from './CafeSigns';
+import { SkillIcon } from './icons/SkillIcon';
 import { StageSelect } from './stages/StageSelect';
 import { last as lastStage } from './stages/last';
 
@@ -27,11 +28,13 @@ const turns = (n: number) => `${n} turn${n === 1 ? '' : 's'}`;
 /** arrow keys move between the buttons of a row */
 function arrows(e: React.KeyboardEvent<HTMLElement>) { const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return; const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button')], i = all.indexOf(document.activeElement as HTMLButtonElement); if (i < 0) return; e.preventDefault(); e.stopPropagation(); all[(i + d + all.length) % all.length].focus(); }
 
+/** the icon library is keyed by rules-kit skill id; the card's cast data has none, so match by name, else by position */
+const sid = (f: Fighter, m: Move) => { const k = KITS[f.id]?.moves ?? []; return (k.find(x => x.name === m.name || x.own === m.name) ?? k.filter(x => (x.cat as string) === m.cat)[f.moves.filter(x => x.cat === m.cat).indexOf(m)])?.id ?? ''; };
 function Moves({ f }: { f: Fighter }) {
   const [cat, setCat] = useState<Cat>('attack');
   return <div className="moves">
     <div role="tablist" aria-label="Moves" onKeyDown={arrows}>{CATS.map(([c, label]) => <button key={c} role="tab" id={`t-${c}`} aria-selected={cat === c} aria-controls="moves" tabIndex={cat === c ? 0 : -1} onFocus={() => setCat(c)} onClick={() => { sound.hover(); setCat(c); }}>{label}</button>)}</div>
-    <ul id="moves" role="tabpanel" aria-labelledby={`t-${cat}`}>{f.moves.filter(m => m.cat === cat).map(m => <li key={m.name}><h4>{m.name}</h4><p className="num">{[TAGS[m.tag], m.dmg ? `${m.dmg}${m.hits ? ` × ${m.hits}` : ''} damage` : '', m.lock ? `Locks ${turns(m.lock)}` : ''].filter(Boolean).join(', ')}</p><p>{m.text}</p></li>)}</ul>
+    <ul id="moves" role="tabpanel" aria-labelledby={`t-${cat}`}>{f.moves.filter(m => m.cat === cat).map(m => <li key={m.name}><span className="mico"><SkillIcon fighter={f.id} skill={sid(f, m)} state="available" size={44} /></span><h4>{m.name}</h4><p className="num">{[TAGS[m.tag], m.lock ? `Locks ${turns(m.lock)}` : ''].filter(Boolean).map(s => <span key={s}>{s}</span>)}{m.dmg ? <b className="dmg">{m.dmg}{m.hits ? ` × ${m.hits}` : ''}<small> damage</small></b> : null}</p><p>{m.text}</p></li>)}</ul>
   </div>;
 }
 

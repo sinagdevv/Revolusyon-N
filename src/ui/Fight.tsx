@@ -13,6 +13,7 @@ import { Radial } from './radial/Radial';
 import { HealthBar } from './hud/HealthBar';
 import { Crest } from './hud/Crest';
 import { icon } from './pixels';
+import './intro.css';
 import { Session } from '@/training/session';
 import { ControlsKey } from './training/Controls';
 import { TrainingHud } from './training/TrainingHud';
@@ -23,6 +24,7 @@ const css = (o: Record<string, string | number>) => o as React.CSSProperties;
 export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => void; onMenu: () => void }) {
   const { phase, S, hp, seat, caption, spot, replay, turns } = useStore(b.view), floats = useRef<HTMLDivElement>(null), hits = useRef<HTMLDivElement>(null), call = useRef<HTMLDivElement>(null), locks = useRef<HTMLDivElement[]>([]), drag = useRef<[number, number] | null>(null), main = useRef<HTMLButtonElement>(null);
   useEffect(() => { const m = b.marks = new Marks(floats.current!, hits.current!, call.current!, locks.current, () => useSettings.getState().reducedMotion); m.warm(); return () => { m.clear(); b.marks = null; }; }, [b]);
+  const reduced = useSettings(s => s.reducedMotion);
   useEffect(() => { main.current?.focus({ preventScroll: true }); }, [phase, seat]);
   // the radial wheel stays mounted for a moment after planning ends, so it can close smoothly
   const layout = useSettings(s => s.skillLayout), [shown, setShown] = useState(phase === 'plan');
@@ -45,7 +47,7 @@ export function Fight({ b, onFighters, onMenu }: { b: Battle; onFighters: () => 
     {[0, 1].map(i => <div key={i} ref={d => { if (d) locks.current[i] = d; }} className="overhead" hidden={!plan} aria-label={`${b.names[i]}: locked skills`}>
       {plan && <>{i !== seat && has(S.f[i], 'smoke') && <b>Locks hidden</b>}{i !== seat && !has(S.f[i], 'smoke') && <div>{Object.entries(S.f[i].locks).map(([id, n]) => { const q = id === 'allsp' ? null : move(S, i, id); return <span key={id} title={`${q?.name ?? 'Every Special'}: locked ${n} more turn${n > 1 ? 's' : ''}`}><img src={icon(id, q?.cat ?? 'Special')} alt={q?.name ?? 'Every Special'} width={26} height={26} />{n}</span>; })}</div>}{!!S.f[i].reel && <b>Reeling</b>}</>}</div>)}
 
-    {phase === 'intro' && <>{card && (spot === 0 || spot === 1) && <div className="intro" key={spot} data-side={spot} style={css({ '--c': b.colors[spot] })}><p>{who(spot)}</p><h2>{card.name}</h2>{card.title && <h3>{card.title}</h3>}</div>}<button className="back skip" onClick={() => b.skipIntro()}>Skip</button></>}
+    {phase === 'intro' && <>{card && (spot === 0 || spot === 1) && <div className="intro" key={spot} data-side={spot} style={css({ '--c': b.colors[spot] })}><p>{who(spot)}</p><h2>{card.name}</h2>{card.title && <h3>{card.title}</h3>}</div>}{spot === 2 && <div className={`faceoff${reduced ? ' calm' : ''}`} aria-hidden><span className="n">{b.names[0]}</span><span className="vs">VS</span><span className="n">{b.names[1]}</span><span className="laban">LABAN!</span></div>}<button className="back skip" onClick={() => b.skipIntro()}>Skip</button></>}
     {phase === 'cover' && <div className="cover" style={css({ '--c': b.colors[seat] })} role="dialog" aria-label={`Pass to Player ${seat + 1}`}><h2>Pass to Player {seat + 1}</h2><p>Player {2 - seat}, look away while {b.names[seat]} picks.</p><button ref={main} className="btn main" onClick={() => b.ready()}>I&apos;m Player {seat + 1}</button><button className="back" onClick={onMenu}>Leave the fight</button></div>}
     {layout === 'radial' ? shown && <Radial key={`${S.turn}-${seat}`} b={b} open={plan} onLeave={onMenu} /> : plan && <Deck key={`${S.turn}-${seat}`} b={b} caption={caption} onLeave={onMenu} />}
     {phase === 'replay' && <button className="back skip" onClick={() => b.skipReplay()}>Skip replay</button>}

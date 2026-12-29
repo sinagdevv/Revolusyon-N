@@ -25,6 +25,8 @@ const SEATS: Record<string, Seat> = {
   'mayor-bulsa': { x: 2.72, z: -.52, rest: sit(.66, { lean: .02, thighL: [.6, -.1, 1], thighR: [-.6, -.1, 1], armL: [.75, -.8, .45], armR: [-.75, -.8, .45] }), pose: 'Approved', view: -.1 },
   'tomas-tagay': { x: 3.45, z: .7, turn: .55, pose: 'BottomsUp', view: -.15 },
 };
+/** short hover reactions (played ~1s, then back to idle) */
+const REACT: Record<string, string> = { 'marites': 'FanGust', 'promptita': 'PhoneFlash', 'lola-volta': 'MechaIdle', 'mayor-bulsa': 'Approved', 'boy-bakal': 'Overtime' };
 interface Who { id: string; m: FighterModel; seat: Seat; rest?: Rest; sit: Spring; turn: Spring; lit: Spring; home: number; posing: number; shade: THREE.Mesh; tall: number }
 
 /** Character select: everyone round an ihawan in the barangay at night. */
@@ -32,7 +34,7 @@ export class Barangay implements Stage {
   readonly scene = new THREE.Scene(); readonly who: Who[] = []; hover: string | null = null; private chosen: string | null = null; private own: { dispose(): void }[] = []; private ground: WetGround;
   private fireLight = lamp('#ff7a30', 40, 10.5, [0, 1.25, .45]); private spot = new THREE.SpotLight('#fff', 0, 9, .42, .7, 1.2); private flames: THREE.Mesh[] = []; private fu = { tm: { value: 0 }, br: { value: brushSheet() } };
   private smoke: THREE.InstancedMesh; private embers: THREE.InstancedMesh; private puffs: number[] = []; private sparks: { a: number; x: number; z: number; s: number }[] = []; private o = new THREE.Object3D(); private col = new THREE.Color();
-  private pos = new Spring3(); private look = new Spring3(); private goal = new THREE.Vector3(); private goalLook = new THREE.Vector3(); private fov = new Spring(40); private lean = new THREE.Vector2(); private pointer = new THREE.Vector2(); private intro = 0; private near = new Spring(0); private dead = false; private v = new THREE.Vector3();
+  private pos = new Spring3(); private look = new Spring3(); private goal = new THREE.Vector3(); private goalLook = new THREE.Vector3(); private fov = new Spring(40); private lean = new THREE.Vector2(); private pointer = new THREE.Vector2(); private intro = 0; private near = new Spring(0); private dead = false; private punch = 0; private prevHover: string | null = null; private v = new THREE.Vector3();
 
   static async load(e: Engine) {
     const [set, ...ms] = await Promise.all([loadModel('/models/scenes/barangay.glb'), ...CAST.map(f => FighterModel.load(f.id)), fontsReady()] as const) as unknown as [Awaited<ReturnType<typeof loadModel>>, ...FighterModel[]];
@@ -59,11 +61,11 @@ export class Barangay implements Stage {
   }
   private onMove = (e: PointerEvent) => { this.pointer.set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); };
   /** call when this becomes the screen. `arrive` comes out of the alley at a run */
-  enter(arrive: boolean) { this.e.post.reset(.1, 160, 34, this.e.cam); this.intro = arrive && !this.e.settings.reducedMotion ? 0 : 1; this.hover = null; this.chosen = null; this.near.set(0); this.wide(this.e.cam); if (this.intro === 0) { this.goal.set(.1, 1.8, 19); this.goalLook.y += .5; } this.pos.set(this.goal); this.look.set(this.goalLook); if (this.intro === 0) this.pos.push(0, 0, -11); for (const w of this.who) { w.m.tint(false); w.sit.set(1); w.turn.set(0); w.posing = 0; w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: 0 }); } }
+  enter(arrive: boolean) { this.e.post.reset(.1, 160, 34, this.e.cam); this.intro = arrive && !this.e.settings.reducedMotion ? 0 : 1; this.hover = null; this.chosen = null; this.near.set(0); this.wide(this.e.cam); if (this.intro === 0) { this.goal.set(.1, 1.8, 19); this.goalLook.y += .5; } this.pos.set(this.goal); this.look.set(this.goalLook); if (this.intro === 0) this.pos.push(0, 0, -11); for (const w of this.who) { w.m.tint(false); w.sit.set(1); w.turn.set(0); w.posing = 0; w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random() }); } }
   /** Glides to a fighter, who gets up, turns round and shows off; null goes back to the whole ring. */
   choose(id: string | null) {
     const old = this.who.find(w => w.id === this.chosen), w = this.who.find(w => w.id === id); if (old && old !== w) { old.m.play(old.seat.clip ?? 'Idle', { loop: true, fade: .4 }); old.posing = 0; old.m.tint(false); }
-    this.chosen = w ? w.id : null; this.hover = null; if (w && w !== old) w.posing = w.m.play(w.seat.pose, { fade: .35 }) + .5;
+    this.chosen = w ? w.id : null; this.hover = null; if (w && w !== old) this.punch = 1; if (w && w !== old) w.posing = w.m.play(w.seat.pose, { fade: .35 }) + .5;
   }
   tint(id: string, on: boolean) { this.who.find(w => w.id === id)?.m.tint(on); }
   /** the fighter under a point of the window, given as -1..1 */
@@ -81,10 +83,10 @@ export class Barangay implements Stage {
       w.turn.to(on ? face * .92 : 0, .8, dt); w.m.root.rotation.y = w.home + w.turn.x; const s = clamp(w.sit.to(on ? 0 : 1, .75, dt), 0, 1); w.lit.to(a ? 1 : sel ? -.2 : 0, .3, dt); w.m.light(clamp(w.lit.x, -.25, 1));
       // whoever was sitting steps clear of the seat
       const f = w.rest && w.seat.rest!.hips < .8 ? (1 - s) * .42 : 0; w.m.root.position.set(w.seat.x + Math.sin(w.m.root.rotation.y) * f, 0, w.seat.z + Math.cos(w.m.root.rotation.y) * f);
-      if (w.posing > 0 && (w.posing -= dt) <= 0) w.m.play('Idle', { loop: true, fade: .3 }); w.m.update(dt); w.rest?.apply(smooth(s), t + w.home * 3);
+      if (this.hover !== this.prevHover) { const h = this.who.find(x => x.id === this.hover); if (h && !this.chosen && h.posing <= 0 && REACT[h.id]) { h.m.play(REACT[h.id], { fade: .25 }); h.posing = 1; } } if (w.posing > 0 && (w.posing -= dt) <= 0) w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: .3 }); w.m.update(dt); w.rest?.apply(smooth(s), t + w.home * 3);
       const away = sel && !on ? blocks(cam.position, sel.m.root.position, w.m.root.position) || closer(cam, sel.m.root.position, w.m.root.position) : false; w.m.root.visible = w.shade.visible = !(away && nk > .35);
     }
-    const lit = sel ?? this.who.find(w => w.id === this.hover); if (lit) { const p = lit.m.root.position; this.spot.color.set(CAST.find(f => f.id === lit.id)!.color).lerp(this.col.set('#fff'), .45); v.set(p.x, 4.2, p.z).lerp(cam.position, .35); this.spot.position.lerp(v, Math.min(1, dt * 12)); this.spot.target.position.lerp(this.v.set(p.x, .9, p.z), Math.min(1, dt * 12)); } this.spot.intensity += ((lit && this.intro > .3 ? 15 : 0) - this.spot.intensity) * Math.min(1, dt * 7);
+    this.prevHover = this.hover; const lit = sel ?? this.who.find(w => w.id === this.hover); if (lit) { const p = lit.m.root.position; this.spot.color.set(CAST.find(f => f.id === lit.id)!.color).lerp(this.col.set('#fff'), .45); v.set(p.x, 4.2, p.z).lerp(cam.position, .35); this.spot.position.lerp(v, Math.min(1, dt * 12)); this.spot.target.position.lerp(this.v.set(p.x, .9, p.z), Math.min(1, dt * 12)); } this.spot.intensity += ((lit && this.intro > .3 ? 15 : 0) - this.spot.intensity) * Math.min(1, dt * 7);
     // fire, embers, smoke
     if (!still) this.fu.tm.value = t % 600; const fl = still ? 1 : .9 + .1 * Math.sin(t * 11) * Math.sin(t * 7.3) + .06 * Math.sin(t * 23); this.fireLight.intensity = 46 * fl * (1 - nk * .35); this.fireLight.position.x = Math.sin(t * 9) * .04 * m; const yaw = Math.atan2(cam.position.x, cam.position.z - .35); for (const f of this.flames) { f.rotation.y = yaw; f.scale.set(1 - nk * .25, 1 - nk * .5, 1); }
     const { o, col } = this, N = Math.ceil(this.sparks.length * set.particles); this.embers.count = still ? 0 : N; this.sparks.forEach((p, i) => { p.a = (p.a + dt * (.16 + p.s * .2)) % 1; o.position.set(p.x * .4 + Math.sin(p.a * 9 + i) * .22 * p.a + p.a * p.a * .7, .75 + p.a * 3.4, .35 + p.z * .8); o.quaternion.copy(cam.quaternion); o.rotateZ(i + t); o.scale.set(.028, .012, 1).multiplyScalar((1 - p.a) * (.7 + p.s)); o.updateMatrix(); this.embers.setMatrixAt(i, o.matrix); }); this.embers.instanceMatrix.needsUpdate = true;
@@ -92,10 +94,10 @@ export class Barangay implements Stage {
     // camera
     this.lean.lerp(still ? v.set(0, 0, 0) as unknown as THREE.Vector2 : this.pointer, Math.min(1, dt * 2.4)); this.wide(cam); let fov = clamp(40 * (1 + (1.6 / cam.aspect - 1) * .28), 38, 58);
     if (sel) {
-      const p = sel.seat, big = sel.tall > 2 ? sel.tall / 1.95 : 1, a = p.view, wide = cam.aspect > 1.05, half = Math.tan(19 / 57.3), D = (wide ? 3.5 : 5.0) * big, dx = Math.sin(a), dz = Math.cos(a), side = wide ? half * D * cam.aspect * .4 : 0, drop = wide ? .1 : half * D * .5; fov = 38;
+      const p = sel.seat, big = sel.tall > 2 ? sel.tall / 1.95 : 1, a = p.view, wide = cam.aspect > 1.05, half = Math.tan(19 / 57.3), D = (wide ? 3.5 : 5.0) * big, dx = Math.sin(a), dz = Math.cos(a), side = wide ? half * D * cam.aspect * .4 : 0, drop = wide ? .1 : half * D * .5; fov = 38 - this.punch * 5;
       this.goal.set(p.x + dx * D + dz * side, .98 * big - drop + .12, p.z + dz * D - dx * side); this.goalLook.set(p.x + dz * side, .92 * big - drop, p.z - dx * side);
     }
-    this.goal.x += (Math.sin(t * .21) * .16 + this.lean.x * (sel ? .1 : .45)) * m; this.goal.y -= this.lean.y * (sel ? .05 : .16) * m; const T = still ? .01 : this.intro < 1 && !sel ? 2.4 : 1.15; this.pos.to(this.goal, T, dt); this.look.to(this.goalLook, T, dt); cam.position.copy(this.pos.at); cam.position.y = Math.max(.25, cam.position.y); cam.fov = this.fov.to(fov, T, dt); cam.lookAt(this.look.at); cam.updateProjectionMatrix();
+    this.goal.x += (Math.sin(t * .21) * .16 + this.lean.x * (sel ? .1 : .45)) * m; this.goal.y -= this.lean.y * (sel ? .05 : .16) * m; const T = still ? .01 : this.intro < 1 && !sel ? 2.4 : 1.15; this.pos.to(this.goal, T, dt); this.look.to(this.goalLook, T, dt); cam.position.copy(this.pos.at); cam.position.y = Math.max(.25, cam.position.y); this.punch = Math.max(0, this.punch - dt * 1.2); cam.fov = this.fov.to(fov, T, dt); cam.lookAt(this.look.at); cam.updateProjectionMatrix();
     u.zoom.value = set.screenFx && !still ? clamp(-this.pos.speed.z * .004 - .012, 0, .05) : 0; this.ground.on = set.quality !== 'low'; this.ground.reflect(e.gl, this.scene, cam);
   }
   dispose() { if (this.dead) return; this.dead = true; removeEventListener('pointermove', this.onMove); this.who.forEach(w => w.m.dispose()); this.ground.dispose(); this.smoke.dispose(); this.embers.dispose(); this.own.forEach(o => o.dispose()); }
