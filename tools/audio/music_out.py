@@ -221,6 +221,7 @@ def run(TRACKS, which):
                                'replace': 'drop files with the same names in public/audio/music; keep loopSeconds, bpm and the 16-bar grid, stems phase-aligned, seamless loop'}
     if 'stingers' in which:
         for k, (dur, fn, usage, rt, wet) in STINGERS.items():
+            if man['stingers'].get(k, {}).get('produced'): continue
             x = stinger(dur, fn, rt + (.5 if dur > 2 else 0), wet, cut=.9 if k == 'ko_break' else None)
             encode(x, OUT / f'{k}.ogg'); print(f'{k}: {dur}s peak {peak_db(x):.1f}', flush=True)
             man['stingers'][k] = {'file': f'music/{k}.ogg', 'duration': dur, 'usage': usage, 'source': SRC, 'license': LIC,

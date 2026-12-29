@@ -329,4 +329,4 @@ def one(who):
 
 if __name__ == '__main__':
     with Pool(4) as pool: done = dict(pool.map(one, sys.argv[1:] or list(FILMS), 1))
-    mp = OUT / 'music.manifest.json'; man = json.loads(mp.read_text()); man['scores'] = {**man.get('scores', {}), **done}; mp.write_text(json.dumps(man, indent=2))
+    mp = OUT / 'music.manifest.json'; man = json.loads(mp.read_text()); man['scores'] = {**man.get('scores', {}), **{k: v for k, v in done.items() if not man.get('scores', {}).get(k, {}).get('produced')}}; mp.write_text(json.dumps(man, indent=2))

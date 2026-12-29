@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import type { Engine } from '@/engine/engine';
 import { WetGround } from '@/engine/ground';
 import { paint, rng } from '@/engine/paint';
-import { music } from '@/audio';
 import type { FighterModel } from '../show/model';
 import { Bolt, type Flight, glow, Haze, nameplate, panorama, rain, ring, strokes, Swarm } from './parts';
 import { at, mix, out, Shoot, soft, V } from './shoot';
@@ -42,7 +41,7 @@ export class Mecha extends Shoot {
 
   protected take(t: number) {
     const u = this.e.post.u, tall = this.tall, k = t - S.hero; this.beats('far', [.35, S.road + .5], () => this.sfx('stage.train_far', .6)); this.once('key', .72, () => { this.sfx('ui.press'); this.sfx('stage.neon_buzz'); }); this.once('horn', S.road + .1, () => this.sfx('fx.horn', .8)); this.once('charge', S.road + .45, () => this.sfx('super.charge'));
-    this.once('strike', S.strike, () => { this.sfx('super.impact'); this.sfx('m.lola-volta.beam'); this.jolt(.26, .26); }); this.beats('lock', LOCK, i => { this.sfx('hit.medium', .9, .8 + i * .08); this.sfx('armor', .7); this.jolt(.08 + i * .012, .05); }); this.once('mecha', S.rise, () => this.sfx('m.lola-volta.mecha')); this.once('eye', S.eye + .1, () => { this.sfx('ui.spot'); this.sfx('stage.neon_buzz'); }); this.once('hero', S.hero, () => { this.sfx('ground.impact'); this.sfx('hit.slam'); this.jolt(.2, .16); }); this.once('name', S.hero + .5, () => { this.sfx('ground.impact'); music.stinger('confirm.lola-volta'); this.jolt(.15, .12); });
+    this.once('strike', S.strike, () => { this.sfx('super.impact'); this.sfx('m.lola-volta.beam'); this.jolt(.26, .26); }); this.beats('lock', LOCK, i => { this.sfx('hit.medium', .9, .8 + i * .08); this.sfx('armor', .7); this.jolt(.08 + i * .012, .05); }); this.once('mecha', S.rise, () => this.sfx('m.lola-volta.mecha')); this.once('eye', S.eye + .1, () => { this.sfx('ui.spot'); this.sfx('stage.neon_buzz'); }); this.once('hero', S.hero, () => { this.sfx('ground.impact'); this.sfx('hit.slam'); this.jolt(.2, .16); }); this.once('name', S.hero + .5, () => { this.sfx('ground.impact'); this.jolt(.15, .12); });
     const day = t >= S.road; this.street.visible = this.ground.mesh.visible = this.sky.visible = day; this.rain.visible = day; this.rain.material.uniforms.t.value = t; this.rain.material.uniforms.k.value = .5; this.bolts.forEach(b => { b.mesh.visible = false; }); this.arcs.forEach(b => { b.mesh.visible = false; }); this.ring.visible = false; this.lamp1.visible = false; this.sparks.mesh.visible = t >= S.strike && t < S.feet || t >= S.feet && t < S.eye; this.steam.mesh.visible = t >= S.strike && t < S.rise; this.sparks.mesh.count = t < S.feet ? 260 : 80; this.hide = null; this.impact(S.strike, .9);
     const far = (n: number) => { const q = Math.sin(t * 5.1 + n * 2) + Math.sin(t * 13.7 + n); return Math.max(0, q - 1.1) * 1.4; }, sky = far(1), M = this.sky as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; M.material.color.setScalar(1 + sky * .7);
 

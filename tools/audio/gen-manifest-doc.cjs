@@ -11,7 +11,7 @@ Generated from \`public/audio/sfx/sfx.manifest.json\` and \`public/audio/music/m
 
 **Exception: temporary AI recordings.** The human grunts \`f.<fighter>.grunt.light|heavy|hurt|fall\` and the blows \`hit.flesh.light|medium|heavy\` were made with ElevenLabs (\`eleven_text_to_sound_v3\`) on the project account and cut by \`tools/audio/cut_takes.py\`. They are placeholders: check the plan's terms before release, or record people and run the same tool on a folder of takes (\`boy-bakal.light.wav\`, \`boy-bakal.hurt.wav\`, …). \`render_sfx.py\` leaves them alone. Who makes a sound, and when, is decided in \`src/voice/grunts.ts\`; they follow the Voices volume.
 
-**Exception: produced music.** \`battle\` was made with ElevenLabs Music (\`eleven_music_v2_5\`) on the project account; the song is \`tools/audio/masters/battle.mp3\`, cut by \`tools/audio/cut_loop.py\`. Check that the plan covers use in a game before release (https://elevenlabs.io/music-terms).
+**Exception: produced music.** All the music that plays was made with ElevenLabs Music (\`eleven_music_v2_5\`) on the project account; the songs are in \`tools/audio/masters/\`. \`cut_loop.py\` cuts the loops, \`cut_score.py\` fits the eight \`film.*\` scores, and \`cut_stings.py\` cuts the short hits from the same songs. Check that the plan covers use in a game before release (https://elevenlabs.io/music-terms).
 
 ## How to replace an asset
 1. Keep the same **id** and **file name** (e.g. \`public/audio/sfx/hit.heavy.1.ogg\`). Ogg Opus, 48 kHz; mono for SFX (stereo for ambience beds and music).
@@ -21,7 +21,7 @@ Generated from \`public/audio/sfx/sfx.manifest.json\` and \`public/audio/music/m
 5. No code change is needed anywhere.
 
 ## Replace first (human composer / sound designer)
-Music: all \`*.hook\` stems, \`menu.atmos\`, \`select.street\`, \`victory\`, \`defeat\`, \`confirm.*\` stingers (the guitar, kulintang/gong, bandurria and brass voices are DSP approximations).
+Music: nothing that plays is synthesised any more (\`lock_tension\`, \`critical_in\` and \`return_plan\` still are, and are not used).
 SFX: \`f.*.hurt\`, \`f.*.win\` and the Karaoke Night squeal and Marites' whispers (synthetic formant "voices"); all \`amb.*\` beds (stylised, not recorded); foley (footsteps, cloth, paper, liquid); many move sounds share a template per move kind and differ by material/prop/weight, so expect gain and EQ tuning after a first listen.
 
 ## Music

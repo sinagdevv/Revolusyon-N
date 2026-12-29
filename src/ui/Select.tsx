@@ -50,13 +50,13 @@ export function Select({ e, alley, cafe, town, arenas, onLeave }: { e: Engine; a
     const came = last.current;
     if (where === 'alley') { e.swap(alley); alley.enter(came === null || came === 'arenas'); sound.ambience('night'); music.play('menu', 'mode'); }
     if (where === 'cafe' && cafe) { e.swap(cafe, 1.1); cafe.enter(came === 'alley'); sound.ambience('night'); music.play('menu', 'mode'); }
-    if (where === 'town' && town) { const on = came === 'alley' || came === 'cafe'; e.swap(town, on ? 1.1 : .9); town.enter(on); sound.ambience('barangay'); music.play('select', 'select'); }
+    if (where === 'town' && town) { if (e.stage !== town) { const on = came === 'alley' || came === 'cafe'; e.swap(town, on ? 1.1 : .9); town.enter(on); } /* else: walked in from the café, and already there */ sound.ambience('barangay'); music.play('select', 'select'); }
     if (where === 'arenas') { if (!arenas) return; const { p1, p2 } = useMatch.getState(); void arenas.fighters(p1!, p2!); e.swap(arenas); arenas.enter(lastStage.id); }
     const t = setTimeout(() => { last.current = where; }); return () => { clearTimeout(t); if (where === 'arenas') arenas?.leave(); };
   }, [where, e, alley, cafe, town, arenas]);
   useEffect(() => { if (arenas) arenas.picked = m.step === 'ready'; }, [m.step, arenas, inArena]);
   useEffect(() => { if (inArena || !town) return; town.choose(seen); if (seen) town.tint(seen, twin); }, [seen, twin, town, inArena]);
-  useEffect(() => { if (cafe) cafe.nextReady = !!town; }, [cafe, town]);
+  useEffect(() => { if (cafe) cafe.gate = town; }, [cafe, town]);
   useEffect(() => { if (town) town.hover = over; }, [over, town]);
   useEffect(() => { if (picking && over) voice.hover(over); else voice.hoverEnd(); }, [over, picking]);
   useEffect(() => { if (m.step === 'p1') voice.announce('select', .6, 90000); return () => voice.hoverEnd(); }, [m.step]);

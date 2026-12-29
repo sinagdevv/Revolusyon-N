@@ -29,10 +29,10 @@ export class Engine {
   private apply(s: Settings) {
     this.gl.shadowMap.enabled = s.shadows && s.quality !== 'low'; this.post.brush = s.quality === 'low' ? 0 : s.quality === 'medium' ? .09 : .11; this.post.samples = s.quality === 'low' || matchMedia('(pointer:coarse)').matches ? 0 : s.quality === 'medium' ? 2 : 4; this.auto = 1; this.size();
   }
-  /** Hands the screen to another scene: the old picture dissolves in brush strokes while the new one is already moving. */
-  swap(to: Stage, seconds = 1) { if (this.stage && this.stage !== to) this.brush(seconds); this.stage = to; }
+  /** Hands the screen to another scene: the old picture dissolves in brush strokes while the new one is already moving. `plain`: a bare fade, for two pictures that match */
+  swap(to: Stage, seconds = 1, plain = false) { if (this.stage && this.stage !== to) this.brush(seconds, plain); this.stage = to; }
   /** the same brush-stroke wipe without changing stage: call right before changing what a stage shows */
-  brush(seconds = 1) { const s = this.settings.reducedMotion; this.post.hold(s); this.wipe = 0; this.wipeFor = s ? .3 : seconds; }
+  brush(seconds = 1, plain = false) { const s = this.settings.reducedMotion; this.post.hold(s || plain); this.wipe = 0; this.wipeFor = s ? .3 : seconds; }
   /** draws these parts of a scene once where nobody sees it, so the driver has them ready */
   rehearse(scene: THREE.Scene, parts: THREE.Object3D[]) { const was: [THREE.Object3D, boolean, boolean][] = []; scene.children.forEach(o => { if (!(o as THREE.Light).isLight) { was.push([o, o.visible, o.frustumCulled]); o.visible = parts.includes(o); o.frustumCulled = false; } }); this.post.aim(); this.gl.render(scene, this.cam); this.gl.setRenderTarget(null); was.forEach(([o, v, f]) => { o.visible = v; o.frustumCulled = f; }); }
   /** builds a scene's shaders ahead of time, so its first frame doesn't stutter */
@@ -43,8 +43,9 @@ export class Engine {
     // then the meshes: drawn once, a few at a time, into a picture nobody sees
     const list: THREE.Object3D[] = [], culled: THREE.Object3D[] = []; scene.traverseVisible(o => { if ((o as THREE.Mesh).isMesh) list.push(o); }); const bg = scene.background; scene.background = null;
     for (const o of list) { o.visible = false; if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }
-    for (let i = 0; i < list.length; i += 4) { const some = list.slice(i, i + 4); some.forEach(o => { o.visible = true; }); const map = this.gl.shadowMap, was = map.needsUpdate; map.needsUpdate = true; this.post.aim(); this.gl.render(scene, this.cam); this.gl.setRenderTarget(null); map.needsUpdate = was; some.forEach(o => { o.visible = false; }); await rest(); }
-    list.forEach(o => { o.visible = true; }); culled.forEach(o => { o.frustumCulled = true; }); scene.background = bg;
+    for (let i = 0; i < list.length; i += 4) { const some = list.slice(i, i + 4), up: THREE.Object3D[] = [];   /* `up`: a part that hangs on another mesh only draws while that one is on */ some.forEach(o => { for (let p: THREE.Object3D | null = o; p && p !== scene; p = p.parent) if (!p.visible) { p.visible = true; if (!some.includes(p)) up.push(p); } }); const map = this.gl.shadowMap, was = map.needsUpdate; map.needsUpdate = true; this.post.aim(); this.gl.render(scene, this.cam); this.gl.setRenderTarget(null); map.needsUpdate = was; [...some, ...up].forEach(o => { o.visible = false; }); await rest(); }
+    list.forEach(o => { o.visible = true; }); { const map = this.gl.shadowMap, was = map.needsUpdate; map.needsUpdate = true; this.post.aim(); this.gl.render(scene, this.cam); this.gl.setRenderTarget(null); map.needsUpdate = was; }   // once all together: which shadow shaders are needed depends on the order things are drawn in
+    culled.forEach(o => { o.frustumCulled = true; }); scene.background = bg;
   }
   size() {
     const w = Math.max(1, this.canvas.clientWidth), h = Math.max(1, this.canvas.clientHeight), s = this.settings;
