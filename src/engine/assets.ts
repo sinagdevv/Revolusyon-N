@@ -5,9 +5,12 @@ import { useSettings } from '@/state/settings';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map<string, Promise<GLTF>>();
-let lite: boolean | undefined;
+let lite: boolean | undefined, select = false;
+/** Runs `start` (it must call FighterModel.load / loadModel synchronously, before its first await) with fighter URLs pointing at the light character-select tier. Scoped and synchronous, so no other load sees it. */
+export function inSelectTier<T>(start: () => T): T { select = true; try { return start(); } finally { select = false; } }
 // the Low preset uses 1024 px fighter textures (a quarter of the video memory); chosen once per session, when the first fighter is asked for
 function resolve(url: string) {
+  if (select && url.startsWith('/models/fighters/')) return url.replace('/fighters/', '/fighters-select/');
   if (url.startsWith('/models/fighters/')) { lite ??= (useSettings.getState() as { preset?: string }).preset === 'low'; if (lite) url = url.replace('/fighters/', '/fighters-1k/'); }
   return url;
 }
