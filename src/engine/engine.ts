@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import { Post } from './post';
 import { useSettings, type Settings } from '@/state/settings';
+import { AutoQuality, resolvePreset, type Preset, type Tier } from './perf/quality';
+
+/** fields Agent 3's settings add; every one may be missing, and then the engine behaves as before */
+type Perf = { preset?: Preset; fpsCap?: 30 | 60 | 0; post?: boolean };
+const NEUTRAL: Tier = { scale: 1, shadows: true, particles: 1, crowd: 1, post: true };
 
 /** One screen's 3D world. The engine keeps several alive so the camera can travel between them. */
 export interface Stage {
@@ -17,19 +22,37 @@ export class Engine {
   paused = false;
   stage: Stage | null = null; t = 0; private wipe = 1; private wipeFor = 1;
   /** measured frame time in ms, smoothed */
-  ms = 16; /** scenes are still loading, so slow frames say nothing about this machine */ loading = false; private last = 0; private auto = 1; private calm = 0; private wait = 2e4; private trying = false; private odd = false; private spare = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType }); private unsub: () => void; private ro: ResizeObserver;
+  ms = 16; /** scenes are still loading, so slow frames say nothing about this machine */ loading = false; private last = 0; private auto = 1; private calm = 0; private wait = 2e4; private trying = false; private odd = false; private spare = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType }); private unsub: () => void; private ro: ResizeObserver; private autoQ = new AutoQuality(); private lastPreset: Preset | undefined; private note: HTMLElement | null = null; private lostAt = 0;
+  /** the picture is being drawn by a software renderer (no real GPU) */ software = false;
 
   constructor(readonly canvas: HTMLCanvasElement) {
+    // capability check first, so a machine without WebGL2 gets a clear message instead of a blank canvas
+    if (!canvas.getContext('webgl2')) throw new Error('WebGL2 is not available in this browser');
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    try { const g = this.gl.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'), name = x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; this.software = /swiftshader|llvmpipe|basic render|software/i.test(name); } catch { /* unknown driver: assume a real GPU */ }
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lostAt = performance.now(); this.paused = true; this.say('The graphics driver reset. Restoring the picture…', 0); setTimeout(() => { if (this.lostAt) this.say('Graphics could not be restored. Reload the page, or lower Quality in Options.', 0); }, 6000); });
+    canvas.addEventListener('webglcontextrestored', () => { this.lostAt = 0; this.paused = false; this.size(); this.say(''); });
     this.gl.shadowMap.type = THREE.PCFShadowMap; this.gl.info.autoReset = false;
     this.post = new Post(this.gl, 0);
-    this.apply(useSettings.getState()); this.unsub = useSettings.subscribe(s => this.apply(s));
+    if (this.software) this.autoQ.reset('low');
+    this.apply(useSettings.getState()); if (this.software) this.say('No graphics card found, so the game runs at Low. You can change this in Options.', 8000); this.unsub = useSettings.subscribe(s => this.apply(s));
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(canvas);
     this.gl.setAnimationLoop(ts => this.frame(ts));
+    if (/[?&]perf/.test(location.search)) Object.assign(window, { __perf: { engine: this } });   // measurement hook (tools/perf), opt-in by URL
   }
   get settings() { return useSettings.getState(); }
+  /** the quality tier in force: the chosen preset, Auto's current rung, or (no preset set) full */
+  get tier(): Tier { const p = (this.settings as Settings & Perf).preset; return !p ? NEUTRAL : resolvePreset(p === 'auto' ? this.autoQ.tier : p); }
+  /** a short notice over the picture; empty text clears it. ms 0 keeps it until cleared */
+  private say(text: string, ms = 0) {
+    if (!text) { this.note?.remove(); this.note = null; return; }
+    if (!this.note) { const n = this.note = document.createElement('div'); n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;max-width:min(560px,90vw);padding:10px 16px;background:#000c;color:#fff;font:14px/1.4 system-ui,sans-serif;border-radius:6px;text-align:center;pointer-events:none'; (this.canvas.parentElement ?? document.body).append(n); }
+    this.note.textContent = text; if (ms) setTimeout(() => { if (this.note?.textContent === text) this.say(''); }, ms);
+  }
   private apply(s: Settings) {
-    this.gl.shadowMap.enabled = s.shadows && s.quality !== 'low'; this.post.brush = s.quality === 'low' ? 0 : s.quality === 'medium' ? .09 : .11; this.post.samples = s.quality === 'low' || matchMedia('(pointer:coarse)').matches ? 0 : s.quality === 'medium' ? 2 : 4; this.auto = 1; this.size();
+    const x = s as Settings & Perf, t = this.tier; if (x.preset !== this.lastPreset) { this.lastPreset = x.preset; this.autoQ.reset(this.software ? 'low' : 'high'); }
+    this.post.lite = !(t.post && (x.post ?? true));
+    this.gl.shadowMap.enabled = s.shadows && t.shadows && s.quality !== 'low'; this.post.brush = s.quality === 'low' ? 0 : s.quality === 'medium' ? .09 : .11; this.post.samples = s.quality === 'low' || matchMedia('(pointer:coarse)').matches ? 0 : s.quality === 'medium' ? 2 : 4; this.auto = 1; this.size();
   }
   /** Hands the screen to another scene: the old picture dissolves in brush strokes while the new one is already moving. `plain`: a bare fade, for two pictures that match */
   swap(to: Stage, seconds = 1, plain = false) { if (this.stage && this.stage !== to) this.brush(seconds, plain); this.stage = to; }
@@ -53,17 +76,23 @@ export class Engine {
   once() { if (this.stage) { this.gl.shadowMap.needsUpdate = true; this.stage.update(.001, this.t); this.post.render(this.stage.scene, this.cam); } }
   size() {
     const w = Math.max(1, this.canvas.clientWidth), h = Math.max(1, this.canvas.clientHeight), s = this.settings;
-    const d = Math.min(devicePixelRatio || 1, PIXELS[s.quality]) * s.scale * this.auto;
+    const d = Math.min(devicePixelRatio || 1, PIXELS[s.quality]) * s.scale * this.tier.scale * this.auto;
     this.gl.setPixelRatio(d); this.gl.setSize(w, h, false); this.post.size(Math.max(2, w * d | 0), Math.max(2, h * d | 0));
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
   }
   private frame(ts: number) {
-    if (ts - this.last < 11.5) return;   // 60 to 75 frames a second is plenty; a 144 Hz screen would otherwise keep the graphics chip flat out
+    const cap = (this.settings as Settings & Perf).fpsCap;   // 60 / 30 / 0 (none); unset keeps the old ~75 fps ceiling
+    if (ts - this.last < (cap === undefined ? 11.5 : cap ? 1000 / cap - 1.5 : 0)) return;   // 60 to 75 frames a second is plenty; a 144 Hz screen would otherwise keep the graphics chip flat out
     const raw = ts - this.last, dt = Math.min(.1, Math.max(0, raw / 1000)); this.last = ts; this.t += dt;
     if (!this.stage || this.paused) return;
     this.gl.info.reset(); this.gl.shadowMap.autoUpdate = false; this.gl.shadowMap.needsUpdate = this.odd = !this.odd;   // shadows every other frame
     if (this.wipe < 1) this.wipe = Math.min(1, this.wipe + Math.min(dt, .04) / this.wipeFor); this.post.u.wipe.value = this.wipe; this.stage.update(dt, this.t); this.post.u.tm.value = this.t % 60; this.post.render(this.stage.scene, this.cam);
-    if (raw < 1000 && !(this.loading && raw > 45) && this.wipe >= 1) this.adapt(Math.min(raw, 33));   /* a hitch (first-use costs, a tab switch) is not a slow machine: each resize is itself a ~250 ms stall, so only sustained slowness may trigger one */
+    if (raw < 1000 && !(this.loading && raw > 45) && this.wipe >= 1) this.govern(raw);   /* a hitch (first-use costs, a tab switch) is not a slow machine: each resize is itself a ~250 ms stall, so only sustained slowness may trigger one */
+  }
+  /** Auto preset: the tier governor. Any other preset (or none): the resolution-only governor below. */
+  private govern(raw: number) {
+    if ((this.settings as Settings & Perf).preset !== 'auto') return this.adapt(Math.min(raw, 33));
+    if (this.autoQ.frame(raw)) { this.apply(this.settings); this.say(`Frame rate was low, so graphics dropped to ${this.autoQ.tier}. Change this in Options.`, 6000); }
   }
   /** Trades resolution for smoothness within a second when the machine can't keep up, and now and then tries to go back. */
   private adapt(raw: number) {
@@ -73,5 +102,5 @@ export class Engine {
       this.trying = false; this.auto = Math.max(.5, this.auto * Math.max(.65, Math.sqrt(18 / this.ms))); this.size(); this.calm = 0; this.ms = 17;
     } else if (this.auto < 1 && this.ms < 18.5 && this.calm > this.wait) { this.trying = true; this.auto = Math.min(1, this.auto * 1.2); this.size(); this.calm = 0; }
   }
-  dispose() { this.gl.setAnimationLoop(null); this.unsub(); this.ro.disconnect(); this.stage?.dispose(); this.post.dispose(); this.spare.dispose(); this.gl.dispose(); }
+  dispose() { this.say(''); this.gl.setAnimationLoop(null); this.unsub(); this.ro.disconnect(); this.stage?.dispose(); this.post.dispose(); this.spare.dispose(); this.gl.dispose(); }
 }
