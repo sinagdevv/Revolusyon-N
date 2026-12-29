@@ -90,3 +90,5 @@
 .card[data-f=tomas-tagay] .pick{border-radius:999px;background:radial-gradient(circle at 30% 30%,#ffd37a,#e8a21c)}
 @media(max-height:680px){.select .emblem{max-height:60px;flex-basis:44px}.select .card .head{min-height:80px}}
 @media(prefers-reduced-motion:reduce){.select .card *,.select .card::after{animation:none!important}}
+
+@media(max-height:820px){.select .emblem{flex:0 0 auto;min-height:0;height:clamp(40px,7dvh,64px);max-height:64px}}
