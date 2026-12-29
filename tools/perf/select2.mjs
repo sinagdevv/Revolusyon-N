@@ -11,11 +11,12 @@ const br = await chromium.launch({ executablePath: CHROME, headless: false, args
 const pg = await br.newPage({ viewport: { width: VW, height: VH } });
 pg.on('pageerror', e => console.log('PAGEERR', String(e).slice(0, 200)));
 const clickSign = async label => { await pg.waitForTimeout(500); await pg.screenshot({ path: `${out}/dbg.png` }); console.log('buttons:', await pg.evaluate(() => [...document.querySelectorAll('button')].map(b => (b.getAttribute('aria-label') || b.textContent) + ':' + b.style.visibility).join(' | '))); await pg.waitForFunction(l => { const b = document.querySelector(`button[aria-label="${l}"]`); return b && b.style.visibility === 'visible'; }, label, { timeout: 120000 }); await pg.evaluate(l => document.querySelector(`button[aria-label="${l}"]`).click(), label); };
-await pg.goto(`http://localhost:${process.env.PORT ?? 3000}/`, { timeout: 240000 }); await pg.waitForTimeout(6000);
-await pg.evaluate(() => [...document.querySelectorAll('button')].find(b => /Huss/.test(b.getAttribute('aria-label') ?? '') || /Huss/.test(b.textContent ?? '') || b.className === 'sign')?.click());
+await pg.goto(`http://localhost:${process.env.PORT ?? 3000}/`, { timeout: 240000 }); for (let i = 0; i < 40; i++) { await pg.waitForTimeout(1500); if (await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].find(b => /^skip$/i.test((b.textContent ?? '').trim())); if (b) { b.click(); return true; } return false; })) break; }
+await pg.waitForTimeout(3000);
+await pg.evaluate(() => [...document.querySelectorAll('button')].find(b => /Huss/.test(b.getAttribute('aria-label') ?? '') || /Huss/.test(b.textContent ?? ''))?.click());
 await pg.waitForTimeout(500); console.log(await pg.evaluate(() => [...document.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent).join(' | ')));
 await clickSign('Training, tutorial and free practice'); await pg.waitForTimeout(600); await clickSign('Training: free practice');
-await pg.waitForSelector('.roster', { timeout: 240000 }); await pg.waitForTimeout(5000);
+await pg.waitForTimeout(8000); await pg.screenshot({ path: `${out}/dbg2.png` }); console.log(await pg.evaluate(() => [...document.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent).join(' | '))); await pg.waitForSelector('.roster', { timeout: 60000 }); await pg.waitForTimeout(5000);
 const rect = sel => pg.evaluate(s => [...document.querySelectorAll(s)].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; }), sel);
 const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 const shot = async name => { const b = await pg.screenshot({ type: 'jpeg', quality: 70 }); await sharp(b).toFile(`${out}/${name}.jpg`); return b; };
