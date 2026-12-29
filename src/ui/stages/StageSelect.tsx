@@ -60,8 +60,8 @@ export function StageSelect({ arenas, onPick, onBack, locked }: { arenas: Arenas
     <picture className="stcover" aria-hidden="true"><source srcSet={`/stages/${shown}.webp`} type="image/webp" /><img src={`/stages/${shown}.jpg`} alt="" decoding="async" /></picture>
     <div className="shade" aria-hidden="true" />
     <div className="title" aria-live="polite"><p className="kick">Arena</p>
-      {random ? <><h2 key="r">Random</h2><p key="rp"><span>A stage chosen at the bell</span></p></>
-        : <><h2 key={shown}>{info.name}</h2><p key={shown + 'p'}><span>{info.location}</span><span>{info.time}</span>{info.weather && <span className="wx">{info.weather}</span>}</p></>}</div>
+      {random ? <h2 key="r">Random</h2>
+        : <><h2 key={shown}>{info.name}</h2><p key={shown + 'p'} className="sr">{[info.location, info.time, info.weather].filter(Boolean).join(', ')}</p></>}</div>
     <div ref={grid} className="grid" role="group" aria-label="Stages">
       <button ref={b => { cells.current[0] = b; }} className="tile dice" data-on={random ? '' : undefined} aria-pressed={random} aria-label="Random stage" tabIndex={random ? 0 : -1}
         onPointerEnter={e => { if (e.pointerType === 'mouse') go(0); }} onClick={() => { if (random) void confirm(); else go(0); }}><span className="art"><b key={rolled} data-roll={rolled ? '' : undefined} aria-hidden="true">?</b></span></button>
