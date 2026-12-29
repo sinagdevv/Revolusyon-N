@@ -57,7 +57,7 @@ function begin(S: Sim, i: 0 | 1, c: Cmd, ev: Ev[]) {
   if (c === 'L' && isQuick(f.mv) && f.con) q = mv(f.who, STRING[STRING.indexOf(f.mv!) + 1]);
   if (f.y === 0) f.face = o.x === f.x ? f.face : o.x > f.x ? 1 : -1;
   if (q.cd) { if ((f.cd[q.id] ?? 0) > 0) f.stack -= p === 'stock' ? 1 : 3; else if (p === 'scatter' && f.stack >= 3) f.stack = 0; else f.cd[q.id] = q.cd; if (passive(o) === 'rumor') stack(o, 1, S, ev, 0); }
-  f.meter -= q.cost; if (q.src.cost) f.hp = Math.max(1, f.hp - q.src.cost); const air = f.y > 0; set(f, 'atk'); f.mv = q.id; f.serial++; f.con = 0; f.armor = !!q.armor; if (!air) f.vx = 0; f.bt = [99, 99, 99, 99];
+  f.meter -= q.cost; if (q.src.cost) f.hp = Math.max(1, f.hp - q.src.cost); const air = f.y > 0; set(f, 'atk'); f.mv = q.id; f.serial++; f.con = 0; f.armor = !!q.armor; if (!air) f.vx = 0; // a chord's first button stays on record so the second, a few frames later, can still turn the move into the chord
   if (q.lvl === 3 && !air && p === 'temper' && f.stack >= 3) { f.stack = 0; f.armor = true; } if (q.act === 'grab' && p === 'tipsy' && f.stack >= 3) f.armor = true;
   if (q.act === 'burst') { f.burst = 0; f.inv = 14; f.combo = f.taken = f.air = 0; f.y = 0; f.vy = 0; ev.push({ k: 'burst', i }); }
   if (q.cost > 0) { S.stop = Math.max(S.stop, q.lvl >= 6 ? 38 : 14); ev.push({ k: 'super', i, mv: q.id }); } if (q.act === 'gen') ev.push({ k: 'type', i, mv: q.id }); ev.push({ k: 'start', i, mv: q.id });
@@ -156,9 +156,9 @@ function act(S: Sim, i: 0 | 1, inp: number, ev: Ev[]) {
   }
   switch (f.st) {
     case 'idle': case 'walk': case 'back': case 'crouch': {
-      if (f.combo) f.combo = f.taken = f.air = 0; f.safe = false; f.face = o.x === f.x ? f.face : o.x > f.x ? 1 : -1; f.vx = 0;
+      if (f.combo) f.combo = f.taken = f.air = 0; f.safe = false; f.face = o.x === f.x ? f.face : o.x > f.x ? 1 : -1; const v0 = f.vx; f.vx = 0;
       if (tap.dash && !bound) { set(f, 'dash', 16); ev.push({ k: 'dash', i }); moved(); break; } if (tap.hop && !bound) { set(f, 'hop', 20); f.inv = 7; ev.push({ k: 'hop', i }); moved(); break; } if (tap.side && !fxOn(f, 'mecha')) { set(f, 'side', 26); ev.push({ k: 'side', i }); moved(); break; }
-      if (inp & KEY.up && !bound) { set(f, 'spring', 4); break; } const st: St = inp & KEY.down ? 'crouch' : inp & F ? 'walk' : inp & B ? 'back' : 'idle'; if (st !== f.st) { f.st = st; f.t = 0; } f.low = st === 'crouch' && !!(inp & B); if (st === 'walk') f.vx = f.face * .046 * slow; if (st === 'back') f.vx = -f.face * .036 * slow; break;
+      if (inp & KEY.up && !bound) { set(f, 'spring', 4); break; } const st: St = inp & KEY.down ? 'crouch' : inp & F ? 'walk' : inp & B ? 'back' : 'idle'; if (st !== f.st) { f.st = st; f.t = 0; } f.low = st === 'crouch' && !!(inp & B); const ease = Math.min(1, (f.t + 1) / 4);   /* 4 frames to full walking speed; half the speed is carried for 2 frames after letting go */ if (st === 'walk') f.vx = f.face * .046 * slow * ease; if (st === 'back') f.vx = -f.face * .036 * slow * ease; if (st === 'idle' && f.t < 3 && Math.abs(v0) < .05) f.vx = v0 * .5; break;
     }
     case 'dash': f.vx = f.face * .15 * slow * (f.t < 12 ? 1 : .5); if (inp & B && f.t > 6 || f.t >= f.n) set(f, 'idle'); break;
     case 'hop': f.vx = -f.face * (f.t < 13 ? .125 : .03); if (f.t >= f.n) set(f, 'idle'); break;

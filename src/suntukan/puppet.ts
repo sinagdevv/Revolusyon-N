@@ -1,5 +1,6 @@
 import type { Fighter } from '@/battle/show/fighter';
 import type { PoseName } from '@/battle/show/poses';
+import CONTACT from './contacts.json';
 import { leadOf, mv } from './moves';
 import { now, type Body, type Sim } from './sim';
 
@@ -17,6 +18,8 @@ const EXTRA: Record<string, Record<string, [string, number]>> = {
 const POSED: Record<string, [PoseName, PoseName]> = { quick: ['wind', 'jabR'], quick2: ['wind', 'jabL'], quick3: ['wind', 'elbow'], quick4: ['wind', 'kick'], mid: ['low', 'upper'], heavy: ['over', 'smash'], late: ['wind', 'round'], grab: ['wind', 'grab'], parry: ['guard', 'parry'], airlight: ['fly', 'kick'], airheavy: ['over', 'axe'], bonus: ['low', 'upper'], burst: ['low', 'call'] };
 
 /** Turns one side of the rules into a moving fighter. It watches for a change of state and picks the clip or pose that shows it. */
+/** where the blow really lands in a clip (0 to 1), measured from the model's own animation by tools/suntukan-contact.mjs; the look's guess if it was not measured */
+export const contactOf = (who: string, clip: string, guess: number) => { const c = (CONTACT as Record<string, number>)[`${who}/${clip}`]; return c === undefined ? guess : Math.min(.9, Math.max(.22, c)); };
 export class Puppet {
   private st = ''; private serial = -1; private swung = true; private wait = false; private pose = 0; private last = 0;
   constructor(readonly f: Fighter) {}
@@ -26,7 +29,7 @@ export class Puppet {
   private hold(clip: string, lead = .1, hit = .5) { return this.f.own(clip, { lead, hit, hold: true, stop: true }); }
   private loop(clip: string, rate = 1) { const f = this.f, d = this.len(clip); if (!d) return; f.own(clip, { lead: d * .05, hit: .05, hold: true }); f.model.play(clip, { loop: true, fade: .08, at: d * .05, rate }); }
   private m(clip: string) { const c = `Mecha${clip}`; return this.f.mecha && this.len(c) ? c : clip; }
-  private clipOf(id: string): [string, number] | undefined { const f = this.f, c = (f.mecha && f.look.mecha?.clips[id]) || EXTRA[f.who]?.[id]; return c && this.len(c[0]) ? c : f.look.clips[id]; }
+  private clipOf(id: string): [string, number] | undefined { const f = this.f, c = (f.mecha && f.look.mecha?.clips[id]) || EXTRA[f.who]?.[id]; const r = c && this.len(c[0]) ? c : f.look.clips[id]; return r && [r[0], contactOf(f.who, r[0], r[1])]; }
   /** `dt` is the time the rules have moved on, `real` the time that passed. True on the frame a swing starts to cut the air. */
   sync(S: Sim, i: 0 | 1, dt: number, real: number): boolean {
     const f = this.f, b = S.f[i], still = S.stop > 0; f.x = b.x; f.y = b.y; f.face = b.face; f.mecha = (b.fx.mecha ?? 0) > 0; f.z = b.st === 'side' ? Math.sin(Math.PI * Math.min(1, b.t / 26)) * .8 : 0; let cut = false;
