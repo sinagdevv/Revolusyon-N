@@ -51,7 +51,7 @@ try {
   for (let i = 0; i < N; i++) { const b = Buffer.from(await ev(`film.frame(${i / FPS},${1 / FPS},${preview ? .8 : .95})`), 'base64'); if (!ff.stdin.write(b)) await new Promise(r => ff.stdin.once('drain', r)); } ff.stdin.end(); await ended;
   if (!preview) {
     const enc = ['-an', '-c:v', 'libx264', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'], run = a => { const r = spawnSync(FF, ['-y', '-loglevel', 'error', ...a], { stdio: 'inherit' }); if (r.status) throw new Error('ffmpeg failed'); };
-    run(['-i', master, '-t', String(loop), ...enc, '-crf', '26', 'public/video/intro.mp4']);
+    run(['-i', master, '-t', String(loop), ...enc, '-crf', '29', 'public/video/intro.mp4']);
     // the fire goes round without a seam: its last second fades into its first
     run(['-ss', String(loop), '-i', master, '-filter_complex', '[0:v]split[a][b];[a]trim=0:3,setpts=PTS-STARTPTS[h];[b]trim=3:4,setpts=PTS-STARTPTS[t];[h]split[h1][h2];[h1]trim=0:1,setpts=PTS-STARTPTS[s];[h2]trim=1:3,setpts=PTS-STARTPTS[m];[t][s]blend=all_expr=\'A*(1-T)+B*T\'[x];[x][m]concat=n=2,scale=1280:-2', ...enc, '-crf', '28', 'public/video/intro-fire.mp4']);
     run(['-i', 'public/video/intro-fire.mp4', '-frames:v', '1', '-q:v', '4', 'public/video/intro-fire.jpg']);

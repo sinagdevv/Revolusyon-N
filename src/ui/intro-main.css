@@ -18,5 +18,5 @@
 /* the way out: on through the title and the fire, and out over the city */
 .in[data-out]{pointer-events:none}.in[data-out] .in-world{transform:scale(3.4);opacity:0}.in[data-out] .in-title{transform:scale(3.2);opacity:0}.in[data-out] .in-load{opacity:0}
 
-@media(max-aspect-ratio:1/1){.in-title{font-size:25.5vw}}
+@media(max-aspect-ratio:1/1){.in-title{font-size:23.6vw}}
 @media(prefers-reduced-motion:reduce){.in[data-title] .in-title span{animation:none;opacity:1}.in-load i{animation:none}.in-film,.in-title,.in-world i{transition:none}.in-world{transition:opacity .5s}.in[data-out] :is(.in-world,.in-title){transform:none}}
