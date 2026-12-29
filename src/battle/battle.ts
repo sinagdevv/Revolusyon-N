@@ -19,6 +19,7 @@ import { Fx } from './show/fx';
 import { TWIN } from './show/looks';
 import { Poster } from './show/poster';
 import { Victory } from './show/victory';
+import { passiveFx } from './feedback/passiveFx';
 import { tally } from './rules/tally';
 import { Marks } from './show/marks';
 import { Cinema } from './ult/film';
@@ -60,7 +61,7 @@ export class Battle implements Stage {
   }
   private constructor(private e: Engine, private arena: Arena, readonly match: Match, private F: Fighter[], private G: Fighter[]) {
     this.cinema = new Cinema(e); this.street = arena.scene; this.before = new Set(this.street.children); this.pvp = match.mode === 'pvp'; this.afb = new AudioFeedback(this.feedback, !this.pvp); this.feedback.on(e => voice.onEvent(e, !!this.cinema.now)); voice.room(String(match.arena ?? '')); FighterModel.light(String(match.arena ?? '')); this.feedback.on(e => this.environment(e)); const K = F.map(f => kit(f.who)); this.names = K.map((k, i) => k.name + (K[0] === K[1] ? ` ${i + 1}` : '')) as [string, string]; this.colors = [K[0].color, mirrored(match) ? '#6fc4ff' : K[1].color];
-    this.fx = new Fx(e, this.street); const Kit = showKit(e, this.fx);
+    this.fx = new Fx(e, this.street); const Kit = showKit(e, this.fx); { const T = F.map(f => f.tones.map(c => c.clone().multiplyScalar(2))); passiveFx(this.feedback, this.fx, i => this.F[i].root.position, i => T[i]); }
     this.show = new Kit(F, false, { hit: (a, b, d, n, p, pw) => this.onHit(a, b, d, n, p, pw), shout: (i, s, t) => this.marks?.shout(s, this.colors[i], t), note: (i, s) => this.marks?.float(s, F[i].x, F[i].y + 2.15, { big: true, color: this.colors[i] }), clash: () => this.marks?.combo(this.show.combo, 'clashes', 0), trap: (o, x, s) => this.setTrap(o, x, s), jolt: k => { this.jolt = Math.max(this.jolt, k); }, event: e => { this.feedback.emit(e); }, guard: i => this.auras[i].guarded(false), done: () => this.onDone(), ko: () => { this.marks?.clear(); this.marks?.shout('K.O.!', '#ff3b30', .95); }, crown: i => this.crown(i), film: (i, id) => this.cinema.has(F[i].who, id), roll: (i, id) => this.roll(i, id) });
     this.gshow = new Kit(G, true); this.gshow.rate = PACE; for (const f of [...F, ...G]) this.street.add(f.root); G.forEach(f => f.show(false));
     this.auras = F.map((f, i) => { const a = new Aura(f, i, this.fx, this.colors[i]); this.street.add(a.root); this.own.push(a); return a; });
