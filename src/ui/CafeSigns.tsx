@@ -17,6 +17,5 @@ export function CafeSigns({ cafe, onPick, busy }: { cafe: Cafe; onPick: (g: Game
   const go = (id: Game) => { if (cafe.flying) return; sound.press(); setGone(true); busy(true); cafe.fly(id, () => { busy(false); onPick(id); }); };
   const arrows = (e: React.KeyboardEvent) => { if (!e.key.startsWith('Arrow')) return; e.preventDefault(); const i = GAMES.findIndex(([id]) => btns.current[id] === document.activeElement); btns.current[GAMES[i === 0 ? 1 : 0][0]]?.focus(); }, says = GAMES.find(g => g[0] === on);
   return <><nav aria-label="Game mode" onKeyDown={arrows}>{GAMES.map(([id, name, text]) => <button key={id} ref={b => { btns.current[id] = b; }} className="sign" aria-label={`${name}. ${text}`} onPointerEnter={() => light(id)} onPointerLeave={() => light(null)} onFocus={() => light(id)} onBlur={() => light(null)} onClick={() => go(id)} />)}</nav>
-    {!gone && <aside className="cafe-says" data-on={says ? '' : undefined} data-game={says?.[0]} aria-hidden="true"><b>{says ? INFO[says[0]][0] : ' '}</b><span>{says ? INFO[says[0]][1] + (touch && says[0] === 'suntukan' ? ' Needs a keyboard.' : '') : ' '}</span></aside>}
     {gone && <div className="cafe-go" data-game={on ?? undefined} aria-hidden="true" />}</>;
 }

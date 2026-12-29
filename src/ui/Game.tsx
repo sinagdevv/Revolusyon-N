@@ -23,6 +23,9 @@ import { Subtitles } from './Subtitles';
 import { Suntukan } from './Suntukan';
 import { NavOverlay } from './menu/NavOverlay';
 import { useGamepadNav } from './menu/useGamepadNav';
+import { LoadingBar } from './menu/Loading';
+import { fightLoad, sceneLoad } from './menu/loadSource';
+import { HintayanPause } from './menu/Pause';
 import { ControlsGuide, quickStartSeen } from './onboarding/QuickStart';
 import { presetPatch } from './settings/presets';
 import { tierLabel, useTier } from './settings/tier';
@@ -32,8 +35,8 @@ const SIGNS: [SignId, string][] = [['options', 'Options'], ['start', 'Huss it ou
 
 export function Game() {
   const root = useRef<HTMLElement>(null), closing = useRef(false), done = useRef(() => {}), host = useRef<HTMLDivElement>(null), eng = useRef<Engine | null>(null), city = useRef<Crossing | null>(null), btns = useRef<Partial<Record<SignId, HTMLButtonElement | null>>>({});
-  const [screen, setScreen] = useState<Screen>('loading'), [intro, setIntro] = useState<'on' | 'leaving' | 'done'>('on'), [open, setOpen] = useState(false), [tries, setTries] = useState(0), [alley, setAlley] = useState<Alley | null>(null), [cafe, setCafe] = useState<Cafe | null>(null), [town, setTown] = useState<Barangay | null>(null), [arenas, setArenas] = useState<Arenas | null>(null), [engine, setEngine] = useState<Engine | null>(null), ready = useRef(false), broken = useRef(false), step = useMatch(m => m.step), [fight, setFight] = useState<Battle | Brawl | null>(null), bout = useRef<Battle | Brawl | null>(null), [tipped, setTipped] = useState(false), game = useMatch(m => m.game), mode = useMatch(m => m.mode);
-  useGamepadNav(screen !== 'fight');
+  const [screen, setScreen] = useState<Screen>('loading'), [intro, setIntro] = useState<'on' | 'leaving' | 'done'>('on'), [open, setOpen] = useState(false), [tries, setTries] = useState(0), [alley, setAlley] = useState<Alley | null>(null), [cafe, setCafe] = useState<Cafe | null>(null), [town, setTown] = useState<Barangay | null>(null), [arenas, setArenas] = useState<Arenas | null>(null), [engine, setEngine] = useState<Engine | null>(null), ready = useRef(false), broken = useRef(false), step = useMatch(m => m.step), [fight, setFight] = useState<Battle | Brawl | null>(null), bout = useRef<Battle | Brawl | null>(null), [tipped, setTipped] = useState(false), game = useMatch(m => m.game), mode = useMatch(m => m.mode), [paused, setPaused] = useState(false);
+  useGamepadNav(screen !== 'fight' || paused);
 
   // the intro film has the machine to itself: the crossing isn't drawn, and the next scenes don't load, until it ends
   const gate = () => { let go = () => {}; const done = new Promise<void>(r => { go = r; }), g = { yes: false, done, open: () => { g.yes = true; go(); } }; return g; }, opened = useRef<ReturnType<typeof gate>>(null!); opened.current ??= gate();
@@ -58,6 +61,10 @@ export function Game() {
     return () => { stop(); live = false; cancelAnimationFrame(raf); clearTimeout(later); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); sound.ambience(null); const c = city.current; bout.current?.dispose(); bout.current = null; setFight(null); city.current = null; eng.current = null; e.dispose(); c?.dispose(); l?.dispose(); k?.dispose(); b?.dispose(); a?.dispose(); e.gl.forceContextLoss(); cv.remove(); };
   }, [tries]);
 
+  // Hintayan pause: Esc (when nothing else wanted it) or the Pause button; the world stops while it is open
+  const hz = screen === 'fight' && fight instanceof Battle && fight.match.mode !== 'training';
+  useEffect(() => { if (!hz) { setPaused(false); return; } const on = () => setPaused(true), k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.repeat) setTimeout(() => { if (!e.defaultPrevented) on(); }); }; addEventListener('rev:pause', on); addEventListener('keydown', k); return () => { removeEventListener('rev:pause', on); removeEventListener('keydown', k); }; }, [hz]);
+  useEffect(() => { const e = eng.current; if (!paused || !e) return; e.paused = true; return () => { e.paused = false; }; }, [paused]);
   // everything is picked: build the fight in the arena that is already on screen, then cut to it
   useEffect(() => {
     if (step !== 'ready' || screen !== 'select' || !engine || !arenas) return; if (useMatch.getState().game === 'suntukan' && !tipped && !quickStartSeen()) return; let live = true; const m = useMatch.getState();
@@ -66,8 +73,8 @@ export function Game() {
     return () => { live = false; };
   }, [step, screen, engine, arenas, tipped]);
   const endFight = () => { const b = bout.current; bout.current = null; setFight(null); if (b) setTimeout(() => b.dispose(), 0); };
-  const toFighters = () => { const { mode, level, game } = useMatch.getState(); useMatch.getState().go({ ...START, step: 'p1', mode, level, game }); setScreen('select'); endFight(); music.play('select', 'select'); };
-  const toMenu = () => { back(); useMatch.getState().go(START); endFight(); };
+  const toFighters = () => { setPaused(false); const { mode, level, game } = useMatch.getState(); useMatch.getState().go({ ...START, step: 'p1', mode, level, game }); setScreen('select'); endFight(); music.play('select', 'select'); };
+  const toMenu = () => { setPaused(false); back(); useMatch.getState().go(START); endFight(); };
 
   const hover = (id: SignId | null) => { const c = city.current; if (!c || c.diving) return; if (id && c.hover !== id) sound.hover(); c.hover = id; };
   const press = (id: SignId) => { sound.press(); if (id === 'options') { closing.current = false; city.current!.focusOptions(true); return setOpen(true); } setScreen('diving'); sound.dive(); city.current!.dive(() => { setScreen(ready.current && !broken.current ? 'select' : 'error'); }); };
@@ -82,20 +89,20 @@ export function Game() {
     <h1 className="sr">Revolusyon</h1>
     <div ref={host} className="view" aria-hidden="true" data-off={screen === 'loading' || undefined} />
     {screen === 'menu' && intro !== 'on' && <nav aria-label="Main menu">{SIGNS.map(([id, label], i) => <button key={id} ref={b => { btns.current[id] = b; }} className="sign" aria-label={label} onPointerEnter={() => hover(id)} onPointerLeave={() => hover(null)} onFocus={() => hover(id)} onBlur={() => hover(null)} onKeyDown={e => arrows(e, i)} onClick={() => press(id)}><span aria-hidden="true">{label}</span></button>)}</nav>}
+    {screen === 'menu' && intro !== 'on' && !open && <p className="nav-hints solo" aria-hidden="true"><span><kbd>Arrows / D-pad</kbd> Choose</span><span><kbd>Enter / A</kbd> Confirm</span></p>}
     {open && <Options onReplay={replay} onLeave={() => { closing.current = true; city.current?.focusOptions(false); }} />}
     {/* the camera comes down over the crossing as the intro flies out of the fire */}
     {intro !== 'done' && screen !== 'error' && <Intro key={tries} ready={screen === 'menu'} onHeld={reveal} onLeave={() => { city.current?.reset(); setIntro('leaving'); }} onDone={() => setIntro('done')} />}
     {screen === 'error' && <div className="center" role="alert"><h2>The street didn&apos;t load</h2><p>Check your connection, and that this browser has 3D graphics (WebGL) turned on.</p><p>If this device cannot draw 3D well, Low settings use far less graphics power.</p><button className="btn" onClick={() => { useSettings.getState().set(presetPatch('low')); setScreen('loading'); setIntro('on'); setAlley(null); setCafe(null); setTown(null); setArenas(null); setTries(t => t + 1); }}>Use Low settings and try again</button><button className="btn main" onClick={() => { setScreen('loading'); setIntro('on'); setAlley(null); setCafe(null); setTown(null); setArenas(null); setTries(t => t + 1); }}>Try again</button></div>}
     {screen === 'select' && engine && alley && <Select e={engine} alley={alley} cafe={cafe} town={town} arenas={arenas} onLeave={back} />}
     {screen === 'fight' && fight && (fight instanceof Brawl ? <Suntukan b={fight} onFighters={toFighters} onMenu={toMenu} /> : <Fight b={fight} onFighters={toFighters} onMenu={toMenu} />)}
+    {hz && !paused && <button className="hz-btn" onClick={() => setPaused(true)}>Pause <kbd>Esc</kbd></button>}
+    {hz && paused && <HintayanPause onResume={() => setPaused(false)} onMenu={toMenu} />}
     {screen === 'select' && <NavOverlay />}
-    {screen === 'menu' && intro !== 'on' && !arenas && !broken.current && <Loading n={[alley, cafe, town, arenas].filter(Boolean).length} />}
+    {screen === 'select' && step === 'ready' && !fight && <LoadingBar {...fightLoad} center />}
+    {screen === 'menu' && intro !== 'on' && !arenas && !broken.current && <LoadingBar {...sceneLoad([alley, cafe, town, arenas].filter(Boolean).length)} />}
     {screen === 'select' && step === 'ready' && game === 'suntukan' && !tipped && !quickStartSeen() && <ControlsGuide first pvp={mode === 'pvp'} onClose={() => setTipped(true)} />}
     <Subtitles />
   </main>;
 }
 
-/** real progress: how many of the four scenes behind the menu are ready */
-function Loading({ n }: { n: number }) {
-  return <div className="boot" role="progressbar" aria-label="Loading the arenas" aria-valuemin={0} aria-valuemax={4} aria-valuenow={n}><span>Loading {['the alley', 'the café', 'the barangay', 'the arenas', 'the arenas'][n]}</span><i style={{ width: `${n * 25}%` }} /></div>;
-}
