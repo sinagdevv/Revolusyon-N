@@ -17,6 +17,7 @@ export class Post {
   private pPaint: THREE.ShaderMaterial; private pCopy: THREE.ShaderMaterial; private pBlur: THREE.ShaderMaterial; private pOut: THREE.ShaderMaterial;
   /** stroke size, 0 turns the paint filter off */
   brush = .3; private h = 4;
+  /** cheaper screen effects: the glow blurs are redrawn every other frame (they change slowly) */ lite = false; private skip = false;
   readonly u: Record<'px' | 'foc' | 'ldir' | 'near' | 'far' | 'flash' | 'zoom' | 'lines' | 'radial' | 'imp' | 'impRed' | 'tm' | 'fade' | 'tint' | 'bloom' | 'inkFar' | 'burst' | 'bc' | 'old' | 'wipe' | 'plain', THREE.IUniform>; private keep = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
 
   constructor(private gl: THREE.WebGLRenderer, samples: number) {
@@ -125,8 +126,8 @@ void main(){
     if (this.brush > .01) {
       this.pPaint.uniforms.t.value = this.a.texture; this.pPaint.uniforms.rad.value = this.brush * 9 * Math.max(.6, this.h / 900); this.run(this.pPaint, this.b);
     } else { this.pCopy.uniforms.t.value = this.a.texture; this.run(this.pCopy, this.b); }
-    const [p, q, r, s] = this.blur;
-    this.soften(this.b, p, 1 / p.width, 0, 1.05); this.soften(p, q, 0, 1 / p.height, 0); this.soften(q, r, 1.2 / r.width, 0, 0); this.soften(r, s, 0, 1.2 / r.height, 0);
+    const [p, q, r, s] = this.blur; this.skip = this.lite && !this.skip;
+    if (!this.skip) { this.soften(this.b, p, 1 / p.width, 0, 1.05); this.soften(p, q, 0, 1 / p.height, 0); this.soften(q, r, 1.2 / r.width, 0, 0); this.soften(r, s, 0, 1.2 / r.height, 0); }
     this.run(this.pOut, null);
   }
   dispose() { this.a.dispose(); this.b.dispose(); this.keep.dispose(); this.blur.forEach(r => r.dispose()); [this.pPaint, this.pCopy, this.pBlur, this.pOut].forEach(m => m.dispose()); this.quad.geometry.dispose(); }
