@@ -4,6 +4,7 @@ import { kit } from '@/battle/rules/rules';
 import type { FeedbackEvent } from '@/battle/feedback/events';
 import { useSettings } from '@/state/settings';
 import { Director, type Ask } from './director';
+import { gruntsFor, RANK, type GruntKind } from './grunts';
 import { CLIPS, MATCHUPS, POOLS, SKILL_CHANCE, SLOT, poolKey } from './lines';
 import type { Clip, Slot, Take, VoiceManifest } from './types';
 
@@ -26,6 +27,7 @@ export class VoiceSystem {
   manifest: VoiceManifest | null = null; dry = false;
   private dir = new Director(c => this.has(c)); private h = new Map<string, { stop: () => void }>(); private timers = new Set<number>(); private ready?: Promise<void>;
   private hoverT = 0; private idleT = 0; private banks = new Map<string, string[]>(); private seen = new Set<string>();
+  private mouth: ({ kind: GruntKind; at: number } | null)[] = [null, null]; private fell = '';
   /** ids of every line said, newest last: used by tests and the audition page */
   readonly log: { id: string; t: number }[] = [];
 
@@ -73,7 +75,7 @@ export class VoiceSystem {
   private done(id: string) { this.h.delete(id); useSubs.getState().drop(id); }
   private stop(id: string) { const h = this.h.get(id); h?.stop(); this.done(id); }
   /** cuts everything: leaving a fight, skipping an intro, returning to a menu */
-  stopAll() { for (const id of [...this.h.keys()]) this.stop(id); this.timers.forEach(t => clearTimeout(t)); this.timers.clear(); clearTimeout(this.hoverT); clearTimeout(this.idleT); this.dir.reset(); useSubs.getState().clear(); }
+  stopAll() { for (const id of [...this.h.keys()]) this.stop(id); this.timers.forEach(t => clearTimeout(t)); this.timers.clear(); clearTimeout(this.hoverT); clearTimeout(this.idleT); this.dir.reset(); this.mouth = [null, null]; this.fell = ''; useSubs.getState().clear(); }
 
   /** -- character selection -- */
   hover(who: string) {
@@ -97,7 +99,19 @@ export class VoiceSystem {
   /** sets the room the voices sound in: open air, a street, a hall */
   room(stage: string) { audio.setRoom(stage); }
   /** the confirmed-event stream: everything here is already public */
-  onEvent(e: FeedbackEvent, /** a film is on and has lines of its own */ film = false) {
+  onEvent(e: FeedbackEvent, /** a film is on and has lines of its own */ film = false) { this.lines(e, film); this.efforts(e, film); }
+  /** breath, yells and pain. They come after the lines, so somebody who has just started a sentence does not also grunt. */
+  private efforts(e: FeedbackEvent, film: boolean) {
+    const now = performance.now(), twin = e.fighters[0] === e.fighters[1];
+    for (const g of gruntsFor(e, film)) {
+      const who = e.fighters[g.seat], last = this.mouth[g.seat], since = last ? now - last.at : 1e9; if (!who || this.dir.live.some(l => l.clip.who === who && l.until > now)) continue;
+      if (last && (since < g.rest || since < 420 && RANK[g.kind] < RANK[last.kind])) continue;
+      if (g.kind === 'fall') { const once = `${e.turn}:${g.seat}`; if (this.fell === once) continue; this.fell = once; }   // knocked out and landing are one cry
+      const id = `f.${who}.grunt.${g.kind}`, o = { gain: g.gain, rate: twin && g.seat ? .92 : 1, solo: twin ? undefined : `f.${who}.grunt.` };
+      if (audio.play(audio.has(id) ? id : `f.${who}.hurt`, o)) this.mouth[g.seat] = { kind: g.kind, at: now };
+    }
+  }
+  private lines(e: FeedbackEvent, film: boolean) {
     const A = e.fighters[e.a], B = e.fighters[e.b], m = e.move, k = e.kind;
     switch (k) {
       case 'planStart': clearTimeout(this.idleT); this.idleT = window.setTimeout(() => { this.say({ who: e.fighters[Math.random() < .5 ? 0 : 1], slot: 'idle' }); }, 20000); break;

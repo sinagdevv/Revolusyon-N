@@ -37,10 +37,10 @@ Tracks (all D minor so any stem or stinger layers on any track): `menu` 98 BPM, 
 | mode signs (alley) | menu / `mode` | **same track**, percussion and the build layer fade in; no restart |
 | fighter select (barangay), stage | `select` | funk/hip-hop groove; `confirm.<fighter>` accent on the next 16th when a fighter is locked in |
 | spotlight intro, planning | battle / `plan` | steady groove + pad + light bass only (non-aggressive; make-up gain +5.6 dB because the sparse mix is ~10 LU quieter) |
-| both players locked | `locked` + `lock_tension` stinger | brief anticipation: perc/bass lift |
+| both players locked | `locked` | brief anticipation: perc/bass lift |
 | execution | `act` | drums, guitar, percussion, lead; hits duck the music |
-| return to planning | `plan` + `return_plan` stinger | settles back down over 0.8 s |
-| anyone ≤ 25 % HP | critical | `arp` + `drums2` layers join (other layers trimmed so loudness stays flat); `critical_in` stinger |
+| return to planning | `plan` | settles back down over 0.8 s |
+| anyone ≤ 25 % HP | critical | `arp` + `drums2` layers join (other layers trimmed so loudness stays flat) |
 | final blow | `over` + `ko_break` | music cut to almost nothing for the impact to breathe, then `victory`/`defeat` stinger (VS BOT: defeat if the player lost; PvP: always victory) into the winner poster |
 
 **Hidden information.** The music and every cue derive only from public state. `committed` carries a seat, never a choice; the lock-in sound and stinger are identical whatever was picked and for whichever seat; selecting a skill in the menu emits nothing on the feedback bus (verified in the browser: 0 events between choosing and locking); the bot's choice is made at lock time and never audible before the reveal. Marites' passive (she sees the *category*) remains the only intentional leak and is handled in the rules/UI as before.
@@ -49,13 +49,14 @@ Tracks (all D minor so any stem or stinger layers on any track): `menu` 98 BPM, 
 
 Events from the choreography (`show.ts` calls `this.ev(kind, …)`; ~40 former `sound.*` call sites are gone) are mapped by the pure function `cuesFor(event)`:
 
-- **Hit** → a power-scaled family (`hit.light/medium/heavy`) **plus** the attacker's own material layer (`f.<fighter>.hit.light|heavy`), optional `hit.counter`, `hit.grab`, `hit.launch`; later hits of a string (combo > 1, power < .6) drop to the soft `hit.multi` tick with a quieter material layer.
-- **Move signatures**: each swing/release/boost/trap/super plays `m.<fighter>.<move>` (falls back to a generic whoosh), so all 8 fighters' 100+ moves have their own sound.
-- Block (light/heavy + the defender's own `guard`), parry (+ the defender's `m.<id>.parry`, e.g. Lola's horn), dodge, sidestep, jump (take-off/over/land), clash, burst, armor, cancel, hustle, trap set/trigger, ground impact, wall splat, knockdown, K.O., double K.O.
-- **Passives**: `passive` events derived from the state change of a turn (not from guesses): gain → `f.<id>.passive_1/2/3` (escalating), full → `passive_max`, spent → `spend`.
+- **One event, one sound.** The user found the first version too busy (about 13 sounds a second in an exchange), so nothing whooshes on the way to a hit, and turns, passives, sidesteps and status changes are shown on screen, not chimed.
+- **Hit** → one recorded smack (`hit.flesh.light|medium|heavy`, by power). Only a big one (power ≥ .7) also gets weight under it (`hit.heavy`); an ordinary counter gets `hit.counter`. Later hits of a string are quieter. The rest of a blow is the people: `src/voice/grunts.ts`.
+- **Move signatures**: specials, projectiles, boosts, traps and supers play `m.<fighter>.<move>`. Ordinary attacks are silent until they land, block or miss.
+- Block (light/heavy), parry, dodge, miss, jump take-off, clash, burst, armor, cancel, hustle, trap set/trigger, hard ground impact, wall splat, knockdown, K.O., double K.O.: one sound each, the movement ones quiet.
+- **Passives**: only a full passive is heard (`passive_max`).
 - Gab's additional live-synth cues are kept as named fallbacks (`fx.gulp`, `fx.wail` per karaoke note, `fx.horn`, `fx.roll`, `fx.splash`, `fx.spot`).
 
-Layers for strong impacts: transient + body + material + low end + tail, mixed in the renderer; the runtime layers *families* (generic + fighter material) on top.
+Strong synthesised impacts still have transient + body + material + low end + tail, mixed in the renderer.
 
 ## 4. Character identities (all from implemented kits)
 Tomas — hollow monoblock chair, plastic creak, bottle clinks, liquid, flip-flop footsteps, comedic synthetic karaoke squeal. Promptita — digital corruption, original notification-style tones, glitch/bit-crush, synthetic creature (winged cat), pixels resolving into impacts; typing, glitch-fail, generate and twin sounds. Hoardencia — cake-container rattle, bag rustle, cart wheels, spinning projectiles, heavy grocery thuds; distinct stock *gain* vs *spend*. Mayor Bulsa — rubber-stamp thuds, briefcase latches, coins, paper; fund *spend*; `APPROVED!` is the biggest sound in the set. Suga-Roll — slot-reel ratchets, coins, phone taps, slipper slaps; three escalating Scatter cues, Free Spin flourish, Jackpot 777 finish. Boy Bakal — pipe resonance that brightens with Heat, hot-metal sizzle, construction impacts. Marites — whisper-like noisy formants (no words), fan snaps, washboard rasp, bubble pops, towel snaps. Lola Volta — e-bike motor whine, charge crackle and discharge, horn parry, tyre skid, mecha servo.

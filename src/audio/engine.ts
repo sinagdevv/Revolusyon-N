@@ -17,7 +17,7 @@ const ROOMS: Record<string, { len: number; wet: number; decay: number }> = {
   none: { len: .1, wet: 0, decay: 2 }, kanto: { len: .5, wet: .1, decay: 3 }, 'manila-bay': { len: .2, wet: .03, decay: 4 }, monumento: { len: .5, wet: .08, decay: 3 },
   'cubao-expo': { len: .6, wet: .1, decay: 2.6 }, datacenter: { len: .35, wet: .1, decay: 2.2 }, malacanan: { len: .9, wet: .12, decay: 2.4 },
 };
-export interface PlayOpts { gain?: number; rate?: number; delay?: number; pan?: number; power?: number }
+export interface PlayOpts { gain?: number; rate?: number; delay?: number; pan?: number; power?: number; /** cut off whatever is sounding whose id starts with this: one mouth, one sound */ solo?: string }
 
 /**
  * The game's one audio system. Five buses (music, combat, ui, ambience, voice) behind a master and a limiter, recorded sounds
@@ -27,7 +27,7 @@ export interface PlayOpts { gain?: number; rate?: number; delay?: number; pan?: 
 export class AudioEngine {
   ctx?: AudioContext; readonly legacy = new Legacy();
   sfx: SfxManifest | null = null; musicDef: MusicManifest | null = null;
-  private ann!: GainNode; private roomSend!: GainNode; private room!: ConvolverNode;
+  private ann!: GainNode; private cry!: GainNode; private roomSend!: GainNode; private room!: ConvolverNode;
   private master!: GainNode; private limiter!: DynamicsCompressorNode; private duckNode!: GainNode; private bus = {} as Record<Bus, GainNode>;
   private buffers = new Map<string, AudioBuffer>(); private pending = new Map<string, Promise<AudioBuffer | null>>(); private active: Voice[] = []; private lastAt = new Map<string, number>(); private lastVar = new Map<string, number>();
   private unsub?: () => void; private vis?: () => void; private ready?: Promise<void>; private amb: { key: string; src: AudioBufferSourceNode; gain: GainNode } | null = null; private ambWant: Air | null = null; private gone = false;
@@ -50,6 +50,7 @@ export class AudioEngine {
     this.bus.voice.disconnect(); this.bus.voice.connect(comp); comp.connect(this.master);
     this.room = c.createConvolver(); this.roomSend = g(); this.roomSend.gain.value = 0; comp.connect(this.roomSend); this.roomSend.connect(this.room); this.room.connect(this.master);
     this.ann = g(); this.ann.connect(this.bus.voice);
+    this.cry = g(); this.cry.connect(this.master); this.cry.connect(this.roomSend);   // grunts and yells: already levelled, and meant to jump out, so not through the speech compressor
     this.apply(useSettings.getState()); this.unsub = useSettings.subscribe(s => this.apply(s));
     this.legacy.attach(c, this.bus.combat, this.bus.ambience); this.legacy.ambience(this.ambWant);
     this.vis = () => { if (!this.ctx) return; if (document.hidden) void this.ctx.suspend(); else void this.ctx.resume(); }; document.addEventListener('visibilitychange', this.vis);
@@ -70,6 +71,7 @@ export class AudioEngine {
     const c = this.ctx; if (!c) return; const t = c.currentTime, on = s.muted ? 0 : 1;
     this.master.gain.setTargetAtTime(s.master * on, t, .03);
     for (const b of BUSES) this.bus[b].gain.setTargetAtTime(s[b], t, .03);
+    this.cry.gain.setTargetAtTime(s.voice * .85, t, .03);
     this.ann.gain.setTargetAtTime(s.announcer, t, .03);
   }
   node(b: Bus): GainNode { return this.bus[b]; }
@@ -104,11 +106,12 @@ export class AudioEngine {
     if (!buf) { void this.load(file); const f = FALLBACK[id]; if (f) f(this.legacy, o.power ?? 0); return !!f; }
     const dec = admit(this.active, id, def, { global: GLOBAL_VOICES }); if (!dec.ok) return false;
     for (const v of dec.steal) v.stop();
+    if (o.solo) for (const v of [...this.active]) if (v.id.startsWith(o.solo)) v.stop();
     this.lastAt.set(id, now); this.lastVar.set(id, k);
     const src = c.createBufferSource(), gain = c.createGain(), t = c.currentTime + (o.delay ?? 0), cents = def.pitchCents[0] + Math.random() * (def.pitchCents[1] - def.pitchCents[0]);
     src.buffer = buf; src.playbackRate.value = centsToRate(cents) * (o.rate ?? 1); gain.gain.value = dbToGain(def.gainDb) * (o.gain ?? 1);
     let out: AudioNode = gain; if (o.pan) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); gain.connect(p); out = p; }
-    src.connect(gain); out.connect(this.bus[def.bus]);
+    src.connect(gain); out.connect(def.bus === 'voice' ? this.cry : this.bus[def.bus]);
     const v: Voice = { id, priority: def.priority, started: now, stop: () => { try { gain.gain.cancelScheduledValues(c.currentTime); gain.gain.setTargetAtTime(0, c.currentTime, .008); src.stop(c.currentTime + .04); } catch { /* already ended */ } } };
     this.active.push(v); src.onended = () => { const i = this.active.indexOf(v); if (i >= 0) this.active.splice(i, 1); src.disconnect(); gain.disconnect(); if (o.pan) out.disconnect(); };
     src.start(t); this.note(id); return true;
