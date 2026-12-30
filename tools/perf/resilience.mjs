@@ -13,7 +13,7 @@ out.before = await probe();
 const lose = () => p.evaluate(() => { const e = window.__perf.engine, x = e.gl.getContext().getExtension('WEBGL_lose_context'); window.__x = x; x.loseContext(); });
 const restore = () => p.evaluate(() => window.__x.restoreContext());
 await lose(); await sleep(400); out.afterLoss1 = await probe(); await restore(); await sleep(2500); out.afterRestore1 = await probe();
-await lose(); await sleep(400); out.afterLoss2 = await probe(); await restore(); await sleep(2500); out.afterRestore2 = await probe();
+await lose(); await sleep(400); out.afterLoss2 = await probe(); await restore(); await sleep(2500); out.afterRestore2 = await probe(); await p.screenshot({ path: process.env.SHOT ?? 'restore.png' });
 // a hidden tab
 await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); }); await sleep(300);
 out.hidden = await probe();
