@@ -42,7 +42,7 @@ for (const id of ids.split(',')) {
       const name = await pg.evaluate(i => document.querySelectorAll('#moves li')[i].querySelector('h4').textContent, i);
       await pg.mouse.move(VW * .5, 4); await pg.waitForTimeout(1600);
       const base = await pg.screenshot({ type: 'jpeg', quality: 60 });
-      await pg.hover(`#moves li:nth-child(${i + 1})`).catch(() => {}); const fr = []; for (let k = 0; k < 3; k++) { await pg.waitForTimeout(600); fr.push(await pg.screenshot({ type: 'jpeg', quality: 60 })); }
+      await pg.hover(`#moves li:nth-child(${i + 1})`).catch(() => {}); const fr = []; for (let k = 0; k < 3; k++) { await pg.waitForTimeout(k ? 600 : 250); fr.push(await pg.screenshot({ type: 'jpeg', quality: 60 })); }
       rep.skills[`${tab}/${name}`] = Math.max(await motion(fr[0], fr[1]), await motion(fr[1], fr[2]));
       const t = await Promise.all(fr.map(b => sharp(b).resize(427, 240).toBuffer())); await sharp({ create: { width: 427 * 3, height: 240, channels: 3, background: '#000' } }).composite(t.map((input, k) => ({ input, left: k * 427, top: 0 }))).jpeg({ quality: 70 }).toFile(`${out}/${id}-skill-${tab}-${i}.jpg`);
     }
