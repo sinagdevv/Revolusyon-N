@@ -58,3 +58,8 @@
 .sign:not(.loose):active{animation:none;box-shadow:inset 0 0 0 999px #ffffff40,0 0 0 10px #ffd36acc;transition-duration:.06s}
 @keyframes sign-ring{50%{box-shadow:0 0 0 11px #ff5a4a33,0 0 48px 12px #ff5a4a55}}
 @media(prefers-reduced-motion:reduce){.sign:not(.loose):hover,.sign:not(.loose):focus-visible{animation:none}}
+
+/* character steps: the card owns the right side and the heads sit in the middle, so the rail hugs the title on the left and the mode tag leaves */
+.nav-ov:is([data-step=p1],[data-step=p2]) .nav-top{left:var(--pad);transform:none;align-items:flex-start}
+.nav-ov:is([data-step=p1],[data-step=p2]) .nav-chip{display:none}
+.nav-ov:is([data-step=p1],[data-step=p2]) .nav-crumbs{grid-template-columns:repeat(var(--n),clamp(72px,6.6vw,104px));font-size:clamp(13px,1.05vw,16px)}
