@@ -55,7 +55,9 @@ export class Victory {
   private bits: THREE.InstancedMesh; private pts: THREE.Points; private arcs: THREE.LineSegments; private arcA = new Float32Array(NA * SEG * 2 * 3);
   private bp = new Float32Array(NB * 3); private bv = new Float32Array(NB * 3); private bl = new Float32Array(NB); private bs = new Float32Array(NB * 3);
   private sp = new Float32Array(NS * 3); private sv = new Float32Array(NS * 3); private sl = new Float32Array(NS);
-  private look: Look = LOOK['suga-roll']; private cix = [0, 2]; private cols: THREE.Color[] = []; private t = 0; private arcT = 0; private fade = 0; private enter = 0; private who: Fighter | null = null; private pal: THREE.Color[] = []; private glT = 0; private spin = 0; private puffs: THREE.Sprite[]; private glow: THREE.Sprite; private pa = new Float32Array(NP * 3); private pipe: THREE.Object3D | null = null;
+  private look: Look = LOOK['suga-roll']; private cix = [0, 2]; private cols: THREE.Color[] = []; private t = 0; private arcT = 0; private fade = 0; private enter = 0; private who: Fighter | null = null; private pal: THREE.Color[] = []; private glT = 0; private spin = 0; private puffs: THREE.Sprite[]; private glow: THREE.Sprite; private pa = new Float32Array(NP * 3); private pipe: THREE.Object3D | null = null; private bottle: THREE.Object3D | null = null;
+  /** Tomas's toast: the clip has raised the bottle; a fountain of amber leaves its neck, using the pooled bits (no allocation) */
+  private splash() { this.bottle!.getWorldPosition(_w); _w.sub(this.group.position); const x = _w.dot(_r), z = _w.dot(_f), n = Math.min(this.bits.count, 14); for (let i = 0; i < n; i++) { this.spawnBit(i, false); const h = i * 3; this.bp[h] = x; this.bp[h + 1] = _w.y; this.bp[h + 2] = z; this.bv[h] = (Math.random() - .5) * 1.6; this.bv[h + 1] = 2 + Math.random() * 2; this.bv[h + 2] = (Math.random() - .5) * .8; this.bl[i] = 2.2; } }
   constructor(private cfg: () => Cfg) {
     this.canvas.width = this.canvas.height = S; this.map.colorSpace = THREE.SRGBColorSpace;
     this.emblem = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: this.map, transparent: true, depthWrite: false, opacity: 0, fog: false, toneMapped: false })); this.emblem.renderOrder = 8.6; this.emblem.frustumCulled = false;
@@ -76,7 +78,7 @@ export class Victory {
     const id = W.who, th = VICTORY[id]; if (!th || !LOOK[id]) return; this.who = W; this.look = LOOK[id]; this.pal = th.palette.map(c => new THREE.Color(c)); this.cix = id === 'hoardencia' ? [2, 1] : [0, 2]; const pal = th.palette, lk = this.look;
     const g = this.canvas.getContext('2d')!; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S); g.save(); lk.paint(g, S, pal); g.restore(); this.map.needsUpdate = true;
     this.bits.geometry = this.geos[lk.bit]; this.bits.count = 0; (this.pts.material as THREE.PointsMaterial).size = lk.sparkSize; this.arcs.visible = !!lk.arcs;
-    this.t = this.fade = this.enter = this.spin = 0; this.arcT = 0; this.bl.fill(0); this.sl.fill(0); this.pipe = id === 'boy-bakal' ? W.model.root.getObjectByName('Pipe') ?? null : null; this.pa.fill(0); this.group.visible = this.on = true; this.emblem.material.opacity = 0;
+    this.t = this.fade = this.enter = this.spin = 0; this.arcT = 0; this.bl.fill(0); this.sl.fill(0); this.pipe = id === 'boy-bakal' ? W.model.root.getObjectByName('Pipe') ?? null : null; this.pa.fill(0); this.bottle = id === 'tomas-tagay' ? W.model.root.getObjectByName('Bottle') ?? null : null; this.group.visible = this.on = true; this.emblem.material.opacity = 0;
     const c = this.cfg(); for (let i = 0; i < NB; i++) { this.bl[i] = 0; } this.spawnAll(c, true);
     const p = W.root.parent; if (p && this.group.parent !== p) p.add(this.group);
   }
@@ -131,7 +133,7 @@ export class Victory {
     // arcs: a few jagged bolts that jump every ~90 ms (steady when flashes are reduced)
     if (this.arcs.visible && !still) { this.arcT -= dt; if (this.arcT <= 0) { this.arcT = c.reducedFlash ? .5 : .09; const P = this.arcA; for (let a = 0; a < NA; a++) { let x = Math.cos(a * 0.9 + this.t * .3) * .9, y = .4 + Math.random() * 1.6, z = -.3; const tx = x + (Math.random() - .5) * 1.8, ty = y + (Math.random() - .5) * 1.6; for (let s = 0; s < SEG; s++) { const o = (a * SEG + s) * 6, f = (s + 1) / SEG, nx = x + (tx - x) / (SEG - s) + (Math.random() - .5) * .22, ny = y + (ty - y) / (SEG - s) + (Math.random() - .5) * .22; P[o] = _r.x * x + _f.x * z; P[o + 1] = y; P[o + 2] = _r.z * x + _f.z * z; P[o + 3] = _r.x * nx + _f.x * z; P[o + 4] = ny; P[o + 5] = _r.z * nx + _f.z * z; x = nx; y = ny; void f; } } (this.arcs.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true; } (this.arcs.material as THREE.LineBasicMaterial).opacity = this.fade * (c.reducedFlash ? .5 : .9); }
     // the winner's own motion: the clip has played to its peak; from here it creeps on, so the pose lives instead of freezing
-    if (!this.settled && this.t >= this.peak) { this.settled = true; W.model.pace(still ? 0 : .12); }
+    if (!this.settled && this.t >= this.peak) { this.settled = true; if (this.bottle && !still) this.splash(); W.model.pace(still ? 0 : .12); }
   }
   /** the clip's own length to its peak, set by the caller that starts the pose */
   peak = .5; private settled = false;
