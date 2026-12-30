@@ -100,3 +100,11 @@ fieldset.row legend{float:left;padding:0}
 .boot i{display:block;height:4px;margin-top:6px;background:var(--gold);transition:width .4s}
 .row small{display:block;font-size:13px;line-height:1.1;color:var(--dim)}
 .board footer{position:sticky;bottom:0;z-index:2;opacity:1;transform:none;margin:0 -48px 0 -14px;padding-inline:14px 48px;flex:none;padding:10px 0;background:#0c111f;box-shadow:0 -10px 12px #0c111f}
+
+/* select layout: header balanced (Back | title | Random) while no card is open; the roster centres, and re-centres in the space left of the card */
+.select:not([data-seen]) header{display:grid;grid-template-columns:1fr auto 1fr;gap:12px}
+.select:not([data-seen]) header>.back:first-child{justify-self:start}.select:not([data-seen]) header>.random{justify-self:end;grid-column:3}
+.select:not([data-seen]) header h2{text-align:center}
+.roster{left:50%;transform:translateX(-50%);transition:left .35s var(--ease-out)}
+.select[data-seen] .roster{left:calc((100vw - min(600px,46vw)) / 2)}
+@media(prefers-reduced-motion:reduce){.roster{transition:none}}
