@@ -30,7 +30,7 @@ export class Engine {
     if (!canvas.getContext('webgl2')) throw new Error('WebGL2 is not available in this browser');
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     try { const g = this.gl.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'), name = x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; this.software = /swiftshader|llvmpipe|basic render|software/i.test(name); } catch { /* unknown driver: assume a real GPU */ }
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); const now = performance.now(); if (this.lostBefore && now - this.lostBefore < 120e3 && !this.forceLow) { this.forceLow = true; this.apply(this.settings); this.say('The graphics driver reset twice, so graphics were lowered to Low.', 8000); } this.lostBefore = now; this.lostAt = now; this.say('The graphics driver reset. Restoring the picture…', 0); setTimeout(() => { if (this.lostAt) this.say('Graphics could not be restored. Reload the page, or lower Quality in Options.', 0); }, 6000); });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (this.dead) return; const now = performance.now(); if (this.lostBefore && now - this.lostBefore < 120e3 && !this.forceLow) { this.forceLow = true; this.apply(this.settings); this.say('The graphics driver reset twice, so graphics were lowered to Low.', 8000); } this.lostBefore = now; this.lostAt = now; this.say('The graphics driver reset. Restoring the picture…', 0); setTimeout(() => { if (this.lostAt && !this.dead) this.say('Graphics could not be restored. Reload the page, or lower Quality in Options.', 0); }, 6000); });
     canvas.addEventListener('webglcontextrestored', () => { this.lostAt = 0; this.size(); this.say(''); if (this.stage) void this.warm(this.stage.scene).catch(() => { /* shaders build on first draw instead */ }); });   // three.js re-creates its own GL state; the shaders and textures are rebuilt here before the first frame needs them
     this.gl.shadowMap.type = THREE.PCFShadowMap; this.gl.info.autoReset = false;
     this.post = new Post(this.gl, 0);
@@ -105,5 +105,6 @@ export class Engine {
       this.trying = false; this.auto = Math.max(.5, this.auto * Math.max(.65, Math.sqrt(18 / this.ms))); this.size(); this.calm = 0; this.ms = 17;
     } else if (this.auto < 1 && this.ms < 18.5 && this.calm > this.wait) { this.trying = true; this.auto = Math.min(1, this.auto * 1.2); this.size(); this.calm = 0; }
   }
-  dispose() { this.say(''); document.removeEventListener('visibilitychange', this.vis); this.gl.setAnimationLoop(null); this.unsub(); this.ro.disconnect(); this.stage?.dispose(); this.post.dispose(); this.spare.dispose(); this.gl.dispose(); }
+  /** set by dispose: a torn-down engine (React dev remount) must not report a context loss it caused itself */ private dead = false;
+  dispose() { this.dead = true; this.say(''); document.removeEventListener('visibilitychange', this.vis); this.gl.setAnimationLoop(null); this.unsub(); this.ro.disconnect(); this.stage?.dispose(); this.post.dispose(); this.spare.dispose(); this.gl.dispose(); }
 }
