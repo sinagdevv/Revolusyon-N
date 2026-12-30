@@ -23,12 +23,13 @@ const toSelect = async () => {
   
 };
 const pickFight = async (i, j) => {
-  const tiles = p.locator('.rtile:not(.rrand)'); await tiles.nth(i).click({ force: true }); await sleep(1500); await click(p.locator('.pick'), 'pick1'); await sleep(2500);
+  const tiles = p.locator('.rtile:not(.rrand)'); log('card1'); await tiles.nth(i).click({ force: true }); await sleep(4000); log('card1-wait'); await click(p.locator('.pick'), 'pick1'); await sleep(2500);
   await tiles.nth(j).click({ force: true }); await sleep(1500); await click(p.locator('.pick'), 'pick2'); await sleep(3000); await click(btn(/^Confirm/), 'arena'); log('waiting for fight');
   
 };
 await toSelect();
 R.beforeFight = await snap();
+if (process.env.TEXDIFF) await p.evaluate(() => { const T = Object.getPrototypeOf(window.__perf.engine.spare.texture), live = window.__live = new Map(), add = T.addEventListener; T.addEventListener = function (t, f, ...r) { if (t === 'dispose' && !live.has(this.uuid)) { const im = this.image; live.set(this.uuid, { name: this.name, cls: im?.constructor?.name, w: im?.width ?? im?.data?.width, h: im?.height, rt: !!this.isRenderTargetTexture, src: (im?.src ?? '').split('/').pop().slice(0, 40) }); const d = () => { live.delete(this.uuid); this.removeEventListener('dispose', d); }; add.call(this, 'dispose', d); } return add.call(this, t, f, ...r); }; });
 await pickFight(1, 6);
 await p.waitForFunction(() => window.__perf.engine.stage?.v?.phase, null, { timeout: 120000 }); R.fightStart = await snap();
 // in-page helpers: collect frame stats while the phase stays `name` (or ms elapse)
@@ -58,7 +59,7 @@ for (let i = 1; i <= N; i++) {
 R.cycles = [];
 for (let i = 1; i <= +(process.env.CYCLES ?? 4); i++) {   // leave to the menu and start a whole new fight: Battle.dispose + arena trim
   await p.evaluate(() => window.__wait('plan', 30000)); await sleep(500); await click(p.locator('.rquit button'), 'leave'); await sleep(300); await click(p.locator('.rquit button').first(), 'leave-confirm'); await sleep(4000);
-  log("tex@leave", (await snap()).tex); await toSelect(); log("tex@select", (await snap()).tex); await pickFight(i % 2 ? 1 : 6, i % 2 ? 6 : 1); await p.waitForFunction(() => window.__perf.engine.stage?.v?.phase, null, { timeout: 120000 }); await sleep(3000); await p.evaluate(() => window.gc?.()); await sleep(1000);
+  log("tex@leave", (await snap()).tex); if (process.env.TEXDIFF) { const d = await p.evaluate(() => { const g = {}; for (const v of window.__live.values()) { const k = [v.name || '-', v.cls, v.w + 'x' + v.h, v.rt ? 'RT' : '', v.src].join(' '); g[k] = (g[k] ?? 0) + 1; } return g; }); log('LIVE', i, JSON.stringify(d)); } await toSelect(); log("tex@select", (await snap()).tex); await pickFight(i % 2 ? 1 : 6, i % 2 ? 6 : 1); await p.waitForFunction(() => window.__perf.engine.stage?.v?.phase, null, { timeout: 120000 }); await sleep(3000); await p.evaluate(() => window.gc?.()); await sleep(1000);
   const s = await snap(); R.cycles.push({ n: i, ...s }); log('cycle', i, JSON.stringify(s)); writeFileSync(out, JSON.stringify(R, null, 1));
 }
 R.gpu = await p.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(x.UNMASKED_RENDERER_WEBGL); });

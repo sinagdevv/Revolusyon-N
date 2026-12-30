@@ -102,5 +102,5 @@ export class FighterModel {
   /** 0 as lit by the scene, 1 picked out */
   light(k: number) { for (const m of this.mats) if (!/Screen|Glow/.test(m.name)) m.emissiveIntensity = .1 + .24 * k; }
   update(dt: number) { this.mixer.update(dt); }
-  dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); this.mats.forEach(m => m.dispose()); this.ink?.dispose(); this.root.removeFromParent(); this.now = null; }
+  dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); this.meshes.forEach(m => m.skeleton.dispose());   /* each clone owns a bone texture */ this.mats.forEach(m => m.dispose()); this.ink?.dispose(); this.root.removeFromParent(); this.now = null; }
 }
