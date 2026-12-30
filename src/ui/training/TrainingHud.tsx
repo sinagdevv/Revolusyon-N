@@ -19,8 +19,9 @@ export function TrainingHud({ b, session, onFighters, onMenu }: { b: Battle; ses
   </>;
 }
 
-function Lesson({ session, v, plan, list, onMenu }: { b: Battle; session: Session; v: NonNullable<ReturnType<Session['store']['getState']>['tutorial']>; plan: boolean; list: boolean; onMenu: () => void }) {
-  const text = plan && (v.page || list) ? v.text : '', next = useRef<HTMLButtonElement>(null);
+function Lesson({ b, session, v, plan, list, onMenu }: { b: Battle; session: Session; v: NonNullable<ReturnType<Session['store']['getState']>['tutorial']>; plan: boolean; list: boolean; onMenu: () => void }) {
+  // the wheel already prints the coach line on itself: show it once, not twice
+  const onWheel = useStore(b.coach).hint?.text, text = plan && (v.page || list) && (list || v.text !== onWheel) ? v.text : '', next = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (v.page && plan) next.current?.focus({ preventScroll: true }); }, [v.page, plan, v.round, v.lesson]);
   return <aside className="tr tr-lesson" aria-label="Tutorial">
     <p className="tr-step"><b>Lesson {v.lesson + 1}/{v.of}</b><span>{v.title}</span></p>

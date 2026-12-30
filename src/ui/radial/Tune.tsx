@@ -25,9 +25,11 @@ const Sw = ({ on, set, children, title }: { on: boolean; set: () => void; childr
 /** The options of the skill that is prepared. Same controls, same effects, as the compact list: they all go through the Battle. */
 export function Tune({ b, who, prepared }: { b: Battle; who: number; prepared: Move | null }) {
   const { S, draft } = useStore(b.view), d = draft[who], f = S.f[who], full = b.full(who), q = prepared;
-  const showIC = q === null ? false : canIC(S, who);
-  return <aside className="rtune" aria-label="Skill options">
-    <h3>Tune</h3>
+  const showIC = q === null ? false : canIC(S, who), [open, setOpen] = useState(() => { try { return localStorage.getItem('rev.tune') !== '0'; } catch { return true; } });
+  const toggle = () => setOpen(o => { try { localStorage.setItem('rev.tune', o ? '0' : '1'); } catch { /* private mode: not remembered */ } return !o; });
+  return <aside className="rtune" aria-label="Skill options" data-collapsed={!open || undefined}>
+    <h3><button type="button" className="tfold" aria-expanded={open} onClick={toggle}>Tune <i aria-hidden="true">{open ? '\u2212' : '+'}</i></button></h3>
+    {open && <>
     {q?.flip && <Sw on={!!d.flip} set={() => b.patch(who, { flip: !d.flip })} title="Reverse the direction of this skill">Flip</Sw>}
     {q && isAttack(q) && f.fc > 0 && <Sw on={!!d.fc} set={() => b.patch(who, { fc: !d.fc })} title="If this attack leaves you behind, cancel its recovery">Free cancel {f.fc}</Sw>}
     {canWC(S, who) && <Sw on={!!d.wc} set={() => b.patch(who, { wc: !d.wc })} title="Spend 35 Burst to erase your disadvantage. No Movement or Defense next turn">Whiff cancel</Sw>}
@@ -35,5 +37,6 @@ export function Tune({ b, who, prepared }: { b: Battle; who: number; prepared: M
     {q?.dist && <label className="tdist"><span>Distance {full.dist.toFixed(1)} m</span><input type="range" min={q.dist[0]} max={q.dist[1]} step={.1} value={clamp(full.dist, q.dist[0], q.dist[1])} onChange={e => b.patch(who, { dist: +e.target.value })} /></label>}
     {q?.aim && <Dial label={q.aim === 'shot' ? 'Aim' : 'Direction'} v={full.aim} up={q.aim === 'up'} set={v => b.patch(who, { aim: v })} />}
     <Dial label="Drift when hit" v={d.di ?? ZERO} free set={v => b.patch(who, { di: v })} />
+    </>}
   </aside>;
 }
