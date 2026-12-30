@@ -21,7 +21,7 @@ const sleep = ms => p.waitForTimeout(ms), btn = (n, o) => p.getByRole('button', 
 const shot = n => p.screenshot({ path: `${out}${n}.png` }).then(() => log('shot', n)).catch(() => log('shot fail', n));
 const click = async (loc, what, tries = 30) => { for (let i = 0; i < tries; i++) { try { await loc.first().click({ timeout: 1500 }); return true; } catch { await sleep(500); } } log('NOCLICK', what); return false; };
 const ok = (n, c, d = '') => log(c ? 'PASS' : 'FAIL', n, d);
-const ev = f => p.evaluate(f), phase = () => ev(() => window.__perf.engine.stage?.view.getState().phase ?? null);
+const ev = (f, a) => p.evaluate(f, a), phase = () => ev(() => window.__perf.engine.stage?.view.getState().phase ?? null);
 const boot = async () => {
   await p.goto(base + '?perf=1'); await p.waitForFunction(() => window.__perf?.engine?.stage, null, { timeout: 120000 }); await p.waitForSelector('button[aria-label="Huss it out"]', { timeout: 120000 });
   await btn(/^Skip/).first().click({ force: true, timeout: 2000 }).catch(() => {}); await sleep(2500); await p.waitForFunction(() => window.__perf.engine.loading === false, null, { timeout: 180000, polling: 500 }); await sleep(1500);
@@ -49,7 +49,7 @@ const suntukanTick = async (side, n) => {
   if (held[side] && held[side] !== want) { await p.keyboard.up(held[side]); held[side] = null; } if (want && !held[side]) { await p.keyboard.down(want); held[side] = want; }
   if (s.gap <= 1.4) { const k = s.meter >= 300 && n % 7 === 0 ? K.sup : n % 11 === 0 ? K.grab : n % 5 === 0 ? K.sp : n % 2 ? K.light : K.heavy; await p.keyboard.down(k); await sleep(40); await p.keyboard.up(k); }
 };
-const played = async (g, mode, tag, max = 600) => {
+const played = async (g, mode, tag, max = 2500) => {
   for (let t = 0; t < max; t++) {
     const ph = await phase(); if (ph === 'over') break;
     if (g === 'hintayan') { if (ph === 'plan') await hintayanTurn(); else if (ph === 'cover') await p.keyboard.press('Enter'); await sleep(ph === 'plan' ? 1500 : 1000); }
