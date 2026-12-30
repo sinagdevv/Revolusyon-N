@@ -26,3 +26,5 @@
 .tile[data-dim] { opacity: .4; }
 @media (prefers-reduced-motion: reduce) { .tr-toast, .deck [data-hint], .tile[data-hint] { animation: none; } }
 @media (max-aspect-ratio: 1/1) { .tr-lesson, .tr-free { top: 72px; } .tr-lesson { width: min(300px, 62vw); } .tr-board dl div { grid-template-columns: 1fr; gap: 0; } }
+
+.tr-help { left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); width: 40px; height: 40px; font-size: 20px; border-color: var(--edge); box-shadow: var(--shadow-sign); }

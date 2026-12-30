@@ -110,3 +110,7 @@
 .rstate[data-s=planned] { border-color: #f2b21c; background: rgba(90, 64, 8, .9); }
 .rstate[data-s=blocked] { border-color: #e2432f; }
 .rstate[data-s=guess] { border-color: #9a63f0; }
+
+/* fight layout: the Help button owns the bottom-left corner; Tune sits clear above it, slimmer, on the poster-board look */
+.radial .rtune { bottom: calc(max(clamp(8px, 1.6vh, 22px), env(safe-area-inset-bottom)) + 58px); width: clamp(150px, 12.5vw, 200px); padding: 8px; background: var(--grain), rgba(10, 15, 28, .88); border: 2px solid var(--edge); box-shadow: var(--shadow-sign); }
+.rtune h3 { opacity: .9; color: var(--tape); }
