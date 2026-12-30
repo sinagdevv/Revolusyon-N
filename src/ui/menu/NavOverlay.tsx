@@ -21,7 +21,7 @@ export function NavOverlay() {
   // lower centre, scene by scene: above the roster / arena strip when there is one, else at the foot of the screen. Measured, so it follows any window shape
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const place = () => { const el = top.current; if (!el) return; const sel = m.step === 'p1' || m.step === 'p2' ? '.roster' : m.step === 'arena' || m.step === 'ready' ? '.stagesel .grid' : '', r = sel ? document.querySelector(sel)?.getBoundingClientRect() : null, y = r && r.height > 0 ? r.top - 10 : innerHeight - 16; el.style.top = `${Math.max(90, Math.min(y, innerHeight - 10))}px`; };
+    const place = () => { const el = top.current; if (!el) return; const sel = m.step === 'p1' || m.step === 'p2' ? '.roster' : m.step === 'arena' || m.step === 'ready' ? '.stagesel .grid' : '', r = sel ? document.querySelector(sel)?.getBoundingClientRect() : null, y = r && r.height > 0 ? r.top - 10 : innerHeight - 16; el.style.top = `${Math.max(90, Math.min(y, innerHeight - 10))}px`; const c = document.querySelector('.card')?.getBoundingClientRect(); el.style.left = c && c.width > 2 && c.left > innerWidth * .3 && c.left < innerWidth ? `${c.left / 2}px` : '50%'; };
     place(); const t = setInterval(place, 150); addEventListener('resize', place); return () => { clearInterval(t); removeEventListener('resize', place); };
   }, [m.step]);
   const labels = ['Main menu', ...crumbs.map(c => c[1])];

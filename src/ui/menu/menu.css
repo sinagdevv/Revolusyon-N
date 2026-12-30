@@ -1,6 +1,6 @@
 .nav-ov{--pad:clamp(16px,3vw,44px);position:fixed;inset:0;z-index:20;pointer-events:none;font-size:15px}
 /* top navigation: a painted progress rail under the title row, centred, every step the same width */
-.nav-top{position:absolute;left:50%;top:calc(100% - 16px);transform:translate(-50%,-100%);display:flex;flex-direction:column-reverse;align-items:center;gap:6px;max-width:96vw;transition:top .35s var(--ease-out)}
+.nav-top{position:absolute;left:50%;top:calc(100% - 16px);transform:translate(-50%,-100%);display:flex;flex-direction:column-reverse;align-items:center;gap:6px;max-width:96vw;transition:top .35s var(--ease-out),left .35s var(--ease-out)}
 .nav-crumbs{position:relative;display:grid;grid-template-columns:repeat(var(--n),clamp(84px,8.4vw,128px));margin:0;padding:0;list-style:none;font-size:clamp(14px,1.2vw,18px);letter-spacing:.1em;text-transform:uppercase}
 .nav-crumbs::before{content:"";position:absolute;left:calc(100% / var(--n) / 2);right:calc(100% / var(--n) / 2);top:13px;border-top:3px dashed #3b4b6b;filter:drop-shadow(0 2px 0 #05070d)}
 .nav-crumbs li{position:relative;display:grid;justify-items:center;gap:3px;color:#8190a8;text-align:center;line-height:1}
