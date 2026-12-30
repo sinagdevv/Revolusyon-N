@@ -11,7 +11,9 @@ export const GESTURES: Record<string, string[]> = {
   'tomas-tagay': ['BottomsUp', 'DrunkenSway', 'FakeNap', 'ComeHere'],
 };
 /** seconds [min, max] between a fighter's gestures: Marites quick, Mayor measured, Lola and Boy slow, Suga restless */
-const GAP: Record<string, [number, number]> = { 'marites': [4, 9], 'mayor-bulsa': [8, 14], 'lola-volta': [10, 18], 'boy-bakal': [10, 18], 'suga-roll': [3, 7] };
+const GAP: Record<string, [number, number]> = { 'marites': [4, 9], 'mayor-bulsa': [8, 14], 'lola-volta': [10, 18], 'boy-bakal': [10, 18], 'suga-roll': [3, 7], 'promptita': [5, 10], 'hoardencia': [6, 11], 'tomas-tagay': [5, 11] };
+/** idle clip speed per fighter, so eight neighbours never breathe in step */
+export const IDLE_RATE: Record<string, number> = { 'marites': 1.06, 'hoardencia': 1, 'suga-roll': 1.12, 'promptita': 1.08, 'boy-bakal': .9, 'lola-volta': .92, 'mayor-bulsa': .84, 'tomas-tagay': .8 };
 /** seconds until a fighter's next gesture, independent per fighter */
 export const gestureGap = (id = '') => { const [a, b] = GAP[id] ?? [6, 15]; return a + Math.random() * (b - a); };
 export const pickGesture = (id: string) => { const l = GESTURES[id]; return l && l[Math.floor(Math.random() * l.length)]; };

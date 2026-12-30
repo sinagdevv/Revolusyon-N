@@ -205,7 +205,7 @@ export class Suntukan implements Stage {
   /* ---------- camera ---------- */
   private look(dt: number, S: Sim) {
     const { goal: g, fx, e } = this, tall = e.cam.aspect < 1, [a, b] = S.f, gap = Math.abs(a.x - b.x), hi = Math.max(a.y, b.y);
-    if (this.poster.on) { const W = this.F[this.winner], q = W.face * (W.look.pose[2] * W.face > 0 ? Math.PI - .95 : .95), off = tall ? 0 : Math.min(.86, e.cam.aspect * .48); g.a = q; g.y = tall ? 1.2 : 1; g.r = tall ? 3.75 : 2.5; g.x = W.x - Math.cos(q) * off; g.ty = tall ? .7 : 1.24; this.put(dt, 7, Math.sin(q) * off); return; }
+    if (this.poster.on) { const W = this.F[this.winner], q = W.face * (W.look.pose[2] * W.face > 0 ? Math.PI - .95 : .95), off = tall ? 0 : Math.min(.86, e.cam.aspect * .48); g.a = q; g.y = tall ? 1.2 : 1; g.r = (tall ? 3.75 : 2.5) * (W.look.ride ? 1.45 : 1); g.x = W.x - Math.cos(q) * off; g.ty = tall ? .7 : 1.24; this.put(dt, 7, Math.sin(q) * off); return; }
     if (this.shot && ((this.shot.t -= dt) <= 0 || fx.still)) this.shot = null; const wide = tall ? 1.6 : 1;
     if (this.shot) { g.x = this.shot.x; g.y = this.shot.y; g.r = this.shot.r * wide; g.a = this.shot.a; g.ty = 1.12 + hi * .4; }
     else { g.x = (a.x + b.x) / 2; g.r = clamp(3.7 + gap * .62 + hi * .85, 4.5, 8.8) * wide; g.y = 1.5 + hi * .3; g.ty = 1.22 + hi * .42; g.a = fx.still ? 0 : Math.sin(this.t * .25) * .05; }

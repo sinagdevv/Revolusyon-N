@@ -158,7 +158,7 @@ export class Battle implements Stage {
   /** back to the street, with a cut: the camera must not sweep round from the victory picture */
   private unCrown() { if (!this.poster.on) return; this.poster.hide(); this.win.hide(); this.F.forEach(f => f.show(true)); this.cut = true; }
   /** the camera for the victory picture: the winner to the right of the words, or above them on a tall screen */
-  private pose() { const W = this.F[this.winner], tall = this.e.cam.aspect < 1, a = W.face * (W.look.pose[2] * W.face > 0 ? Math.PI - .95 : .95), off = tall ? 0 : Math.min(.86, this.e.cam.aspect * .48); this.camK = 7; this.goTo(a, tall ? 1.2 : 1.0, tall ? 2.5 : 2.5, W.x - Math.cos(a) * off, tall ? .7 : 1.24, Math.sin(a) * off); }
+  private pose() { const W = this.F[this.winner], tall = this.e.cam.aspect < 1, a = W.face * (W.look.pose[2] * W.face > 0 ? Math.PI - .95 : .95), off = tall ? 0 : Math.min(.86, this.e.cam.aspect * .48); this.camK = 7; this.goTo(a, tall ? 1.2 : 1.0, (tall ? 2.5 : 2.5) * (W.look.ride ? 1.45 : 1), W.x - Math.cos(a) * off, tall ? .7 : 1.24, Math.sin(a) * off); }
   /** the match in numbers, for the result */
   tally() { return tally(this.past); }
   /** damage, blows, best combo, duration and perfect-ness of this match, for the results screen (see stats.ts). Safe to read any time. */

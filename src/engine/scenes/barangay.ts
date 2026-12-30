@@ -10,7 +10,7 @@ import { FighterModel } from '@/battle/show/model';
 import { Rest, type Shape } from '@/battle/show/rest';
 import { CAST } from '@/battle/rules/cast';
 import { dress, keyLight, lamp } from './set';
-import { demoClip, gestureGap, pickGesture } from './gestures';
+import { demoClip, gestureGap, IDLE_RATE, pickGesture } from './gestures';
 import { by } from '@/battle/rules/rules';
 import { LOOKS } from '@/battle/show/looks';
 import { barangayLife } from './barangay-life';
@@ -70,7 +70,7 @@ export class Barangay implements Stage {
     for (const m of models) {
       const seat = SEATS[m.id], home = Math.atan2(FIRE.x - seat.x, FIRE.z - seat.z) + (seat.turn ?? 0); m.root.position.set(seat.x, 0, seat.z); m.root.rotation.y = home; m.light(0);
       const shade = new THREE.Mesh(shadeGeo, shadeMat); shade.position.set(seat.x, .015, seat.z); shade.rotation.y = Math.atan2(FIRE.x - seat.x, FIRE.z - seat.z); shade.renderOrder = 1; s.add(shade, m.root);
-      const rest = seat.rest && new Rest(m, seat.rest); m.play(seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random() }); m.update(.01); m.root.updateMatrixWorld(true); const tall = m.bones.get('Head')!.getWorldPosition(new THREE.Vector3()).y + .3;
+      const rest = seat.rest && new Rest(m, seat.rest); m.play(seat.clip ?? 'Idle', { loop: true, fade: 0, at: Math.random(), rate: IDLE_RATE[m.id] ?? 1 }); m.update(.01); m.root.updateMatrixWorld(true); const tall = m.bones.get('Head')!.getWorldPosition(new THREE.Vector3()).y + .3;
       this.who.push({ free: 0, id: m.id, m, seat, rest, sit: new Spring(1), turn: new Spring(0), lit: new Spring(0), home, posing: 0, bg: false, full: null, gap: gestureGap(m.id), shade, tall });
     }
     // the fire: painted tongues that climb through a hard-edged ramp of colours
@@ -140,7 +140,8 @@ export class Barangay implements Stage {
       // whoever was sitting steps clear of the seat
       const f = w.rest && w.seat.rest!.hips < .8 ? (1 - s) * .42 : 0; w.m.root.position.set(w.seat.x + Math.sin(w.m.root.rotation.y) * f, 0, w.seat.z + Math.cos(w.m.root.rotation.y) * f);
       if (this.hover !== this.prevHover && w.id === this.hover && !this.chosen && REACT[w.id] && (w.posing <= 0 || w.bg)) { const d = w.m.play(REACT[w.id], { fade: .15 }); w.posing = Math.min(3.2, Math.max(.9, d)); w.bg = false; w.gap = gestureGap(w.id) + 3; }   // the reaction runs for the clip's own length, and a background gesture never blocks it
-      if (w.posing > 0 && (w.posing -= dt) <= 0) { w.bg = false; this.demoing = false; w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: .3, rate: on ? .85 : 1 }); w.gap = gestureGap(w.id); }
+      if (this.hover !== this.prevHover && w.id === this.prevHover && !this.chosen && !w.bg && w.posing > .35) w.posing = .35;   // pointer left the portrait: the reaction wraps up and blends back to idle
+      if (w.posing > 0 && (w.posing -= dt) <= 0) { w.bg = false; this.demoing = false; w.m.play(w.seat.clip ?? 'Idle', { loop: true, fade: .3, rate: (IDLE_RATE[w.id] ?? 1) * (on ? .85 : 1) }); w.gap = gestureGap(w.id); }
       else if (w.posing <= 0 && !sel && this.intro > .3 && (w.gap -= dt) <= 0) { const g = pickGesture(w.id), d = g ? w.m.play(g, { fade: .3 }) : 0; w.gap = gestureGap(w.id); if (d > 0) { w.bg = true; w.posing = Math.max(.6, d - .3); } } w.m.update(dt); w.free += ((w.posing > 0 ? 1 : 0) - w.free) * (1 - Math.exp(-dt * 12)); w.rest?.apply(smooth(s), t + w.home * 3, w.free);
       const away = sel && !on ? blocks(cam.position, sel.m.root.position, w.m.root.position) || closer(cam, sel.m.root.position, w.m.root.position) : false; w.m.root.visible = w.shade.visible = !(away && nk > .35);
     }

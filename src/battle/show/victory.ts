@@ -10,7 +10,7 @@ type Flow = 'rain' | 'fountain' | 'rise' | 'spray';
 type Paint = (g: CanvasRenderingContext2D, s: number, p: string[]) => void;
 interface Look { bit: Kind; size: number; flow: Flow; spark: Flow | ''; sparkSize: number; spin: number; arcs?: boolean; glitch?: boolean; ring?: boolean; paint: Paint }
 
-const NB = 36, NS = 90, NA = 7, SEG = 7, S = 512;
+const NP = 8, NB = 36, NS = 90, NA = 7, SEG = 7, S = 512;
 const stripe = (g: CanvasRenderingContext2D, c1: string, c2: string, w = 46) => { for (let i = -S; i < S * 2; i += w * 2) { g.fillStyle = c1; g.beginPath(); g.moveTo(i, S); g.lineTo(i + w, S); g.lineTo(i + w + S, 0); g.lineTo(i + S, 0); g.fill(); } g.globalCompositeOperation = 'source-atop'; g.fillStyle = c2; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'source-over'; };
 const disc = (g: CanvasRenderingContext2D, r: number, fill: string, line = '', lw = 14) => { g.beginPath(); g.arc(S / 2, S / 2, r, 0, 7); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.lineWidth = lw; g.strokeStyle = line; g.stroke(); } };
 const txt = (g: CanvasRenderingContext2D, t: string, x: number, y: number, px: number, c: string) => { g.font = `900 ${px}px Impact, "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, x, y); };
@@ -55,7 +55,9 @@ export class Victory {
   private bits: THREE.InstancedMesh; private pts: THREE.Points; private arcs: THREE.LineSegments; private arcA = new Float32Array(NA * SEG * 2 * 3);
   private bp = new Float32Array(NB * 3); private bv = new Float32Array(NB * 3); private bl = new Float32Array(NB); private bs = new Float32Array(NB * 3);
   private sp = new Float32Array(NS * 3); private sv = new Float32Array(NS * 3); private sl = new Float32Array(NS);
-  private look: Look = LOOK['suga-roll']; private cix = [0, 2]; private cols: THREE.Color[] = []; private t = 0; private arcT = 0; private fade = 0; private enter = 0; private who: Fighter | null = null; private pal: THREE.Color[] = []; private glT = 0; private spin = 0;
+  private look: Look = LOOK['suga-roll']; private cix = [0, 2]; private cols: THREE.Color[] = []; private t = 0; private arcT = 0; private fade = 0; private enter = 0; private who: Fighter | null = null; private pal: THREE.Color[] = []; private glT = 0; private spin = 0; private puffs: THREE.Sprite[]; private glow: THREE.Sprite; private pa = new Float32Array(NP * 3); private pipe: THREE.Object3D | null = null; private bottle: THREE.Object3D | null = null;
+  /** Tomas's toast: the clip has raised the bottle; a fountain of amber leaves its neck, using the pooled bits (no allocation) */
+  private splash() { this.bottle!.getWorldPosition(_w); _w.sub(this.group.position); const x = _w.dot(_r), z = _w.dot(_f), n = Math.min(this.bits.count, 14); for (let i = 0; i < n; i++) { this.spawnBit(i, false); const h = i * 3; this.bp[h] = x; this.bp[h + 1] = _w.y; this.bp[h + 2] = z; this.bv[h] = (Math.random() - .5) * 1.6; this.bv[h + 1] = 2 + Math.random() * 2; this.bv[h + 2] = (Math.random() - .5) * .8; this.bl[i] = 2.2; } }
   constructor(private cfg: () => Cfg) {
     this.canvas.width = this.canvas.height = S; this.map.colorSpace = THREE.SRGBColorSpace;
     this.emblem = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: this.map, transparent: true, depthWrite: false, opacity: 0, fog: false, toneMapped: false })); this.emblem.renderOrder = 8.6; this.emblem.frustumCulled = false;
@@ -66,7 +68,9 @@ export class Victory {
     this.dot = new THREE.CanvasTexture(dot);
     this.pts = new THREE.Points(pg, new THREE.PointsMaterial({ map: this.dot, vertexColors: true, size: .08, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false })); this.pts.frustumCulled = false; this.pts.renderOrder = 23;
     const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(this.arcA, 3)); this.arcs = new THREE.LineSegments(ag, new THREE.LineBasicMaterial({ color: '#bff6ff', transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false })); this.arcs.frustumCulled = false; this.arcs.renderOrder = 24; this.arcs.visible = false;
-    this.group.add(this.emblem, this.bits, this.pts, this.arcs); this.group.visible = false;
+    const sm = (color: string, add: boolean) => new THREE.Sprite(new THREE.SpriteMaterial({ map: this.dot, color, transparent: true, depthWrite: false, depthTest: false, opacity: 0, fog: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }));
+    this.puffs = Array.from({ length: NP }, () => { const q = sm('#8c9098', false); q.renderOrder = 21; return q; }); this.glow = sm('#ff6a1a', true); this.glow.renderOrder = 25;
+    this.group.add(this.emblem, this.bits, this.pts, this.arcs, ...this.puffs, this.glow); this.group.visible = false;
   }
   private dot: THREE.CanvasTexture;
   /** the effects for this winner; attaches to whatever holds the fighter */
@@ -74,7 +78,7 @@ export class Victory {
     const id = W.who, th = VICTORY[id]; if (!th || !LOOK[id]) return; this.who = W; this.look = LOOK[id]; this.pal = th.palette.map(c => new THREE.Color(c)); this.cix = id === 'hoardencia' ? [2, 1] : [0, 2]; const pal = th.palette, lk = this.look;
     const g = this.canvas.getContext('2d')!; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S); g.save(); lk.paint(g, S, pal); g.restore(); this.map.needsUpdate = true;
     this.bits.geometry = this.geos[lk.bit]; this.bits.count = 0; (this.pts.material as THREE.PointsMaterial).size = lk.sparkSize; this.arcs.visible = !!lk.arcs;
-    this.t = this.fade = this.enter = this.spin = 0; this.arcT = 0; this.bl.fill(0); this.sl.fill(0); this.group.visible = this.on = true; this.emblem.material.opacity = 0;
+    this.t = this.fade = this.enter = this.spin = 0; this.arcT = 0; this.bl.fill(0); this.sl.fill(0); this.pipe = id === 'boy-bakal' ? W.model.root.getObjectByName('Pipe') ?? null : null; this.pa.fill(0); this.bottle = id === 'tomas-tagay' ? W.model.root.getObjectByName('Bottle') ?? null : null; this.group.visible = this.on = true; this.emblem.material.opacity = 0;
     const c = this.cfg(); for (let i = 0; i < NB; i++) { this.bl[i] = 0; } this.spawnAll(c, true);
     const p = W.root.parent; if (p && this.group.parent !== p) p.add(this.group);
   }
@@ -114,6 +118,10 @@ export class Victory {
       _o.rotation.set(this.t * this.bs[h] * 2 + i, this.t * this.bs[h + 1] * 2, this.bs[h + 2] + this.t * this.bs[h] * (k.bit === 'card' ? .8 : 1)); _o.scale.setScalar(Math.max(.001, sc) * (k.bit === 'card' ? (k.size > .15 ? 1.6 : 1.2) : 1)); _o.updateMatrix(); this.bits.setMatrixAt(i, _o.matrix); this.bits.setColorAt(i, this.cols[i] ?? _c.set('#fff'));
     }
     this.bits.instanceMatrix.needsUpdate = true; if (this.bits.instanceColor) this.bits.instanceColor.needsUpdate = true;
+    // Boy Bakal: smoke curling off the hot pipe and the pipe itself glowing (pooled sprites, no allocation)
+    const hot = !!this.pipe, q = this.cfg().particles * (still ? .4 : 1); for (let i = 0; i < NP; i++) { const sp = this.puffs[i], h = i * 3; sp.visible = hot && q > .05 && i < Math.ceil(NP * q); if (!sp.visible) continue; this.pa[h] += d / 3.2; if (this.pa[h] >= 1 || this.pa[h] === 0) { this.pa[h] = (i / NP) * .01 + (this.pa[h] === 0 ? i / NP : 0); this.pa[h + 1] = (Math.random() - .5) * .9; this.pa[h + 2] = (Math.random() - .5) * .5; }
+      const a = this.pa[h]; _o.position.set(0, 0, 0).addScaledVector(_r, this.pa[h + 1] + Math.sin(a * 6 + i) * .08).addScaledVector(_f, this.pa[h + 2]); _o.position.y = .5 + a * 2.2; sp.position.copy(_o.position); sp.scale.setScalar(.35 + a * 1.2); (sp.material as THREE.SpriteMaterial).opacity = this.fade * .3 * Math.sin(Math.PI * a); }
+    this.glow.visible = hot && !!this.pipe; if (this.pipe) { this.pipe.getWorldPosition(_w); this.glow.position.copy(_w).sub(this.group.position); this.glow.scale.setScalar(.7 + (still || c.reducedFlash ? 0 : Math.sin(this.t * 3) * .12)); (this.glow.material as THREE.SpriteMaterial).opacity = this.fade * (c.reducedFlash ? .45 : .6 + (still ? 0 : Math.sin(this.t * 3) * .2)); }
     // sparks
     const ns = this.pts.geometry.drawRange.count, A = this.pts.geometry.attributes.position as THREE.BufferAttribute, g = k.spark === 'spray' ? 5 : 0; for (let i = 0; i < ns; i++) {
       const h = i * 3; this.sl[i] -= d; if (this.sl[i] <= 0) this.spawnSpark(i); this.sv[h + 1] -= g * d; const wx = this.sv[h], wz = this.sv[h + 2];
@@ -125,10 +133,10 @@ export class Victory {
     // arcs: a few jagged bolts that jump every ~90 ms (steady when flashes are reduced)
     if (this.arcs.visible && !still) { this.arcT -= dt; if (this.arcT <= 0) { this.arcT = c.reducedFlash ? .5 : .09; const P = this.arcA; for (let a = 0; a < NA; a++) { let x = Math.cos(a * 0.9 + this.t * .3) * .9, y = .4 + Math.random() * 1.6, z = -.3; const tx = x + (Math.random() - .5) * 1.8, ty = y + (Math.random() - .5) * 1.6; for (let s = 0; s < SEG; s++) { const o = (a * SEG + s) * 6, f = (s + 1) / SEG, nx = x + (tx - x) / (SEG - s) + (Math.random() - .5) * .22, ny = y + (ty - y) / (SEG - s) + (Math.random() - .5) * .22; P[o] = _r.x * x + _f.x * z; P[o + 1] = y; P[o + 2] = _r.z * x + _f.z * z; P[o + 3] = _r.x * nx + _f.x * z; P[o + 4] = ny; P[o + 5] = _r.z * nx + _f.z * z; x = nx; y = ny; void f; } } (this.arcs.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true; } (this.arcs.material as THREE.LineBasicMaterial).opacity = this.fade * (c.reducedFlash ? .5 : .9); }
     // the winner's own motion: the clip has played to its peak; from here it creeps on, so the pose lives instead of freezing
-    if (!this.settled && this.t >= this.peak) { this.settled = true; W.model.pace(still ? 0 : .12); }
+    if (!this.settled && this.t >= this.peak) { this.settled = true; if (this.bottle && !still) this.splash(); W.model.pace(still ? 0 : .12); }
   }
   /** the clip's own length to its peak, set by the caller that starts the pose */
   peak = .5; private settled = false;
   arm(peak: number) { this.peak = peak; this.settled = false; }
-  dispose() { this.hide(); Object.values(this.geos).forEach(g => g.dispose()); this.map.dispose(); this.dot.dispose(); this.emblem.geometry.dispose(); this.emblem.material.dispose(); (this.bits.material as THREE.Material).dispose(); this.bits.dispose(); this.pts.geometry.dispose(); (this.pts.material as THREE.Material).dispose(); this.arcs.geometry.dispose(); (this.arcs.material as THREE.Material).dispose(); }
+  dispose() { this.hide(); Object.values(this.geos).forEach(g => g.dispose()); this.map.dispose(); this.dot.dispose(); this.emblem.geometry.dispose(); this.emblem.material.dispose(); (this.bits.material as THREE.Material).dispose(); this.bits.dispose(); this.pts.geometry.dispose(); (this.pts.material as THREE.Material).dispose(); this.puffs.forEach(q => q.material.dispose()); this.glow.material.dispose(); this.arcs.geometry.dispose(); (this.arcs.material as THREE.Material).dispose(); }
 }
